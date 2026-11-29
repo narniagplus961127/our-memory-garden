@@ -530,8 +530,11 @@ export function MediaLibrary({
           : "media-library" + (selection.count ? " media-selection-active" : "")
       }
     >
-      <div className="media-upload">
-        <Label htmlFor={fieldId + "-upload"}>Upload photos</Label>
+      <details className="media-upload">
+        <summary>Upload photos</summary>
+        <Label className="visually-hidden" htmlFor={fieldId + "-upload"}>
+          Upload photos
+        </Label>
         <Input
           id={fieldId + "-upload"}
           type="file"
@@ -549,7 +552,7 @@ export function MediaLibrary({
             originals and optimized display copies.
           </small>
         </p>
-      </div>
+      </details>
       {hasUploads && (
         <Button variant="outline" onClick={uploads.show}>
           View upload progress

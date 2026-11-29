@@ -313,11 +313,14 @@ export function useMediaSelection(
           </div>
         )}
         {enabled && (
-          <p className={styles.help}>
-            Click photos to select. Shift-click selects a range. Ctrl/⌘-click
-            toggles a photo. Ctrl/⌘+A selects loaded photos while the photo grid
-            is focused.
-          </p>
+          <details className={styles.help}>
+            <summary>Select photos · keyboard shortcuts</summary>
+            <p>
+              Click photos to select. Shift-click selects a range. Ctrl/⌘-click
+              toggles a photo. Ctrl/⌘+A selects loaded photos while the photo
+              grid is focused.
+            </p>
+          </details>
         )}
       </>
     ) : null,

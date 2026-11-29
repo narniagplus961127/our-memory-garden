@@ -1323,6 +1323,20 @@ button.primary {
 .media-upload input {
   max-width: 100%;
 }
+.media-upload > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  color: var(--ink);
+}
+.media-upload[open] > summary {
+  margin-bottom: 12px;
+}
+.media-upload > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
 .media-search {
   display: flex;
   align-items: end;
@@ -2211,6 +2225,7 @@ button.primary {
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
+  scrollbar-gutter: auto;
   padding: 0;
 }
 .photo-lightbox-stage {

@@ -95,8 +95,17 @@
 }
 .help {
   margin: 0 0 16px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted-foreground);
+}
+.help summary {
+  cursor: pointer;
+  min-height: 36px;
+  padding-block: 8px;
+}
+.help p {
+  margin: 4px 0 12px;
+  line-height: 1.5;
 }
 .failures {
   max-height: 220px;
