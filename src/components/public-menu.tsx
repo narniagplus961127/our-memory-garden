@@ -50,35 +50,39 @@ export function PublicMenu({ children }: { children: ReactNode }) {
           }
         }}
       >
-        <header className="website-menu-header">
-          <div className="website-menu-heading">
-            <img
-              className="website-menu-seedling"
-              src="/brand/seedlings.svg"
-              alt=""
-              width={48}
-              height={48}
-            />
-            <span className="website-menu-eyebrow">Our Memory Garden</span>
-            <SheetTitle>Explore the garden</SheetTitle>
+        <SheetClose className="website-menu-close" aria-label="Close menu">
+          <X aria-hidden="true" />
+        </SheetClose>
+        <div className="website-menu-body">
+          <div className="website-menu-content">
+            <header className="website-menu-header">
+              <div className="website-menu-heading">
+                <img
+                  className="website-menu-seedling"
+                  src="/brand/seedlings.svg"
+                  alt=""
+                  width={48}
+                  height={48}
+                />
+                <span className="website-menu-eyebrow">Our Memory Garden</span>
+                <SheetTitle>Explore the garden</SheetTitle>
+              </div>
+            </header>
+            <nav
+              aria-label="Main navigation"
+              onClick={(event) => {
+                if (
+                  !event.defaultPrevented &&
+                  event.target instanceof Element &&
+                  event.target.closest("a")
+                )
+                  setOpen(false);
+              }}
+            >
+              {children}
+            </nav>
           </div>
-          <SheetClose className="website-menu-close" aria-label="Close menu">
-            <X aria-hidden="true" />
-          </SheetClose>
-        </header>
-        <nav
-          aria-label="Main navigation"
-          onClick={(event) => {
-            if (
-              !event.defaultPrevented &&
-              event.target instanceof Element &&
-              event.target.closest("a")
-            )
-              setOpen(false);
-          }}
-        >
-          {children}
-        </nav>
+        </div>
       </SheetContent>
     </Sheet>
   );
