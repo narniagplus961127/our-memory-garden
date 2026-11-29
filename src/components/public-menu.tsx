@@ -1,7 +1,8 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "./ui/button";
+import { useMenuHistory } from "./use-menu-history";
 import {
   Sheet,
   SheetClose,
@@ -10,9 +11,9 @@ import {
   SheetTrigger,
 } from "./ui/sheet";
 export function PublicMenu({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const { open, onOpenChange, closeMenu } = useMenuHistory();
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
         <Button
           type="button"
@@ -72,11 +73,22 @@ export function PublicMenu({ children }: { children: ReactNode }) {
               aria-label="Main navigation"
               onClick={(event) => {
                 if (
-                  !event.defaultPrevented &&
-                  event.target instanceof Element &&
-                  event.target.closest("a")
+                  event.defaultPrevented ||
+                  !(event.target instanceof Element)
                 )
-                  setOpen(false);
+                  return;
+                const link = event.target.closest<HTMLAnchorElement>("a");
+                if (!link) return;
+                if (
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey &&
+                  (!link.target || link.target === "_self")
+                ) {
+                  event.preventDefault();
+                  closeMenu(() => window.location.assign(link.href));
+                } else closeMenu();
               }}
             >
               {children}

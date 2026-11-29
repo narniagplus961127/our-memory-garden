@@ -23,6 +23,7 @@ test("website navigation keeps custom links and returns with Back and Escape", a
   page,
   browser,
 }, testInfo) => {
+  test.setTimeout(90000);
   const env = parseEnv(readFileSync(".env.test", "utf8"));
   if (!env.NEXT_PUBLIC_APP_URL) throw Error("Missing local app URL");
   const admin = await browser.newContext();
@@ -51,6 +52,8 @@ test("website navigation keeps custom links and returns with Back and Escape", a
     ).toBeTruthy();
   }
   try {
+    const events = crypto.randomUUID(),
+      anniversaries = crypto.randomUUID();
     await setItems([
       {
         id: crypto.randomUUID(),
@@ -61,7 +64,36 @@ test("website navigation keeps custom links and returns with Back and Escape", a
           url: "https://example.com/adventures",
         },
       },
+      {
+        id: events,
+        label: "Events",
+        parentId: null,
+        destination: { kind: "external", url: "https://example.com/events" },
+      },
+      {
+        id: anniversaries,
+        label: "Our anniversaries",
+        parentId: events,
+        destination: {
+          kind: "external",
+          url: "https://example.com/anniversaries",
+        },
+      },
+      {
+        id: crypto.randomUUID(),
+        label: "All our memories",
+        parentId: anniversaries,
+        destination: { kind: "system", page: "garden" },
+      },
+      {
+        id: crypto.randomUUID(),
+        label: "Open garden separately",
+        parentId: null,
+        destination: { kind: "system", page: "garden" },
+        openInNewTab: true,
+      },
     ]);
+    await page.goto("/forgot-password");
     await page.goto("/login");
     await expect(
       page.getByRole("link", { name: "Our garden", exact: true }),
@@ -82,14 +114,93 @@ test("website navigation keeps custom links and returns with Back and Escape", a
       path: testInfo.outputPath("website-menu.png"),
       fullPage: true,
     });
+    await page.goBack();
+    await expect(menu).not.toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(opener).toBeFocused();
+    await page.goForward();
+    await expect(menu).toBeVisible();
     await menu.getByRole("button", { name: "Close menu", exact: true }).click();
     await expect(menu).not.toBeVisible();
     await expect(opener).toBeFocused();
     await expect(page).toHaveURL(/\/login$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/forgot-password$/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(menu).not.toBeVisible();
     await opener.click();
     await page.keyboard.press("Escape");
     await expect(menu).not.toBeVisible();
     await expect(opener).toBeFocused();
+    await opener.click();
+    const popup = page.waitForEvent("popup");
+    await menu
+      .getByRole("link", { name: "Open garden separately", exact: true })
+      .click();
+    const separateGarden = await popup;
+    await expect(separateGarden).toHaveURL(/\/garden$/);
+    await separateGarden.close();
+    await expect(menu).not.toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.goto("/login?menu-history");
+    await opener.click();
+    await menu
+      .getByRole("button", { name: "Submenu for Events", exact: true })
+      .click();
+    await menu
+      .getByRole("button", {
+        name: "Submenu for Our anniversaries",
+        exact: true,
+      })
+      .click();
+    await menu
+      .getByRole("link", { name: "All our memories", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/garden$/);
+    await expect(menu).not.toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/login\?menu-history$/);
+    await expect(menu).not.toBeVisible();
+
+    await page.goto("/garden");
+    await opener.click();
+    await expect(
+      menu.getByRole("button", { name: "Submenu for Events", exact: true }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      menu.getByRole("button", {
+        name: "Submenu for Our anniversaries",
+        exact: true,
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
+    const current = menu.getByRole("link", {
+      name: "All our memories",
+      exact: true,
+    });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(current).toBeInViewport();
+    await page.reload();
+    await expect(menu).toBeVisible();
+    await expect(current).toBeInViewport();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/garden$/);
+    await expect(menu).not.toBeVisible();
+    await page.goForward();
+    await expect(menu).toBeVisible();
+    await menu
+      .getByRole("button", { name: "Submenu for Events", exact: true })
+      .click();
+    await expect(current).not.toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/garden$/);
+    await expect(menu).not.toBeVisible();
+    await opener.click();
+    await expect(current).toBeVisible();
+    await expect(current).toBeInViewport();
+    await menu.getByRole("button", { name: "Close menu", exact: true }).click();
+    await expect(menu).not.toBeVisible();
     await setItems([]);
     await page.reload();
     await expect(
