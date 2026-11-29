@@ -4,25 +4,32 @@ import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { PublicMenuItem } from "@/lib/destinations";
 
+function isCurrentLink(href: string, pathname: string) {
+  return (
+    href.startsWith("/") &&
+    !href.startsWith("//") &&
+    href.split(/[?#]/, 1)[0].replace(/\/+$/, "") ===
+      pathname.replace(/\/+$/, "")
+  );
+}
+
 function NavigationItem({
   item,
   items,
   pathname,
+  currentAncestors,
 }: {
   item: PublicMenuItem;
   items: PublicMenuItem[];
   pathname: string;
+  currentAncestors: Set<string>;
 }) {
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(currentAncestors.has(item.id)),
     id = useId();
   const row = useRef<HTMLLIElement>(null),
     toggle = useRef<HTMLButtonElement>(null);
   const children = items.filter((child) => child.parentId === item.id);
-  const current =
-    item.href.startsWith("/") &&
-    !item.href.startsWith("//") &&
-    item.href.split(/[?#]/, 1)[0].replace(/\/+$/, "") ===
-      pathname.replace(/\/+$/, "");
+  const current = isCurrentLink(item.href, pathname);
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) {
@@ -110,6 +117,7 @@ function NavigationItem({
                     item={child}
                     items={items}
                     pathname={pathname}
+                    currentAncestors={currentAncestors}
                   />
                 ))}
               </ul>
@@ -122,8 +130,24 @@ function NavigationItem({
 }
 export function WebsiteNavigation({ items }: { items: PublicMenuItem[] }) {
   const pathname = usePathname();
+  const list = useRef<HTMLUListElement>(null);
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const currentAncestors = new Set<string>();
+  for (const item of items) {
+    if (!isCurrentLink(item.href, pathname)) continue;
+    let parentId = item.parentId;
+    while (parentId && !currentAncestors.has(parentId)) {
+      currentAncestors.add(parentId);
+      parentId = byId.get(parentId)?.parentId ?? null;
+    }
+  }
+  useEffect(() => {
+    list.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
   return (
-    <ul className="public-menu-items">
+    <ul key={pathname} ref={list} className="public-menu-items">
       {items
         .filter((item) => !item.parentId)
         .map((item) => (
@@ -132,6 +156,7 @@ export function WebsiteNavigation({ items }: { items: PublicMenuItem[] }) {
             item={item}
             items={items}
             pathname={pathname}
+            currentAncestors={currentAncestors}
           />
         ))}
     </ul>
