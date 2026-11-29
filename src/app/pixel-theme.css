@@ -312,9 +312,40 @@ body {
   line-height: 1.35;
 }
 .garden-card-copy :is(time, small) {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
   color: var(--garden-muted);
+}
+/* Utility text remains readable alongside the pixel headings. */
+.admin-list-copy small,
+.admin-list-copy .muted,
+.admin-list-copy .admin-list-meta,
+.editor-save-status,
+.canvas-size-label,
+.media-card small,
+.media-upload small,
+.garden-toast {
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (min-width: 761px) {
+  .public-homepage
+    .garden-document
+    > .garden-section:first-child
+    .garden-image
+    img {
+    max-height: min(62svh, 600px);
+    background: var(--sage);
+  }
+}
+@media (max-width: 760px) {
+  .media-upload {
+    padding: 10px 14px;
+  }
+  .media-search {
+    margin-block: 16px;
+    gap: 10px;
+  }
 }
 .garden-card-description {
   display: -webkit-box;

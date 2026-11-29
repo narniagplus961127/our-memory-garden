@@ -20,9 +20,11 @@ export function Brand({ newTab = false }: { newTab?: boolean }) {
 export function PublicHeader({
   items = [],
   editPageId,
+  administrator = false,
 }: {
   items?: import("@/lib/destinations").PublicMenuItem[];
   editPageId?: string;
+  administrator?: boolean;
 }) {
   return (
     <>
@@ -34,7 +36,7 @@ export function PublicHeader({
           </PublicMenu>
         )}
       </header>
-      <AdminShortcuts editPageId={editPageId} />
+      {administrator && <AdminShortcuts editPageId={editPageId} />}
     </>
   );
 }

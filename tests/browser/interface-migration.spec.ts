@@ -119,12 +119,9 @@ test("garden shortcuts open on click or tap and only administrators see the curr
   try {
     const pub = await visitor.newPage();
     await pub.goto(baseURL + "/garden/" + garden.slug);
-    await pub
-      .getByRole("button", { name: "Garden tools", exact: true })
-      .click();
     await expect(
-      pub.getByRole("link", { name: "Garden dashboard", exact: true }),
-    ).toBeVisible();
+      pub.getByRole("button", { name: "Garden tools", exact: true }),
+    ).toHaveCount(0);
     await expect(
       pub.getByRole("link", { name: "Edit this page", exact: true }),
     ).toHaveCount(0);

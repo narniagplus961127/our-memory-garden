@@ -332,24 +332,16 @@ test("signed-in gardeners return from the public website to their dashboard", as
   ).toBeVisible();
 });
 
-test("anonymous garden dashboard navigation still asks for sign in", async ({
+test("anonymous visitors have no garden tools and admin navigation asks for sign in", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Garden tools", exact: true }).click();
-  const dashboard = page.getByRole("link", {
-    name: "Garden dashboard",
-    exact: true,
-  });
-  await expect(dashboard).toHaveAttribute("href", "/admin");
-  const [signIn] = await Promise.all([
-    page.context().waitForEvent("page"),
-    dashboard.click(),
-  ]);
-  await expect(signIn).toHaveURL(/\/login$/);
-  await expect(page).toHaveURL("/");
   await expect(
-    signIn.getByRole("heading", { name: "Welcome back", exact: true }),
+    page.getByRole("button", { name: "Garden tools", exact: true }),
+  ).toHaveCount(0);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    page.getByRole("heading", { name: "Welcome back", exact: true }),
   ).toBeVisible();
-  await signIn.close();
 });

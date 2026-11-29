@@ -10,5 +10,11 @@ export async function GardenHeader({ pageId }: { pageId?: string } = {}) {
     configured ? publicNavigation() : [],
     configured ? currentAdministrator() : null,
   ]);
-  return <PublicHeader items={items} editPageId={admin ? pageId : undefined} />;
+  return (
+    <PublicHeader
+      items={items}
+      administrator={Boolean(admin)}
+      editPageId={admin ? pageId : undefined}
+    />
+  );
 }

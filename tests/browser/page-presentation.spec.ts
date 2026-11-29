@@ -127,17 +127,12 @@ test("title visibility defaults on, survives editing and reload, and hides only 
       name: "Garden tools",
       exact: true,
     });
-    await expect(dashboard).toHaveCSS("position", "fixed");
+    await expect(dashboard).toHaveCount(0);
     await expect(
       view
         .locator(".public-header")
         .getByRole("link", { name: "Garden dashboard", exact: true }),
     ).toHaveCount(0);
-    const box = (await dashboard.boundingBox())!,
-      viewport = view.viewportSize()!;
-    expect(box.width).toBe(48);
-    expect(box.height).toBe(48);
-    expect(viewport.width - box.x - box.width).toBe(isMobile ? 16 : 24);
   } finally {
     await visitor.close();
   }
