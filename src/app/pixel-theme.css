@@ -878,8 +878,24 @@ body {
 .website-menu .website-menu-header {
   position: static;
   justify-content: center;
-  padding: max(clamp(64px, 8dvh, 88px), env(safe-area-inset-top)) 64px 28px;
+  padding: 0 24px 28px;
   border-bottom: 0;
+}
+.website-menu-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: max(80px, calc(env(safe-area-inset-top) + 64px)) 0
+    max(48px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+.website-menu-content {
+  flex: 0 0 auto;
+  width: 100%;
+  margin-block: auto;
 }
 .website-menu-heading {
   display: grid;
@@ -907,6 +923,7 @@ body {
   position: absolute;
   top: max(20px, env(safe-area-inset-top));
   right: max(20px, env(safe-area-inset-right));
+  z-index: 1;
   border: 2px solid var(--garden-forest);
   border-image: none;
   background: var(--garden-forest);
@@ -916,11 +933,9 @@ body {
 .website-menu nav {
   display: flex;
   flex-direction: column;
-  padding: 4px max(24px, env(safe-area-inset-right))
-    max(40px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable both-edges;
+  padding: 6px max(24px, env(safe-area-inset-right)) 6px
+    max(24px, env(safe-area-inset-left));
+  overflow: visible;
 }
 .website-menu nav > .public-menu-items {
   flex: 0 0 auto;
@@ -987,8 +1002,45 @@ body {
   grid-row: 2;
 }
 .website-menu .public-submenu > .public-submenu-inner > ul {
-  padding: 12px 4px 4px 18px;
+  padding: 12px 8px 8px 28px;
   gap: 10px;
+}
+.website-menu .public-submenu .public-menu-items > li::before {
+  filter: brightness(1.14);
+}
+.website-menu .public-menu-label {
+  display: inline-block;
+  position: relative;
+  min-width: 0;
+}
+.website-menu a[aria-current="page"] .public-menu-label::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: calc(100% + 10px);
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  background: #e2edbf;
+  clip-path: polygon(
+    50% 0,
+    100% 0,
+    100% 50%,
+    85% 50%,
+    85% 70%,
+    60% 70%,
+    60% 85%,
+    40% 85%,
+    40% 100%,
+    20% 100%,
+    20% 80%,
+    0 80%,
+    0 60%,
+    20% 60%,
+    20% 30%,
+    35% 30%,
+    35% 15%,
+    50% 15%
+  );
 }
 .website-menu .public-submenu .public-menu-items > li > a {
   min-height: 60px;
@@ -1012,13 +1064,28 @@ body {
   .website-menu li:has(> a:hover, > .submenu-toggle:hover)::before {
     filter: brightness(1.12);
   }
+  .website-menu
+    .public-submenu
+    li:has(> a:hover, > .submenu-toggle:hover)::before {
+    filter: brightness(1.15);
+  }
 }
 @media (max-width: 480px) {
   .website-menu .website-menu-header {
-    padding: max(64px, env(safe-area-inset-top)) 48px 24px;
+    padding: 0 24px 18px;
+  }
+  .website-menu .website-menu-header h2 {
+    font-size: 26px;
+  }
+  .website-menu-seedling {
+    width: 32px;
+    height: 32px;
+  }
+  .website-menu-eyebrow {
+    font-size: 12px;
   }
   .website-menu-heading {
-    gap: 8px;
+    gap: 6px;
   }
   .website-menu .public-menu-items > li > a {
     font-size: 20px;
@@ -1030,7 +1097,6 @@ body {
 }
 @media (max-height: 600px) and (min-width: 481px) {
   .website-menu .website-menu-header {
-    padding-top: max(20px, env(safe-area-inset-top));
     padding-bottom: 16px;
   }
   .website-menu-seedling {
@@ -1048,6 +1114,26 @@ body {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .website-menu .public-menu-items > li::before,
+  .website-menu .public-menu-label,
+  .website-menu .has-submenu > .submenu-toggle svg {
+    transition:
+      translate 160ms ease,
+      filter 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .website-menu li:has(> a:hover, > .submenu-toggle:hover)::before,
+    .website-menu
+      li:has(> a:hover, > .submenu-toggle:hover)
+      > a
+      > .public-menu-label,
+    .website-menu
+      li:has(> a:hover, > .submenu-toggle:hover)
+      > .submenu-toggle
+      svg {
+      translate: 0 -3px;
+    }
+  }
   .website-menu[data-state="open"] {
     animation: garden-menu-appear 180ms ease-out both;
   }

@@ -341,9 +341,11 @@ test("wooden menu signs keep smaller child signs and disclosure navigation on de
       name: "槟城 Penang",
       exact: true,
     });
+    await expect(parentLink).toHaveAttribute("aria-current", "page");
     await parentLink.click();
     await expect(parentLink).toHaveAttribute("aria-expanded", "true");
     await expect(childLink).toBeVisible();
+    await expect(childLink).not.toHaveAttribute("aria-current");
     expect((await parentLink.boundingBox())!.height).toBeGreaterThan(
       (await childLink.boundingBox())!.height,
     );
@@ -405,9 +407,7 @@ test("wooden menu signs keep smaller child signs and disclosure navigation on de
     const menuBox = (await menu.boundingBox())!;
     expect(Math.round(menuBox.width)).toBe(page.viewportSize()!.width);
     expect(Math.round(menuBox.height)).toBe(page.viewportSize()!.height);
-    const scrollArea = menu.getByRole("navigation", {
-      name: "Main navigation",
-    });
+    const scrollArea = menu.locator(".website-menu-body");
     expect(
       await scrollArea.evaluate((el) => el.scrollHeight > el.clientHeight),
     ).toBe(true);
