@@ -19,3 +19,7 @@ Apply all seven approved review findings: full-width photo viewer chrome, compac
 Desktop/mobile guest/admin shortcut and cross-navigation upload queue checks passed. Both editor formatting stability checks passed. One mobile shortcut run had a test-output collision with a parallel runner; its isolated rerun passed. Updated older anonymous-shortcut expectations to the new requirement. Manual mobile viewer geometry: dialog/header/counter all 390.4px wide. Media cards now start near y=609 instead of below y=828; editor preview starts 72px higher. Visually reviewed banner, media and editor screenshots. Prettier, production build and TypeScript passed. React review confirmed the server auth result is reused and native disclosures add no effects or requests.
 
 The shorter desktop banner uses the existing contain setting and sage side areas on wide screens to preserve the whole photo. Homepage content order and image fit can be changed in the editor or restored through History.
+
+## Live verification follow-up
+
+The production check exposed Chrome's intrinsic sizing fallback for the saved contain image (`sizes=auto` without an explicit ratio), combined with its existing 36px contain padding. Corrected the homepage-only image sizing with no padding, a 4:3 mobile ratio and an explicit capped desktop height. This avoids changing other Image blocks. All other live checks confirmed the saved section order and absence of visitor tools.

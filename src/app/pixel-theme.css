@@ -328,13 +328,23 @@ body {
   font-size: 15px;
   line-height: 1.5;
 }
+.public-homepage
+  .garden-document
+  > .garden-section:first-child
+  .garden-image
+  img {
+  padding: 0;
+  aspect-ratio: 4 / 3;
+}
 @media (min-width: 761px) {
   .public-homepage
     .garden-document
     > .garden-section:first-child
     .garden-image
     img {
+    height: min(62svh, 600px);
     max-height: min(62svh, 600px);
+    aspect-ratio: auto;
     background: var(--sage);
   }
 }
