@@ -8,7 +8,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { database } from "./db";
-import { displayBucket, storage } from "./media";
+import { originalsBucket, storage } from "./media";
 import { RequestError } from "./http";
 import { isMp3Header, MAX_MUSIC_BYTES, type MusicSettings } from "../music";
 
@@ -86,7 +86,7 @@ export async function initiateMusic(
   const uploadUrl = await getSignedUrl(
     storage(),
     new PutObjectCommand({
-      Bucket: displayBucket(),
+      Bucket: originalsBucket(),
       Key: stagingKey(id),
       ContentType: "audio/mpeg",
       ContentLength: Number(body.size),
@@ -124,7 +124,7 @@ export async function completeMusic(
         "Music settings changed while uploading. Reload before trying again.",
       );
     const head = await storage().send(
-      new HeadObjectCommand({ Bucket: displayBucket(), Key: stagingKey(id) }),
+      new HeadObjectCommand({ Bucket: originalsBucket(), Key: stagingKey(id) }),
     );
     if (head.ContentLength !== track.bytes || head.ContentType !== "audio/mpeg")
       throw new RequestError(
@@ -133,7 +133,7 @@ export async function completeMusic(
       );
     const start = await storage().send(
       new GetObjectCommand({
-        Bucket: displayBucket(),
+        Bucket: originalsBucket(),
         Key: stagingKey(id),
         Range: "bytes=0-9",
         IfMatch: head.ETag,
@@ -144,9 +144,9 @@ export async function completeMusic(
     // A signed upload can be reused until expiry. Publish a separate immutable copy.
     await storage().send(
       new CopyObjectCommand({
-        Bucket: displayBucket(),
+        Bucket: originalsBucket(),
         Key: readyKey(id),
-        CopySource: `${displayBucket()}/${stagingKey(id)}`,
+        CopySource: `${originalsBucket()}/${stagingKey(id)}`,
         CopySourceIfMatch: head.ETag,
         ContentType: "audio/mpeg",
         CacheControl: "private, max-age=3600",
@@ -158,7 +158,10 @@ export async function completeMusic(
   });
   await storage()
     .send(
-      new DeleteObjectCommand({ Bucket: displayBucket(), Key: stagingKey(id) }),
+      new DeleteObjectCommand({
+        Bucket: originalsBucket(),
+        Key: stagingKey(id),
+      }),
     )
     .catch(() => {});
   await pruneMusic().catch(() => {});
@@ -172,7 +175,7 @@ async function pruneMusic() {
     const id = String(track.id);
     await storage().send(
       new DeleteObjectCommand({
-        Bucket: displayBucket(),
+        Bucket: originalsBucket(),
         Key: track.status === "ready" ? readyKey(id) : stagingKey(id),
       }),
     );
@@ -188,7 +191,7 @@ export async function musicAudioUrl(id: string | null, administrator = false) {
   return getSignedUrl(
     storage(),
     new GetObjectCommand({
-      Bucket: displayBucket(),
+      Bucket: originalsBucket(),
       Key: readyKey(id),
       ResponseContentType: "audio/mpeg",
     }),
