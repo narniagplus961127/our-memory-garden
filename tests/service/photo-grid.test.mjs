@@ -86,7 +86,18 @@ test("Photo grid stores large collections separately and preserves access, revis
           type: "Section",
           props: {
             id: "section",
-            content: [{ type: "PhotoGrid", props: { id: "grid" } }],
+            content: [
+              {
+                type: "PhotoGrid",
+                props: {
+                  id: "grid",
+                  maxColumns: 2,
+                  photoGap: 7,
+                  photoRadius: 9,
+                  photoAnimation: "none",
+                },
+              },
+            ],
           },
         },
       ],
@@ -214,6 +225,51 @@ test("Photo grid stores large collections separately and preserves access, revis
     ).status,
     404,
   );
+  const beforeLayout = ref(page);
+  const invalidLayout = structuredClone(page.content);
+  invalidLayout.content[0].props.content[0].props.swiperMobile = 7;
+  assert.equal(
+    (
+      await call(path, "PATCH", {
+        version: page.version,
+        content: invalidLayout,
+      })
+    ).status,
+    400,
+  );
+  const slideshow = structuredClone(page.content);
+  Object.assign(slideshow.content[0].props.content[0].props, {
+    photoLayout: "swiper",
+    swiperDesktop: 3,
+    swiperMobile: 2,
+    swiperShape: "portrait",
+    swiperArrows: false,
+    swiperDots: false,
+    swiperAutoplay: true,
+    swiperInterval: 3,
+    swiperLoop: true,
+    swiperZoom: false,
+  });
+  await patch({ content: slideshow });
+  assert.deepEqual(
+    ref(page),
+    beforeLayout,
+    "changing presentation preserves the grid and revision",
+  );
+  assert.equal((await json(await call(url(page)))).total, 1003);
+  const backToGrid = structuredClone(page.content);
+  backToGrid.content[0].props.content[0].props.photoLayout = "grid";
+  await patch({ content: backToGrid });
+  for (const [key, value] of Object.entries({
+    maxColumns: 2,
+    photoGap: 7,
+    photoRadius: 9,
+    photoAnimation: "none",
+    swiperDesktop: 3,
+    swiperLoop: true,
+  }))
+    assert.equal(block(page)[key], value, "retains " + key);
+  assert.deepEqual(ref(page), beforeLayout);
   const duplicate = structuredClone(page.content);
   duplicate.content[0].props.content.push({
     type: "PhotoGrid",
@@ -227,6 +283,22 @@ test("Photo grid stores large collections separately and preserves access, revis
   );
   assert.equal(publicBatch.photos[1].caption, "The fern house");
   assert.equal("name" in publicBatch.photos[1], false);
+  const legacyHtml = await (await fetch(base + "/p/" + page.id)).text();
+  assert.ok(legacyHtml.includes('class="garden-photo-grid"'));
+  assert.ok(
+    !legacyHtml.includes('class="garden-photo-grid garden-photo-swiper"'),
+  );
+  const publicSwiper = structuredClone(page.content);
+  publicSwiper.content[0].props.content[0].props.photoLayout = "swiper";
+  await patch({ content: publicSwiper });
+  const swiperHtml = await (await fetch(base + "/p/" + page.id)).text();
+  assert.ok(
+    swiperHtml.includes('class="garden-photo-grid garden-photo-swiper"'),
+  );
+  assert.ok(
+    swiperHtml.includes('class="garden-photo-grid"'),
+    "the second legacy grid still renders independently",
+  );
   const cloned = await json(
     await call(
       path +
@@ -258,6 +330,8 @@ test("Photo grid stores large collections separately and preserves access, revis
     201,
   );
   assert.equal(block(template).gridId, undefined);
+  assert.equal(block(template).photoLayout, "swiper");
+  assert.equal(block(template).swiperLoop, true);
   const templatePage = await json(
     await call("/api/pages", "POST", {
       title: "Grid template copy " + Date.now(),
