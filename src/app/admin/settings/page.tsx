@@ -13,6 +13,11 @@ export default function SettingsPage() {
         <Link href="/admin/settings/homepage">Manage homepage →</Link>
       </div>
       <div className="settings-card">
+        <h2>Music</h2>
+        <p>Choose the soundtrack and starting volume for your garden.</p>
+        <Link href="/admin/settings/music">Manage music →</Link>
+      </div>
+      <div className="settings-card">
         <h2>Usage & alerts</h2>
         <p>Follow photo traffic estimates and set your warning levels.</p>
         <Link href="/admin/settings/usage">View usage & alerts →</Link>

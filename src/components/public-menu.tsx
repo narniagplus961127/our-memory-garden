@@ -1,5 +1,7 @@
 "use client";
 import { type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { isPublicMusicPath } from "@/lib/music";
 import { X } from "lucide-react";
 import { Button } from "./ui/button";
 import { useMenuHistory } from "./use-menu-history";
@@ -12,6 +14,7 @@ import {
 } from "./ui/sheet";
 export function PublicMenu({ children }: { children: ReactNode }) {
   const { open, onOpenChange, closeMenu } = useMenuHistory();
+  const router = useRouter();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
@@ -89,7 +92,19 @@ export function PublicMenu({ children }: { children: ReactNode }) {
                   (!link.target || link.target === "_self")
                 ) {
                   event.preventDefault();
-                  closeMenu(() => window.location.assign(link.href));
+                  const destination = new URL(link.href);
+                  closeMenu(() => {
+                    if (
+                      destination.origin === location.origin &&
+                      isPublicMusicPath(destination.pathname)
+                    )
+                      router.push(
+                        destination.pathname +
+                          destination.search +
+                          destination.hash,
+                      );
+                    else window.location.assign(link.href);
+                  });
                 } else closeMenu();
               }}
             >
