@@ -23,7 +23,7 @@ body {
   background-image: url("/brand/garden-plants-pattern-v2.svg");
   background-size: 720px 640px;
   background-repeat: repeat;
-  opacity: 0.14;
+  opacity: 0.07;
   pointer-events: none;
   z-index: -1;
 }
@@ -31,7 +31,7 @@ body {
   .public-page::before,
   .garden-document-editing::before {
     background-size: min(540px, 100vw) auto;
-    opacity: 0.1;
+    opacity: 0.05;
   }
 }
 
@@ -205,11 +205,11 @@ body {
     #b18351 38px 41px,
     #765033 41px 44px
   );
-  border: 6px solid #65442c;
+  border: 4px solid #65442c;
   box-shadow:
     inset 0 0 0 2px #bb8b52,
-    4px 4px 0 #49331f40;
-  padding: 10px;
+    3px 3px 0 #49331f30;
+  padding: 8px;
 }
 .garden-card-paper {
   position: relative;
@@ -218,9 +218,9 @@ body {
   flex-direction: column;
   min-width: 0;
   height: 100%;
-  padding: 22px 12px 22px;
+  padding: 22px 10px 20px;
   color: var(--ink);
-  filter: drop-shadow(2px 3px 0 #49331f60);
+  filter: drop-shadow(1px 2px 0 #49331f30);
 }
 .garden-card-paper::before {
   content: "";
@@ -310,11 +310,57 @@ body {
   margin: 0;
   font-size: 24px;
   line-height: 1.35;
+  min-height: 2.7em;
 }
 .garden-card-copy :is(time, small) {
   font-size: 16px;
   line-height: 1.4;
   color: var(--garden-muted);
+}
+
+/* Keep the rhythm compact while authored inline spacing still takes priority. */
+.garden-section.garden-space-comfortable {
+  padding-block: 24px;
+}
+.garden-section.garden-space-spacious {
+  padding-block: 48px;
+}
+.garden-divider-block {
+  padding-block: 8px;
+}
+.garden-section:has(
+  > .garden-section-content > .garden-divider-block:only-child,
+  > .garden-section-content > div:only-child > .garden-divider-block:only-child
+) {
+  padding-block: 8px;
+}
+.garden-rich-text > :last-child {
+  margin-bottom: 0;
+}
+.garden-rich-text:has(> h1) > h1 {
+  margin-bottom: 12px;
+}
+.garden-rich-text > h1 + p {
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .garden-section.garden-space-comfortable {
+    padding-block: 20px;
+  }
+  .garden-section.garden-space-spacious {
+    padding-block: 32px;
+  }
+  .garden-section:has(
+    > .garden-section-content > .garden-divider-block:only-child,
+    > .garden-section-content
+      > div:only-child
+      > .garden-divider-block:only-child
+  ) {
+    padding-block: 6px;
+  }
+  .garden-page-card h3 {
+    min-height: 0;
+  }
 }
 /* Utility text remains readable alongside the pixel headings. */
 .admin-list-copy small,
@@ -547,7 +593,7 @@ body {
 
 /* Content blocks share the theme in both the canvas and public renderer. */
 .garden-photo-grid {
-  padding: clamp(14px, 2.5vw, 28px);
+  padding: clamp(18px, 3vw, 32px);
   border: 6px solid #65442c;
   background:
     repeating-linear-gradient(
@@ -838,7 +884,7 @@ body {
     font-size: 32px;
   }
   .garden-page-card {
-    padding: 8px;
+    padding: 6px;
   }
 }
 

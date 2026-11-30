@@ -420,7 +420,7 @@ export const gardenConfig: Config<
         <AnimatedBlock
           animation={surface.animation}
           editing={puck.isEditing}
-          className="garden-block"
+          className="garden-block garden-divider-block"
           style={blockStyle(surface)}
         >
           <GardenDivider icon={dividerIcon} emoji={dividerEmoji} />
