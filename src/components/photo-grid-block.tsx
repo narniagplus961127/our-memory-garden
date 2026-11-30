@@ -97,9 +97,9 @@ export function PhotoGridBlock({
   );
   const heights = Array<number>(columns).fill(0);
   const columnWidth = (width - gap * (columns - 1)) / columns;
-  const mountSide = 12,
-    mountTop = 22,
-    mountBottom = 20;
+  const mountSide = 14,
+    mountTop = 24,
+    mountBottom = 22;
   const scale = Math.max(1, columnWidth - mountSide * 2);
   const placements = photos.map((photo) => {
     const column = heights.indexOf(Math.min(...heights));

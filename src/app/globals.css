@@ -189,8 +189,13 @@
 }
 .garden-filters {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: end;
+}
+.garden-filters > .garden-filter-field:first-child,
+.garden-filter-actions {
+  grid-column: 1 / -1;
 }
 .garden-filter-field {
   display: grid;
@@ -209,7 +214,11 @@
       max-content;
   }
   .garden-filter-actions {
+    grid-column: auto;
     flex-wrap: nowrap;
+  }
+  .garden-filters > .garden-filter-field:first-child {
+    grid-column: auto;
   }
 }
 .page-details {
