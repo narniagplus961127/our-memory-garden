@@ -766,6 +766,7 @@ export const gardenConfig: Config<
           label: "Image shape",
           options: [
             { label: "Original proportions (fit)", value: "original" },
+            { label: "Photo (3:2)", value: "photo" },
             { label: "Square", value: "square" },
             { label: "Landscape", value: "landscape" },
             { label: "Portrait", value: "portrait" },

@@ -21,6 +21,7 @@ test("legacy grid properties need no swiper settings; new settings reject invali
     validPhotoSwiperOptions({ photoLayout: "swiper", ...photoSwiperDefaults }),
     true,
   );
+  assert.equal(validPhotoSwiperOptions({ swiperShape: "photo" }), true);
   for (const invalid of [
     { photoLayout: "carousel" },
     { swiperDesktop: 0 },

@@ -1,7 +1,7 @@
 export type PhotoSwiperOptions = {
   swiperDesktop?: number;
   swiperMobile?: number;
-  swiperShape?: "original" | "square" | "landscape" | "portrait";
+  swiperShape?: "original" | "square" | "landscape" | "portrait" | "photo";
   swiperArrows?: boolean;
   swiperDots?: boolean;
   swiperAutoplay?: boolean;
@@ -29,7 +29,7 @@ export function validPhotoSwiperOptions(value: Record<string, unknown>) {
       value.photoLayout === "swiper") &&
     (value.swiperShape === undefined ||
       (typeof value.swiperShape === "string" &&
-        ["original", "square", "landscape", "portrait"].includes(
+        ["original", "square", "landscape", "portrait", "photo"].includes(
           value.swiperShape,
         ))) &&
     [
