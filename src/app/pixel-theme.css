@@ -379,20 +379,11 @@ body {
   > .garden-section:first-child
   .garden-image
   img {
+  width: 100%;
+  height: auto;
+  max-height: none;
   padding: 0;
   aspect-ratio: 4 / 3;
-}
-@media (min-width: 761px) {
-  .public-homepage
-    .garden-document
-    > .garden-section:first-child
-    .garden-image
-    img {
-    height: min(62svh, 600px);
-    max-height: min(62svh, 600px);
-    aspect-ratio: auto;
-    background: var(--sage);
-  }
 }
 @media (max-width: 760px) {
   .media-upload {
