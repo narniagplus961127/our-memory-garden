@@ -1,5 +1,4 @@
 export type PhotoSwiperOptions = {
-  photoLayout?: "grid" | "swiper";
   swiperDesktop?: number;
   swiperMobile?: number;
   swiperShape?: "original" | "square" | "landscape" | "portrait";

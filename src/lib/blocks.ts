@@ -21,6 +21,7 @@ export const blockNames = [
   "Image",
   "PageGrid",
   "PhotoGrid",
+  "PhotoSwiper",
   "Divider",
   "LiveCountUp",
   "CustomEmbed",
@@ -144,6 +145,22 @@ export function validPageData(
             "photoRadius",
             "photoAnimation",
             "photoLayout",
+            "swiperDesktop",
+            "swiperMobile",
+            "swiperShape",
+            "swiperArrows",
+            "swiperDots",
+            "swiperAutoplay",
+            "swiperInterval",
+            "swiperLoop",
+            "swiperZoom",
+          ],
+          PhotoSwiper: [
+            "gridId",
+            "gridRevision",
+            "photoGap",
+            "photoRadius",
+            "photoAnimation",
             "swiperDesktop",
             "swiperMobile",
             "swiperShape",
@@ -347,6 +364,7 @@ export function validPageData(
               )
             );
           case "PhotoGrid":
+          case "PhotoSwiper":
             return (
               validPhotoSwiperOptions(props) &&
               opt("photoAnimation", ["none", "fade-in"]) &&

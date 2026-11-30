@@ -77,7 +77,8 @@ export function makePageJson(content: PageData, gridPhotos: JsonGridPhotos) {
         .slice(0, count)
         .map((items) => ((items ?? []) as PageBlock[]).map(serialize));
     }
-    if (block.type === "PhotoGrid") result.photos = gridPhotos.get(id) ?? [];
+    if (block.type === "PhotoGrid" || block.type === "PhotoSwiper")
+      result.photos = gridPhotos.get(id) ?? [];
     return result;
   }
   return {
@@ -119,7 +120,7 @@ export function parsePageJson(value: unknown) {
           ? ["blocks"]
           : type === "Columns"
             ? ["columns"]
-            : type === "PhotoGrid"
+            : type === "PhotoGrid" || type === "PhotoSwiper"
               ? ["photos"]
               : [];
       const rawSettings = settings as Record<string, JsonValue>;
@@ -208,7 +209,7 @@ export function parsePageJson(value: unknown) {
             props[slot] = parseBlocks(cols[index] ?? [], depth + 1);
         });
       }
-      if (type === "PhotoGrid") {
+      if (type === "PhotoGrid" || type === "PhotoSwiper") {
         const photos = entry.photos === undefined ? [] : entry.photos;
         if (!Array.isArray(photos))
           throw Error("Use a photos array in block " + id + ".");

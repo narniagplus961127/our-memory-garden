@@ -146,7 +146,7 @@ test("add a Photo grid, select photos, reorder and open the website viewer", asy
   await expect(content).toBeEnabled();
   await content.click();
   const addGrid = page.getByRole("button", {
-    name: "Add Photos",
+    name: "Add Photo grid",
     exact: true,
   });
   await expect(addGrid).toBeDisabled();
@@ -154,7 +154,7 @@ test("add a Photo grid, select photos, reorder and open the website viewer", asy
   await addGrid.click();
   const status = page.getByRole("status", { name: "Auto-save status" });
   await expect(status).toHaveText("Saved");
-  await selectBlock(page, "Select Photos 1");
+  await selectBlock(page, "Select Photo grid 1");
   await page
     .getByRole("button", { name: "Open settings panel", exact: true })
     .click();
@@ -542,7 +542,7 @@ test("add a Photo grid, select photos, reorder and open the website viewer", asy
     await expect(status).toHaveText("Saved");
     await website.reload();
     await expect.poll(() => sectionInsets(publicGrid)).toEqual([0, 0]);
-    await selectBlock(page, "Select Photos 1");
+    await selectBlock(page, "Select Photo grid 1");
     await page
       .getByRole("button", { name: "Open settings panel", exact: true })
       .click();
@@ -819,7 +819,7 @@ test("Photo Grid can select more than 100 photos in the library at once", async 
     route.fulfill({ status: 404 }),
   );
   await page.goto("/admin/pages/" + garden.id);
-  await selectBlock(page, "Select Photos 1");
+  await selectBlock(page, "Select Photo grid 1");
   await page.getByRole("button", { name: "+ Add photos", exact: true }).click();
   const chooser = page.getByRole("dialog", { name: "Choose photos" });
   const more = chooser.getByRole("button", {

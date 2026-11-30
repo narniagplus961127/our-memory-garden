@@ -1,7 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { GallerySettings } from "./gallery-settings";
 import { PhotoGallery, type GalleryPhoto } from "./photo-gallery";
-import { GridCanvas, PhotoGridSettings } from "./photo-grid-settings";
+import {
+  GridCanvas,
+  PhotoSwiperCanvas,
+  PhotoGridSettings,
+} from "./photo-grid-settings";
 import type { GridPhotoBatch } from "@/lib/photo-grid";
 import {
   photoSwiperDefaults,
@@ -64,6 +68,16 @@ type Appearance = {
   marginSides?: BlockSpacing;
   radius?: number;
 };
+type PhotoCollectionProps = {
+  gridId?: string;
+  gridRevision?: number;
+  photoGap?: number;
+  photoRadius?: number;
+  photoAnimation?: Appearance["animation"];
+  initialPhotos?: GridPhotoBatch;
+  photosUrl?: string;
+};
+
 type GardenBlockProps = {
   Divider: { dividerIcon?: DividerIcon; dividerEmoji?: string };
   LiveCountUp: LiveCountUpProps;
@@ -102,16 +116,8 @@ type GardenBlockProps = {
   Gallery: {
     photos: GalleryPhoto[];
   };
-  PhotoGrid: PhotoSwiperOptions & {
-    gridId?: string;
-    gridRevision?: number;
-    maxColumns?: number;
-    photoGap?: number;
-    photoRadius?: number;
-    photoAnimation?: Appearance["animation"];
-    initialPhotos?: GridPhotoBatch;
-    photosUrl?: string;
-  };
+  PhotoSwiper: PhotoSwiperOptions & PhotoCollectionProps;
+  PhotoGrid: PhotoCollectionProps & { maxColumns?: number };
   Button: {
     label: string;
     labelRich?: RichText;
@@ -651,79 +657,12 @@ export const gardenConfig: Config<
         ),
     },
     PhotoGrid: {
-      label: "Photos",
+      label: "Photo grid",
       fields: {
         ...appearance,
         gridId: {
           type: "custom",
           render: () => <PhotoGridSettings />,
-        },
-        photoLayout: {
-          type: "select",
-          label: "Photo layout",
-          options: [
-            { label: "Photo grid", value: "grid" },
-            { label: "Photo swiper", value: "swiper" },
-          ],
-        },
-        swiperDesktop: {
-          type: "select",
-          label: "Photos per view · desktop",
-          options: [1, 2, 3, 4].map((value) => ({
-            label: String(value),
-            value,
-          })),
-        },
-        swiperMobile: {
-          type: "select",
-          label: "Photos per view · mobile",
-          options: [1, 2].map((value) => ({ label: String(value), value })),
-        },
-        swiperShape: {
-          type: "select",
-          label: "Image shape",
-          options: [
-            { label: "Original proportions (fit)", value: "original" },
-            { label: "Square", value: "square" },
-            { label: "Landscape", value: "landscape" },
-            { label: "Portrait", value: "portrait" },
-          ],
-        },
-        swiperArrows: {
-          type: "radio",
-          label: "Previous/next arrows",
-          options: shown,
-        },
-        swiperDots: { type: "radio", label: "Pagination dots", options: shown },
-        swiperZoom: {
-          type: "radio",
-          label: "Click to zoom",
-          options: [
-            { label: "Enabled", value: true },
-            { label: "Disabled", value: false },
-          ],
-        },
-        swiperAutoplay: {
-          type: "radio",
-          label: "Autoplay",
-          options: [
-            { label: "Disabled", value: false },
-            { label: "Enabled", value: true },
-          ],
-        },
-        swiperInterval: {
-          type: "number",
-          label: "Seconds between photos",
-          min: 2,
-          max: 60,
-        },
-        swiperLoop: {
-          type: "radio",
-          label: "Loop photos",
-          options: [
-            { label: "Disabled", value: false },
-            { label: "Enabled", value: true },
-          ],
         },
         maxColumns: {
           type: "select",
@@ -784,19 +723,6 @@ export const gardenConfig: Config<
           ),
         },
       },
-      resolveData: ({ props }) =>
-        props.photoLayout === "swiper"
-          ? { props: { ...photoSwiperDefaults, ...props } }
-          : {},
-      resolveFields: ({ props }, { fields }) =>
-        Object.fromEntries(
-          Object.entries(fields).filter(([key]) =>
-            key.startsWith("swiper")
-              ? props.photoLayout === "swiper" &&
-                (key !== "swiperInterval" || props.swiperAutoplay)
-              : key !== "maxColumns" || props.photoLayout !== "swiper",
-          ),
-        ),
       defaultProps: {
         maxColumns: 4,
         photoGap: 12,
@@ -811,6 +737,147 @@ export const gardenConfig: Config<
           style={blockStyle(props)}
         >
           <GridCanvas {...props} editing={puck.isEditing} />
+        </AnimatedBlock>
+      ),
+    },
+    PhotoSwiper: {
+      label: "Photo swiper",
+      fields: {
+        ...appearance,
+        gridId: {
+          type: "custom",
+          render: () => <PhotoGridSettings />,
+        },
+        swiperDesktop: {
+          type: "select",
+          label: "Photos per view · desktop",
+          options: [1, 2, 3, 4].map((value) => ({
+            label: String(value),
+            value,
+          })),
+        },
+        swiperMobile: {
+          type: "select",
+          label: "Photos per view · mobile",
+          options: [1, 2].map((value) => ({ label: String(value), value })),
+        },
+        swiperShape: {
+          type: "select",
+          label: "Image shape",
+          options: [
+            { label: "Original proportions (fit)", value: "original" },
+            { label: "Square", value: "square" },
+            { label: "Landscape", value: "landscape" },
+            { label: "Portrait", value: "portrait" },
+          ],
+        },
+        swiperArrows: {
+          type: "radio",
+          label: "Previous/next arrows",
+          options: shown,
+        },
+        swiperDots: { type: "radio", label: "Pagination dots", options: shown },
+        swiperZoom: {
+          type: "radio",
+          label: "Click to zoom",
+          options: [
+            { label: "Enabled", value: true },
+            { label: "Disabled", value: false },
+          ],
+        },
+        swiperAutoplay: {
+          type: "radio",
+          label: "Autoplay",
+          options: [
+            { label: "Disabled", value: false },
+            { label: "Enabled", value: true },
+          ],
+        },
+        swiperInterval: {
+          type: "number",
+          label: "Seconds between photos",
+          min: 2,
+          max: 60,
+        },
+        swiperLoop: {
+          type: "radio",
+          label: "Loop photos",
+          options: [
+            { label: "Disabled", value: false },
+            { label: "Enabled", value: true },
+          ],
+        },
+        photoGap: {
+          type: "custom",
+          label: "Photo gap",
+          render: ({ value, onChange }) => (
+            <label className="grid gap-2">
+              Gap (px)
+              <Input
+                type="number"
+                min={0}
+                max={40}
+                value={value ?? 12}
+                onChange={(event) => {
+                  const next = event.target.valueAsNumber;
+                  if (Number.isInteger(next) && next >= 0 && next <= 40)
+                    onChange(next);
+                }}
+              />
+            </label>
+          ),
+        },
+        photoRadius: {
+          type: "custom",
+          label: "Photo corner radius",
+          render: ({ value, onChange }) => (
+            <label className="grid gap-2">
+              Corner radius (px)
+              <Input
+                type="number"
+                min={0}
+                max={40}
+                value={value ?? 2}
+                onChange={(event) => {
+                  const next = event.target.valueAsNumber;
+                  if (Number.isInteger(next) && next >= 0 && next <= 40)
+                    onChange(next);
+                }}
+              />
+            </label>
+          ),
+        },
+        photoAnimation: {
+          type: "custom",
+          render: ({ value, onChange }) => (
+            <AnimationSettings
+              label="Photo animation"
+              value={value}
+              onChange={onChange}
+            />
+          ),
+        },
+      },
+      resolveFields: ({ props }, { fields }) =>
+        Object.fromEntries(
+          Object.entries(fields).filter(
+            ([key]) => key !== "swiperInterval" || props.swiperAutoplay,
+          ),
+        ),
+      defaultProps: {
+        ...photoSwiperDefaults,
+        photoGap: 16,
+        photoRadius: 2,
+        photoAnimation: "fade-in",
+      },
+      render: ({ puck, ...props }) => (
+        <AnimatedBlock
+          animation={props.animation}
+          editing={puck.isEditing}
+          className="garden-block garden-photo-swiper-block"
+          style={blockStyle(props)}
+        >
+          <PhotoSwiperCanvas {...props} editing={puck.isEditing} />
         </AnimatedBlock>
       ),
     },
