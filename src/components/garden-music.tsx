@@ -1,0 +1,223 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Music2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Button } from "./ui/button";
+import { isPublicMusicPath, type MusicSettings } from "@/lib/music";
+import styles from "./garden-music.module.css";
+
+type Preferences = { paused?: boolean; volume?: number };
+const preferenceKey = "garden-music-v1";
+function preferences(): Preferences {
+  try {
+    const value = JSON.parse(localStorage.getItem(preferenceKey) || "{}");
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? value
+      : {};
+  } catch {
+    return {};
+  }
+}
+function remember(next: Preferences) {
+  try {
+    localStorage.setItem(
+      preferenceKey,
+      JSON.stringify({ ...preferences(), ...next }),
+    );
+  } catch {
+    /* Playback remains usable when browser storage is unavailable. */
+  }
+}
+
+export function GardenMusic() {
+  const publicPage = isPublicMusicPath(usePathname());
+  const router = useRouter();
+  const audio = useRef<HTMLAudioElement>(null);
+  const [settings, setSettings] = useState<MusicSettings | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [volume, setVolume] = useState(0.2);
+  const [failure, setFailure] = useState("");
+  const ready = publicPage && settings?.enabled && settings.trackId;
+
+  useEffect(() => {
+    if (!publicPage) return;
+    const controller = new AbortController();
+    fetch("/api/music", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((next: MusicSettings | null) => {
+        if (controller.signal.aborted) return;
+        setSettings(next);
+        const saved = preferences().volume;
+        setVolume(
+          typeof saved === "number" && saved >= 0 && saved <= 1
+            ? saved
+            : (next?.volume ?? 0.2),
+        );
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [publicPage]);
+
+  const play = useCallback(
+    async (manual = false) => {
+      const element = audio.current;
+      if (!element) return;
+      setFailure("");
+      // Keep preload="none" until playback is actually requested.
+      if (!element.getAttribute("src") && settings?.trackId)
+        element.src = "/api/music/audio?track=" + settings.trackId;
+      if (manual) remember({ paused: false });
+      try {
+        await element.play();
+      } catch (error) {
+        if (
+          element !== audio.current ||
+          (error instanceof DOMException && error.name === "AbortError")
+        )
+          return;
+        if (!(
+          error instanceof DOMException && error.name === "NotAllowedError"
+        ))
+          setFailure("Music is unavailable. Tap play to retry.");
+      }
+    },
+    [settings?.trackId],
+  );
+
+  useEffect(() => {
+    const element = audio.current;
+    if (!ready || !element) return;
+    element.volume = volume;
+  }, [ready, volume]);
+
+  useEffect(() => {
+    const element = audio.current;
+    if (!ready || !element) return;
+    if (preferences().paused !== true) void play();
+    return () => element.pause();
+  }, [ready, play]);
+
+  useEffect(() => {
+    if (!ready) return;
+    // Saved rich text and image links can be plain anchors. Keep their internal
+    // navigation in this layout so the audio element survives the page change.
+    function navigate(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      )
+        return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (
+        !link ||
+        link.hasAttribute("download") ||
+        (link.target && link.target !== "_self")
+      )
+        return;
+      const destination = new URL(link.href);
+      if (
+        destination.origin !== location.origin ||
+        !isPublicMusicPath(destination.pathname) ||
+        (destination.pathname === location.pathname &&
+          destination.search === location.search)
+      )
+        return;
+      event.preventDefault();
+      router.push(destination.pathname + destination.search + destination.hash);
+    }
+    document.addEventListener("click", navigate);
+    return () => document.removeEventListener("click", navigate);
+  }, [ready, router]);
+
+  useEffect(() => {
+    if (!ready) setExpanded(false);
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <aside className={styles.player} aria-label="Garden music">
+      <audio
+        ref={audio}
+        loop
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setFailure("Music is unavailable. Tap play to retry.");
+        }}
+      />
+      <div className={styles.controls}>
+        <Button
+          type="button"
+          variant="primary"
+          size="icon"
+          aria-label={playing ? "Pause music" : "Play music"}
+          title={playing ? "Pause music" : "Play music"}
+          onClick={() => {
+            if (playing) {
+              audio.current?.pause();
+              remember({ paused: true });
+            } else {
+              if (audio.current?.error) {
+                audio.current.removeAttribute("src");
+                audio.current.load();
+              }
+              void play(true);
+            }
+          }}
+        >
+          {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+        </Button>
+        <Button
+          type="button"
+          variant="primary"
+          className={styles.detailsToggle}
+          aria-label="Music settings"
+          aria-expanded={expanded}
+          aria-controls="garden-music-details"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <Music2 aria-hidden="true" />
+          <span>Music</span>
+        </Button>
+      </div>
+      {expanded && (
+        <div id="garden-music-details" className={styles.details}>
+          <strong>{settings.title}</strong>
+          <div className={styles.volume}>
+            {volume === 0 ? (
+              <VolumeX aria-hidden="true" size={18} />
+            ) : (
+              <Volume2 aria-hidden="true" size={18} />
+            )}
+            <label htmlFor="garden-music-volume" className="sr-only">
+              Music volume
+            </label>
+            <input
+              id="garden-music-volume"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={volume}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                setVolume(next);
+                remember({ volume: next });
+              }}
+            />
+          </div>
+          {!playing && <small>Tap play to listen.</small>}
+          {failure && <small role="status">{failure}</small>}
+        </div>
+      )}
+    </aside>
+  );
+}
