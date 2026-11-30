@@ -49,6 +49,7 @@ export function templatePlaceholders(data: PageData): PageData {
         delete props.photos;
         return { type: "Image", props: { ...props, alt: "" } };
       case "PhotoGrid":
+      case "PhotoSwiper":
         delete props.gridId;
         delete props.gridRevision;
         break;

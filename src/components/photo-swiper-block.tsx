@@ -211,7 +211,7 @@ export function PhotoSwiperBlock({
   return (
     <div
       ref={region}
-      className="garden-photo-grid garden-photo-swiper"
+      className="garden-photo-swiper"
       role="region"
       aria-roledescription="carousel"
       aria-label="Photo swiper"
@@ -270,9 +270,6 @@ export function PhotoSwiperBlock({
                 gap,
                 "--photo-swiper-count": visible,
                 "--photo-swiper-gap": gap + "px",
-                "--mount-side": "14px",
-                "--mount-top": "24px",
-                "--mount-bottom": "22px",
               } as CSSProperties
             }
           >
@@ -302,7 +299,7 @@ export function PhotoSwiperBlock({
                       {...responsivePhotoSources(
                         photo.photoId,
                         slideWidth
-                          ? Math.ceil(Math.max(1, slideWidth - 28)) + "px"
+                          ? Math.ceil(Math.max(1, slideWidth - 26)) + "px"
                           : "100vw",
                         photo.width,
                       )}
@@ -332,7 +329,7 @@ export function PhotoSwiperBlock({
                   key={index}
                   animation={photoAnimation}
                   editing={editing}
-                  className="photo-grid-tile photo-swiper-slide"
+                  className="photo-swiper-slide"
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${index + 1} of ${total}`}

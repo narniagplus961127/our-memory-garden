@@ -59,16 +59,6 @@ export function GridCanvas({
   photoGap,
   photoRadius,
   photoAnimation,
-  photoLayout,
-  swiperDesktop,
-  swiperMobile,
-  swiperShape,
-  swiperArrows,
-  swiperDots,
-  swiperAutoplay,
-  swiperInterval,
-  swiperLoop,
-  swiperZoom,
 }: GardenBlocks["PhotoGrid"] & {
   id: string;
   editing: boolean;
@@ -78,27 +68,6 @@ export function GridCanvas({
     editing && editor && gridId && gridRevision
       ? gridPhotosUrl(editor.pageId, id, { gridId, gridRevision })
       : photosUrl;
-  if (photoLayout === "swiper")
-    return (
-      <PhotoSwiperBlock
-        key={url ?? id}
-        initial={initialPhotos}
-        url={url}
-        editing={editing}
-        gap={photoGap}
-        radius={photoRadius}
-        photoAnimation={photoAnimation}
-        swiperDesktop={swiperDesktop}
-        swiperMobile={swiperMobile}
-        swiperShape={swiperShape}
-        swiperArrows={swiperArrows}
-        swiperDots={swiperDots}
-        swiperAutoplay={swiperAutoplay}
-        swiperInterval={swiperInterval}
-        swiperLoop={swiperLoop}
-        swiperZoom={swiperZoom}
-      />
-    );
   return (
     <PhotoGridBlock
       key={url ?? id}
@@ -113,10 +82,60 @@ export function GridCanvas({
   );
 }
 
+export function PhotoSwiperCanvas({
+  id,
+  editing,
+  gridId,
+  gridRevision,
+  initialPhotos,
+  photosUrl,
+  photoGap,
+  photoRadius,
+  photoAnimation,
+  swiperDesktop,
+  swiperMobile,
+  swiperShape,
+  swiperArrows,
+  swiperDots,
+  swiperAutoplay,
+  swiperInterval,
+  swiperLoop,
+  swiperZoom,
+}: GardenBlocks["PhotoSwiper"] & {
+  id: string;
+  editing: boolean;
+}) {
+  const editor = useContext(PhotoGridEditor);
+  const url =
+    editing && editor && gridId && gridRevision
+      ? gridPhotosUrl(editor.pageId, id, { gridId, gridRevision })
+      : photosUrl;
+  return (
+    <PhotoSwiperBlock
+      key={url ?? id}
+      initial={initialPhotos}
+      url={url}
+      editing={editing}
+      gap={photoGap}
+      radius={photoRadius}
+      photoAnimation={photoAnimation}
+      swiperDesktop={swiperDesktop}
+      swiperMobile={swiperMobile}
+      swiperShape={swiperShape}
+      swiperArrows={swiperArrows}
+      swiperDots={swiperDots}
+      swiperAutoplay={swiperAutoplay}
+      swiperInterval={swiperInterval}
+      swiperLoop={swiperLoop}
+      swiperZoom={swiperZoom}
+    />
+  );
+}
+
 export function PhotoGridSettings() {
   const editor = useContext(PhotoGridEditor);
   const block = useGridPuck((state) => state.selectedItem);
-  if (block?.type !== "PhotoGrid") return null;
+  if (block?.type !== "PhotoGrid" && block?.type !== "PhotoSwiper") return null;
   const { id, gridId, gridRevision } = block.props;
   return (
     <PhotoControls field>
@@ -129,7 +148,7 @@ export function PhotoGridSettings() {
           saved={editor.saved}
         />
       ) : (
-        <p className="muted">The grid must be saved before adding photos.</p>
+        <p className="muted">Save this block before adding photos.</p>
       )}
     </PhotoControls>
   );

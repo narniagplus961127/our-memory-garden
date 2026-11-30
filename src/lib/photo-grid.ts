@@ -35,7 +35,7 @@ export function photoGridRef(
 ): PhotoGridRef | null {
   const props = block?.props;
   if (
-    block?.type !== "PhotoGrid" ||
+    (block?.type !== "PhotoGrid" && block?.type !== "PhotoSwiper") ||
     typeof props?.gridId !== "string" ||
     typeof props.gridRevision !== "number"
   )
@@ -46,7 +46,10 @@ export function photoGridRef(
 export function findPhotoGrid(data: PageData, blockId: string) {
   function find(blocks: PageBlock[]): PageBlock | undefined {
     for (const block of blocks) {
-      if (block.type === "PhotoGrid" && block.props.id === blockId)
+      if (
+        (block.type === "PhotoGrid" || block.type === "PhotoSwiper") &&
+        block.props.id === blockId
+      )
         return block;
       for (const slot of slotNames(block.type, block.props.count)) {
         const nested = find(slotContent(block, slot));
@@ -62,7 +65,8 @@ export function mapPhotoGrids(
   map: (block: PageBlock) => PageBlock,
 ): PageData {
   function visit(block: PageBlock): PageBlock {
-    if (block.type === "PhotoGrid") return map(block);
+    if (block.type === "PhotoGrid" || block.type === "PhotoSwiper")
+      return map(block);
     const slots = slotNames(block.type, block.props.count);
     if (!slots.length) return block;
     const props = { ...block.props };

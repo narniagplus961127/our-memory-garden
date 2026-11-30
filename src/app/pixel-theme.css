@@ -715,7 +715,8 @@ body {
   background: var(--garden-forest);
   color: var(--garden-surface);
 }
-.garden-swiper-track > * {
+.garden-swiper-track > *,
+.photo-swiper-slide {
   --garden-muted: var(--garden-muted-text);
   --divider-line: var(--line);
   --divider-ink: var(--ink);
@@ -727,7 +728,8 @@ body {
   color: var(--garden-text);
   box-shadow: 2px 3px 0 #49331f30;
 }
-.garden-swiper-track > *::before {
+.garden-swiper-track > *::before,
+.photo-swiper-slide::before {
   content: "";
   position: absolute;
   top: 4px;

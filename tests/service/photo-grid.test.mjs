@@ -238,8 +238,9 @@ test("Photo grid stores large collections separately and preserves access, revis
     400,
   );
   const slideshow = structuredClone(page.content);
+  slideshow.content[0].props.content[0].type = "PhotoSwiper";
+  delete slideshow.content[0].props.content[0].props.maxColumns;
   Object.assign(slideshow.content[0].props.content[0].props, {
-    photoLayout: "swiper",
     swiperDesktop: 3,
     swiperMobile: 2,
     swiperShape: "portrait",
@@ -258,7 +259,10 @@ test("Photo grid stores large collections separately and preserves access, revis
   );
   assert.equal((await json(await call(url(page)))).total, 1003);
   const backToGrid = structuredClone(page.content);
-  backToGrid.content[0].props.content[0].props.photoLayout = "grid";
+  backToGrid.content[0].props.content[0].type = "PhotoGrid";
+  backToGrid.content[0].props.content[0].props.maxColumns = 2;
+  // Prior optional layout fields remain readable, but no longer alter grids.
+  backToGrid.content[0].props.content[0].props.photoLayout = "swiper";
   await patch({ content: backToGrid });
   for (const [key, value] of Object.entries({
     maxColumns: 2,
@@ -285,16 +289,14 @@ test("Photo grid stores large collections separately and preserves access, revis
   assert.equal("name" in publicBatch.photos[1], false);
   const legacyHtml = await (await fetch(base + "/p/" + page.id)).text();
   assert.ok(legacyHtml.includes('class="garden-photo-grid"'));
-  assert.ok(
-    !legacyHtml.includes('class="garden-photo-grid garden-photo-swiper"'),
-  );
+  assert.ok(!legacyHtml.includes('class="garden-photo-swiper"'));
   const publicSwiper = structuredClone(page.content);
-  publicSwiper.content[0].props.content[0].props.photoLayout = "swiper";
+  publicSwiper.content[0].props.content[0].type = "PhotoSwiper";
+  delete publicSwiper.content[0].props.content[0].props.photoLayout;
+  delete publicSwiper.content[0].props.content[0].props.maxColumns;
   await patch({ content: publicSwiper });
   const swiperHtml = await (await fetch(base + "/p/" + page.id)).text();
-  assert.ok(
-    swiperHtml.includes('class="garden-photo-grid garden-photo-swiper"'),
-  );
+  assert.ok(swiperHtml.includes('class="garden-photo-swiper"'));
   assert.ok(
     swiperHtml.includes('class="garden-photo-grid"'),
     "the second legacy grid still renders independently",
@@ -310,6 +312,62 @@ test("Photo grid stores large collections separately and preserves access, revis
   );
   assert.equal(cloned.photos[1].caption, "The fern house");
   assert.notEqual(cloned.photos[1].entryId, publicBatch.photos[1].entryId);
+  const onlySwiper = structuredClone(page.content);
+  onlySwiper.content[0].props.content.splice(1);
+  await patch({ content: onlySwiper });
+  const copiedPage = await json(
+    await call("/api/pages", "POST", {
+      title: "Swiper content copy " + Date.now(),
+    }),
+    201,
+  );
+  const importPath = "/api/pages/" + copiedPage.id + "/json";
+  const review = await json(
+    await call(importPath, "POST", { sourcePageId: page.id }),
+  );
+  assert.equal(review.photos, 1, "review counts unique Media Library photos");
+  await json(
+    await call(importPath, "POST", { sourcePageId: page.id, confirm: true }),
+  );
+  const imported = await json(await call("/api/pages/" + copiedPage.id));
+  assert.equal(
+    imported.content.content[0].props.content[0].type,
+    "PhotoSwiper",
+  );
+  assert.notEqual(block(imported).gridId, block(page).gridId);
+  const importedBatch = await json(
+    await call(
+      "/api/pages/" +
+        imported.id +
+        "/photo-grid/" +
+        block(imported).id +
+        "?grid=" +
+        block(imported).gridId +
+        "&revision=" +
+        block(imported).gridRevision,
+    ),
+  );
+  assert.equal(importedBatch.total, 1003);
+  assert.equal(importedBatch.photos[1].caption, "The fern house");
+  assert.equal(
+    (
+      await call(
+        "/api/pages/" +
+          imported.id +
+          "/photo-grid/" +
+          block(imported).id +
+          "?grid=" +
+          block(imported).gridId +
+          "&revision=" +
+          block(imported).gridRevision,
+        "GET",
+        undefined,
+        false,
+      )
+    ).status,
+    404,
+    "private swipers keep collection metadata private",
+  );
   assert.equal(
     (
       await call(
@@ -330,7 +388,11 @@ test("Photo grid stores large collections separately and preserves access, revis
     201,
   );
   assert.equal(block(template).gridId, undefined);
-  assert.equal(block(template).photoLayout, "swiper");
+  assert.equal(
+    template.content.content[0].props.content[0].type,
+    "PhotoSwiper",
+  );
+  assert.equal(block(template).photoLayout, undefined);
   assert.equal(block(template).swiperLoop, true);
   const templatePage = await json(
     await call("/api/pages", "POST", {

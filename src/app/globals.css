@@ -2045,11 +2045,13 @@ button.primary {
 .garden-photo-grid {
   min-width: 0;
 }
-.garden-photo-grid-block {
+.garden-photo-grid-block,
+.garden-photo-swiper-block {
   padding-block: 0;
 }
 .garden-photo-swiper {
   container: photo-swiper / inline-size;
+  min-width: 0;
 }
 .photo-swiper-rail {
   display: grid;
@@ -2109,7 +2111,17 @@ button.primary {
   pointer-events: none;
 }
 .photo-swiper-slide > button {
+  display: block;
+  width: 100%;
   height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.photo-swiper-slide > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .photo-swiper-image {
   position: relative;
@@ -2156,7 +2168,6 @@ button.primary {
 }
 .photo-swiper-footer .garden-swiper-pagination {
   margin: 0;
-  color: var(--garden-parchment);
 }
 .photo-swiper-footer .garden-swiper-pagination button {
   width: 24px;
