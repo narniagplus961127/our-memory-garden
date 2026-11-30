@@ -27,6 +27,9 @@ export function PublicMenu({ children }: { children: ReactNode }) {
             <span />
             <span />
           </span>
+          <span className="website-menu-trigger-label" aria-hidden="true">
+            Menu
+          </span>
         </Button>
       </SheetTrigger>
       <SheetContent
@@ -65,7 +68,6 @@ export function PublicMenu({ children }: { children: ReactNode }) {
                   width={48}
                   height={48}
                 />
-                <span className="website-menu-eyebrow">Our Memory Garden</span>
                 <SheetTitle>Explore the garden</SheetTitle>
               </div>
             </header>

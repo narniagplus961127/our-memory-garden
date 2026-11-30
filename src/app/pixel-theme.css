@@ -164,16 +164,32 @@ body {
 }
 .website-menu-icon {
   display: grid;
-  width: 20px;
+  width: 18px;
   gap: 4px;
+  flex-shrink: 0;
 }
 .website-menu-icon > span {
   display: block;
   height: 2px;
   background: currentColor;
 }
-.website-menu-icon > span:nth-child(2) {
-  width: 14px;
+.website-menu-trigger-label {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .public-header .website-menu-trigger {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: auto;
+    min-width: 104px;
+    padding: 4px 10px;
+  }
+  .website-menu-trigger-label {
+    display: inline;
+    font-size: 18px;
+    line-height: 1;
+  }
 }
 .garden-footer {
   --fence-edge: 6px;
@@ -951,6 +967,12 @@ body {
   background-image: url("/brand/garden-plants-pattern-v2.svg");
   background-size: 720px 640px;
   opacity: 0.07;
+  mask-image: radial-gradient(
+    ellipse at 50% 48%,
+    transparent 0%,
+    #0004 38%,
+    #000 76%
+  );
   pointer-events: none;
 }
 .website-menu .website-menu-header {
@@ -985,12 +1007,6 @@ body {
 .website-menu-seedling {
   image-rendering: pixelated;
 }
-.website-menu-eyebrow {
-  color: var(--garden-muted-text);
-  font-size: 14px;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-}
 .website-menu .website-menu-header h2 {
   font-size: clamp(28px, 3vw, 38px);
   line-height: 1.2;
@@ -999,14 +1015,10 @@ body {
 }
 .website-menu .website-menu-close {
   position: absolute;
-  top: max(20px, env(safe-area-inset-top));
-  right: max(20px, env(safe-area-inset-right));
+  top: max(24px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
   z-index: 1;
-  border: 2px solid var(--garden-forest);
-  border-image: none;
-  background: var(--garden-forest);
-  color: var(--garden-surface);
-  box-shadow: 2px 3px 0 var(--pixel-shadow);
+  cursor: pointer;
 }
 .website-menu nav {
   display: flex;
@@ -1019,7 +1031,7 @@ body {
   flex: 0 0 auto;
   width: min(100%, 480px);
   margin: 0 auto;
-  gap: 14px;
+  gap: 16px;
 }
 .website-menu .public-menu-items > li {
   display: grid;
@@ -1030,9 +1042,9 @@ body {
   content: "";
   grid-area: 1 / 1 / 2 / -1;
   align-self: stretch;
-  border: 16px solid transparent;
-  border-image: url("/brand/menu-sign-v1.svg") 16 fill / 16px / 0 stretch;
-  filter: brightness(1.06);
+  border: 12px solid transparent;
+  border-image: url("/brand/menu-sign-v1.svg") 16 fill / 12px / 0 stretch;
+  filter: brightness(1.06) drop-shadow(1px 2px 0 #49331f20);
   pointer-events: none;
 }
 .website-menu nav > ul > li + li {
@@ -1041,9 +1053,9 @@ body {
 .website-menu nav > ul > li + li::after {
   content: "";
   position: absolute;
-  inset: -14px 32px auto;
-  height: 14px;
-  border-inline: 4px solid #a28b68;
+  inset: -16px 32px auto;
+  height: 16px;
+  border-inline: 3px solid #a28b68;
   z-index: -1;
   pointer-events: none;
 }
@@ -1055,8 +1067,8 @@ body {
   grid-area: 1 / 1 / 2 / -1;
   position: relative;
   justify-content: center;
-  min-height: 72px;
-  padding: 16px 48px;
+  min-height: 64px;
+  padding: 14px 48px;
   color: #fff8e7;
   font-size: 22px;
   line-height: 1.4;
@@ -1084,7 +1096,7 @@ body {
   gap: 10px;
 }
 .website-menu .public-submenu .public-menu-items > li::before {
-  filter: brightness(1.14);
+  filter: brightness(1.14) drop-shadow(1px 2px 0 #49331f20);
 }
 .website-menu .public-menu-label {
   display: inline-block;
@@ -1136,19 +1148,24 @@ body {
   outline-offset: -8px;
 }
 @media (hover: hover) and (pointer: fine) {
+  .public-header .website-menu-trigger:hover,
   .website-menu .website-menu-close:hover {
-    background: color-mix(in srgb, var(--garden-forest) 88%, black);
+    filter: brightness(1.08);
   }
   .website-menu li:has(> a:hover, > .submenu-toggle:hover)::before {
-    filter: brightness(1.12);
+    filter: brightness(1.12) drop-shadow(1px 2px 0 #49331f20);
   }
   .website-menu
     .public-submenu
     li:has(> a:hover, > .submenu-toggle:hover)::before {
-    filter: brightness(1.15);
+    filter: brightness(1.15) drop-shadow(1px 2px 0 #49331f20);
   }
 }
 @media (max-width: 480px) {
+  .website-menu .website-menu-close {
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+  }
   .website-menu .website-menu-header {
     padding: 0 24px 18px;
   }
@@ -1158,9 +1175,6 @@ body {
   .website-menu-seedling {
     width: 32px;
     height: 32px;
-  }
-  .website-menu-eyebrow {
-    font-size: 12px;
   }
   .website-menu-heading {
     gap: 6px;
@@ -1184,7 +1198,23 @@ body {
 @keyframes garden-menu-appear {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes garden-menu-leave {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes garden-menu-sign-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -1213,9 +1243,25 @@ body {
     }
   }
   .website-menu[data-state="open"] {
-    animation: garden-menu-appear 180ms ease-out both;
+    animation: garden-menu-appear 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .website-menu[data-state="open"] nav > .public-menu-items > li {
+    animation: garden-menu-sign-appear 220ms ease-out both;
+    animation-delay: var(--menu-sign-delay, 0ms);
+  }
+  .website-menu nav > .public-menu-items > li:nth-child(2) {
+    --menu-sign-delay: 30ms;
+  }
+  .website-menu nav > .public-menu-items > li:nth-child(3) {
+    --menu-sign-delay: 60ms;
+  }
+  .website-menu nav > .public-menu-items > li:nth-child(4) {
+    --menu-sign-delay: 90ms;
+  }
+  .website-menu nav > .public-menu-items > li:nth-child(n + 5) {
+    --menu-sign-delay: 120ms;
   }
   .website-menu[data-state="closed"] {
-    animation: website-menu-shade-out 140ms ease-in both;
+    animation: garden-menu-leave 160ms ease-in both;
   }
 }
