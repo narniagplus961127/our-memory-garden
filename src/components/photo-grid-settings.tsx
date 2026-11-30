@@ -36,6 +36,7 @@ import {
 import { Modal } from "./modal";
 import { PhotoControls } from "./editor-photo-controls";
 import { PhotoDescriptionInput } from "./photo-description-input";
+import { PhotoSwiperBlock } from "./photo-swiper-block";
 import { photoDescription } from "@/lib/photo-description";
 import { fetchGridBatch, PhotoGridBlock } from "./photo-grid-block";
 import type { gardenConfig, GardenBlocks } from "./garden-blocks";
@@ -58,6 +59,16 @@ export function GridCanvas({
   photoGap,
   photoRadius,
   photoAnimation,
+  photoLayout,
+  swiperDesktop,
+  swiperMobile,
+  swiperShape,
+  swiperArrows,
+  swiperDots,
+  swiperAutoplay,
+  swiperInterval,
+  swiperLoop,
+  swiperZoom,
 }: GardenBlocks["PhotoGrid"] & {
   id: string;
   editing: boolean;
@@ -67,6 +78,27 @@ export function GridCanvas({
     editing && editor && gridId && gridRevision
       ? gridPhotosUrl(editor.pageId, id, { gridId, gridRevision })
       : photosUrl;
+  if (photoLayout === "swiper")
+    return (
+      <PhotoSwiperBlock
+        key={url ?? id}
+        initial={initialPhotos}
+        url={url}
+        editing={editing}
+        gap={photoGap}
+        radius={photoRadius}
+        photoAnimation={photoAnimation}
+        swiperDesktop={swiperDesktop}
+        swiperMobile={swiperMobile}
+        swiperShape={swiperShape}
+        swiperArrows={swiperArrows}
+        swiperDots={swiperDots}
+        swiperAutoplay={swiperAutoplay}
+        swiperInterval={swiperInterval}
+        swiperLoop={swiperLoop}
+        swiperZoom={swiperZoom}
+      />
+    );
   return (
     <PhotoGridBlock
       key={url ?? id}

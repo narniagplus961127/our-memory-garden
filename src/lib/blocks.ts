@@ -5,6 +5,7 @@ import {
 } from "./destinations";
 import { validGrid } from "./organization";
 import { richFields, validRichText } from "./rich-text";
+import { validPhotoSwiperOptions } from "./photo-swiper";
 export { isWebUrl } from "./destinations";
 import type { PageData } from "./pages";
 import { validCountUpDate, validCountUpTime } from "./live-count-up";
@@ -142,6 +143,16 @@ export function validPageData(
             "photoGap",
             "photoRadius",
             "photoAnimation",
+            "photoLayout",
+            "swiperDesktop",
+            "swiperMobile",
+            "swiperShape",
+            "swiperArrows",
+            "swiperDots",
+            "swiperAutoplay",
+            "swiperInterval",
+            "swiperLoop",
+            "swiperZoom",
           ],
           Gallery: ["photos"],
           Divider: ["dividerIcon", "dividerEmoji"],
@@ -337,6 +348,7 @@ export function validPageData(
             );
           case "PhotoGrid":
             return (
+              validPhotoSwiperOptions(props) &&
               opt("photoAnimation", ["none", "fade-in"]) &&
               ((props.gridId === undefined &&
                 props.gridRevision === undefined) ||

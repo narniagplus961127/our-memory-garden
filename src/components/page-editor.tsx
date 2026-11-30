@@ -52,6 +52,7 @@ import { SaveFeedback } from "./save-feedback";
 import { Toast } from "./toast";
 import { equal } from "@/lib/page-merge";
 import { contentSuggestions } from "@/lib/content-checks";
+import { photoSwiperDefaults } from "@/lib/photo-swiper";
 import { inlinePageData, richPageData, editedPageData } from "@/lib/rich-text";
 const useGardenPuck = createUsePuck<typeof gardenConfig>();
 const RequestBlockRemoval = createContext<(id: string) => void>(() => {});
@@ -74,6 +75,12 @@ type InsertionNotice = {
   id: string;
   type: string;
   zone: string;
+};
+type InsertionPreset = {
+  count?: number;
+  ratio?: ColumnRatio;
+  photoLayout?: "swiper";
+  photoGap?: number;
 };
 function documentData(
   data: Data<
@@ -165,6 +172,20 @@ function documentOutline(content: PageBlock[]) {
   }
   walk(content, 0);
   return { targets, items };
+}
+function copyBlockSlots(content: PageBlock[]): PageBlock[] {
+  return content.map((block) => ({
+    ...block,
+    props: {
+      ...block.props,
+      ...Object.fromEntries(
+        slotNames(block.type, block.props.count).map((slot) => [
+          slot,
+          copyBlockSlots(slotContent(block, slot)),
+        ]),
+      ),
+    },
+  }));
 }
 function reorderBlock(
   getPuck: ReturnType<typeof useGetPuck>,
@@ -319,6 +340,16 @@ function InspectorFields({
               "maxColumns",
               "photoGap",
               "photoRadius",
+              "photoLayout",
+              "swiperDesktop",
+              "swiperMobile",
+              "swiperShape",
+              "swiperArrows",
+              "swiperDots",
+              "swiperAutoplay",
+              "swiperInterval",
+              "swiperLoop",
+              "swiperZoom",
               "digitSize",
               "digitColor",
               "embedHeight",
@@ -535,8 +566,7 @@ function Workspace({
     } | null>(null);
   const pendingLayout = useRef<{
     id: string;
-    count: number;
-    ratio: ColumnRatio;
+    props: InsertionPreset;
   } | null>(null);
   useEffect(() => {
     if (window.matchMedia("(max-width:760px)").matches) {
@@ -584,7 +614,7 @@ function Workspace({
       destinationIndex: selector.index,
       data: {
         ...block,
-        props: { ...block.props, count: pending.count, ratio: pending.ratio },
+        props: { ...block.props, ...pending.props },
       },
     });
   }, [data, getPuck, items]);
@@ -736,13 +766,7 @@ function Workspace({
       setExplicitTarget(null);
     }
   }
-  function insert(
-    type: BlockName,
-    layout?: {
-      count: number;
-      ratio: ColumnRatio;
-    },
-  ) {
+  function insert(type: BlockName, layout?: InsertionPreset) {
     const api = getPuck();
     const current = selected
       ? api.getSelectorForId(selected.props.id)
@@ -759,7 +783,31 @@ function Workspace({
         ? current.index + 1
         : destination.items.length;
     const id = crypto.randomUUID();
-    if (layout) pendingLayout.current = { id, ...layout };
+    if (type === "PhotoGrid" && layout?.photoLayout === "swiper") {
+      // Insert the preset atomically. A later replace can race the editor's
+      // resolved defaults and autosave reconciliation, losing the layout.
+      const content = copyBlockSlots(api.appState.data.content as PageBlock[]);
+      const slot = documentOutline(content).targets.find(
+        (item) => item.zone === destination.zone,
+      );
+      if (!slot) return;
+      slot.items.splice(index, 0, {
+        type,
+        props: {
+          ...gardenConfig.components.PhotoGrid.defaultProps,
+          ...photoSwiperDefaults,
+          ...layout,
+          id,
+        },
+      });
+      insertion.current = { id, type, zone: destination.zone };
+      api.dispatch({
+        type: "setData",
+        data: { ...api.appState.data, content },
+      });
+      return;
+    }
+    if (layout) pendingLayout.current = { id, props: layout };
     api.dispatch({
       type: "insert",
       componentType: type,
@@ -1118,6 +1166,22 @@ function Workspace({
                       </Button>
                     </div>
                   ))}
+                  <div className="palette-card">
+                    <span>Photo swiper</span>
+                    <Button
+                      className="secondary palette-add"
+                      aria-label="Add Photo swiper"
+                      disabled={!target}
+                      onClick={() =>
+                        insert("PhotoGrid", {
+                          photoLayout: "swiper",
+                          photoGap: 16,
+                        })
+                      }
+                    >
+                      ＋
+                    </Button>
+                  </div>
                 </div>
                 <div className="palette-heading">Layout</div>
                 <div className="garden-palette">
