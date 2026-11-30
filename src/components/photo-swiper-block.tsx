@@ -207,7 +207,9 @@ export function PhotoSwiperBlock({
         ? "3 / 4"
         : swiperShape === "landscape"
           ? "16 / 9"
-          : "4 / 3";
+          : swiperShape === "photo"
+            ? "3 / 2"
+            : "4 / 3";
   return (
     <div
       ref={region}

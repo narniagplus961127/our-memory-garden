@@ -2132,6 +2132,9 @@ button.primary {
 .photo-swiper-image[data-shape="original"] {
   max-height: min(68svh, 640px);
 }
+.photo-swiper-image[data-shape="photo"] {
+  max-height: 800px;
+}
 .photo-swiper-image > :is(img, .photo-unavailable, .photo-swiper-loading) {
   position: absolute;
   inset: 0;
