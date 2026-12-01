@@ -230,13 +230,14 @@ export async function listPhotoLibraryPage(
 ): Promise<PhotoLibraryPage> {
   const cursor = readLibraryCursor(after);
   const sql = database();
+  // Bind timestamps as text so the driver does not round PostgreSQL microseconds.
   const rows = await sql<(PhotoListItem & { cursorTime: string })[]>`
     with batch as materialized (
       select p.id, p.name, p.labels, p.width, p.status, p.created_at
       from media_photos p
       where p.status in ('ready','deleting')
         ${photoFilterSql(filters)}
-        ${cursor ? sql`and (p.created_at, p.id) < (${cursor.timestamp}::timestamptz, ${cursor.id}::uuid)` : sql``}
+        ${cursor ? sql`and (p.created_at, p.id) < (${cursor.timestamp}::text::timestamptz, ${cursor.id}::uuid)` : sql``}
         ${
           search
             ? sql`and (
