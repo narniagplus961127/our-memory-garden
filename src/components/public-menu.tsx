@@ -2,7 +2,7 @@
 import { type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { isPublicMusicPath } from "@/lib/music";
-import { X } from "lucide-react";
+import { LayoutDashboard, LogIn, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { useMenuHistory } from "./use-menu-history";
 import {
@@ -12,7 +12,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "./ui/sheet";
-export function PublicMenu({ children }: { children: ReactNode }) {
+export function PublicMenu({
+  children,
+  administrator = false,
+}: {
+  children: ReactNode;
+  administrator?: boolean;
+}) {
   const { open, onOpenChange, closeMenu } = useMenuHistory();
   const router = useRouter();
   return (
@@ -109,6 +115,17 @@ export function PublicMenu({ children }: { children: ReactNode }) {
               }}
             >
               {children}
+              <a
+                className="website-menu-account-link"
+                href={administrator ? "/admin" : "/login"}
+              >
+                {administrator ? (
+                  <LayoutDashboard aria-hidden="true" size={18} />
+                ) : (
+                  <LogIn aria-hidden="true" size={18} />
+                )}
+                {administrator ? "Garden dashboard" : "Administrator sign in"}
+              </a>
             </nav>
           </div>
         </div>
