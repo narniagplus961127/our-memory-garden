@@ -19,12 +19,18 @@ export function useMenuHistory() {
     function restore() {
       const next = afterClose.current;
       afterClose.current = null;
-      closing.current = false;
+      closing.current = Boolean(next);
       setOpen(
         entry.current !== null &&
           window.history.state?.[menuHistoryKey] === entry.current,
       );
-      next?.();
+      // Next also restores its route during this popstate event. Navigate in
+      // the next task so a later-registered router listener cannot overwrite it.
+      if (next)
+        window.setTimeout(() => {
+          closing.current = false;
+          next();
+        }, 0);
     }
     window.addEventListener("popstate", restore);
     return () => {
