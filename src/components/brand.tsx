@@ -30,11 +30,9 @@ export function PublicHeader({
     <>
       <header className="public-header">
         <Brand />
-        {items.length > 0 && (
-          <PublicMenu>
-            <WebsiteNavigation items={items} />
-          </PublicMenu>
-        )}
+        <PublicMenu administrator={administrator}>
+          {items.length > 0 && <WebsiteNavigation items={items} />}
+        </PublicMenu>
       </header>
       {administrator && <AdminShortcuts editPageId={editPageId} />}
     </>
