@@ -1,6 +1,6 @@
 # Overall application review and bug fixes
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Request and scope
@@ -48,6 +48,9 @@ Review public and administrator flows, layout, reliability, performance and secu
 - Music's existing public-settings cache may take up to 60 seconds to reflect changed settings; this release preserves that cache policy and browser autoplay restrictions.
 - The review does not establish that every possible browser/device scenario is defect-free. Production outage browser simulation was not repeated; live checked public flows had no browser errors.
 
-## Delivery pending
+## Delivery
 
-- Commit/push, deployment and live smoke verification.
+- Fix commit `f582aefde2119d836dde2ea9fb8fb799d74538ba`, PR #86, merged as `40ce9abf37ccf735a22a735dd0627da52161d043`.
+- Production deployment `dpl_6mguP3n3hDu9DXYE9Y4VgNhc8sR3` is READY on `our-memory-garden.vercel.app`.
+- Post-deployment homepage loaded; Play started the existing song successfully (readyState 4, no audio error). Opening the menu and choosing Our Sweet Memories navigated to `/garden` while playback advanced continuously from about 10 to 16 seconds. Pause worked. No browser errors or horizontal overflow in this live check.
+- Temporary local app, database and storage services stopped; timestamp diagnostic removed. Personal production content/audio were preserved.
