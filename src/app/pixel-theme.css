@@ -390,17 +390,6 @@ body {
   font-size: 15px;
   line-height: 1.5;
 }
-.public-homepage
-  .garden-document
-  > .garden-section:first-child
-  .garden-image
-  img {
-  width: 100%;
-  height: auto;
-  max-height: none;
-  padding: 0;
-  aspect-ratio: 4 / 3;
-}
 @media (max-width: 760px) {
   .media-upload {
     padding: 10px 14px;
