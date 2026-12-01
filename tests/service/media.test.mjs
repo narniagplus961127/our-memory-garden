@@ -1,32 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
+import { login, call } from "../helpers/service.mjs";
 const base = process.env.TEST_BASE_URL ?? "http://127.0.0.1:3005";
-export async function call(path, method = "GET", data, cookie, origin = base) {
-  return fetch(base + path, {
-    method,
-    headers: {
-      Origin: origin,
-      "Content-Type": "application/json",
-      ...(cookie ? { Cookie: cookie } : {}),
-    },
-    body: data ? JSON.stringify(data) : undefined,
-  });
-}
-export async function login(
-  email = process.env.TEST_ADMIN_EMAIL,
-  password = process.env.TEST_ADMIN_PASSWORD,
-) {
-  const response = await call("/api/auth/sign-in/email", "POST", {
-    email,
-    password,
-  });
-  assert.equal(response.status, 200);
-  return response.headers
-    .getSetCookie()
-    .map((v) => v.split(";")[0])
-    .join("; ");
-}
 test("only administrators may initiate uploads; originals have a deliberate size ceiling", async () => {
   assert.equal(
     (
@@ -592,6 +568,8 @@ test("the Media Library reads stable pages across uploads and deletions", async 
       };
     });
     await sql`insert into media_photos ${sql(ready)}`;
+    // Keep PostgreSQL microseconds: the driver's date serializer rounds to ms.
+    await sql`update media_photos set created_at=${"2026-01-20T02:03:04.123456Z"}::text::timestamptz where starts_with(name,${prefix})`;
     const expected = ready
       .map((photo) => photo.id)
       .sort()
@@ -618,6 +596,7 @@ test("the Media Library reads stable pages across uploads and deletions", async 
       original_key: newId + "/original",
       created_at: "2026-01-20T02:03:04.123999Z",
     })}`;
+    await sql`update media_photos set created_at=${"2026-01-20T02:03:04.123999Z"}::text::timestamptz where id=${newId}`;
     const next = await batch({ search: prefix, after: page.nextCursor });
     assert.equal(next.status, 200);
     const last = await next.json();

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import { login, call } from "./media.test.mjs";
+import { login, call } from "../helpers/service.mjs";
 
 test("media filters respect upload dates and current references across library and grid picker", async (t) => {
   if (

@@ -12,6 +12,11 @@ export function isPublicMusicPath(path: string) {
   return path === "/" || /^\/(garden|category|c|p)(\/|$)/.test(path);
 }
 
+export function prepareMusicTrack(audio: HTMLAudioElement, trackId: string) {
+  const source = "/api/music/audio?track=" + trackId;
+  if (audio.getAttribute("src") !== source) audio.src = source;
+}
+
 export function isMp3Header(bytes: Uint8Array) {
   return (
     bytes.length >= 3 &&

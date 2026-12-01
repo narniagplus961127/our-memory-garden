@@ -39,13 +39,24 @@ export async function saveMusic(body: Record<string, unknown>) {
       400,
       "Enter a song title, volume and playback choice.",
     );
-  const rows =
-    await database()`update garden_music_settings set enabled=${body.enabled},title=${body.title.trim()},volume=${body.volume},version=version+1 where singleton and version=${Number(body.version)} and (not ${body.enabled} or track_id is not null) returning version`;
-  if (!rows.length)
-    throw new RequestError(
-      409,
-      "Upload a song first, or reload settings if they changed elsewhere.",
-    );
+  const enabled = body.enabled,
+    title = body.title.trim(),
+    volume = body.volume;
+  await database().begin(async (sql) => {
+    const [settings] = await sql`
+      select version,track_id,
+        (enabled=${enabled} and title=${title} and volume=${volume}::real) as unchanged
+      from garden_music_settings where singleton for update`;
+    // A successful response may be lost. Repeating that save must not conflict
+    // or create a second revision; different stale changes remain protected.
+    if (settings.unchanged) return;
+    if (settings.version !== body.version || (enabled && !settings.track_id))
+      throw new RequestError(
+        409,
+        "Upload a song first, or reload settings if they changed elsewhere.",
+      );
+    await sql`update garden_music_settings set enabled=${enabled},title=${title},volume=${volume},version=version+1 where singleton`;
+  });
   return musicSettings();
 }
 

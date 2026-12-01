@@ -116,8 +116,9 @@ test("section backgrounds retain photo privacy and reference protection; unsafe 
   assert.equal((await call(`/api/media/${upload.id}/display`)).status, 200);
   assert.equal((await call(`/api/media/${upload.id}/original`)).status, 404);
   const html = await (await fetch(base + "/p/" + garden.id)).text();
-  assert.ok(html.includes(`/api/media/${upload.id}/display`));
-  assert.match(html, /background-image:url/);
+  assert.match(html, /class="garden-section-photo"/);
+  assert.ok(html.includes(`/api/media/${upload.id}/thumb-640`));
+  assert.ok(html.includes(`/api/media/${upload.id}/thumb-1280 1280w`));
   assert.equal(
     (await call(`/api/media/${upload.id}`, "DELETE", { confirm: true }, cookie))
       .status,

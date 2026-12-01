@@ -3,7 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Music2, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Button } from "./ui/button";
-import { isPublicMusicPath, type MusicSettings } from "@/lib/music";
+import {
+  isPublicMusicPath,
+  prepareMusicTrack,
+  type MusicSettings,
+} from "@/lib/music";
 import styles from "./garden-music.module.css";
 
 type Preferences = { paused?: boolean; volume?: number };
@@ -65,8 +69,7 @@ export function GardenMusic() {
       if (!element) return;
       setFailure("");
       // Keep preload="none" until playback is actually requested.
-      if (!element.getAttribute("src") && settings?.trackId)
-        element.src = "/api/music/audio?track=" + settings.trackId;
+      if (settings?.trackId) prepareMusicTrack(element, settings.trackId);
       if (manual) remember({ paused: false });
       try {
         await element.play();
