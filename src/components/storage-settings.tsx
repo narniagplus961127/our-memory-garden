@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FormSkeleton } from "./loading-skeletons";
 
 type Usage = {
   originals: number;
@@ -59,7 +60,11 @@ export function StorageSettings() {
       <Link href="/admin/settings">← Back to settings</Link>
       <h1>Storage use</h1>
       <h2>Your garden’s growing collection</h2>
-      {busy && <p role="status">Measuring storage…</p>}
+      {!usage && !error ? (
+        <FormSkeleton label="Measuring storage…" />
+      ) : (
+        busy && <p role="status">Measuring storage…</p>
+      )}
       {usage && (
         <>
           <p>

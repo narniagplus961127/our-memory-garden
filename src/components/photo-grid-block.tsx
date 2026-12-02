@@ -8,6 +8,7 @@ import { PhotoImage } from "./photo-image";
 import { AnimatedBlock } from "./animated-block";
 import { Button } from "./ui/button";
 import { photoDescription } from "@/lib/photo-description";
+import { MediaGridSkeleton } from "./loading-skeletons";
 
 export async function fetchGridBatch(
   url: string,
@@ -124,6 +125,7 @@ export function PhotoGridBlock({
   }
   return (
     <div className="garden-photo-grid">
+      {!batch && url && !error && <MediaGridSkeleton />}
       <div
         ref={list}
         className={width ? "photo-grid-measured" : "photo-grid-fallback"}

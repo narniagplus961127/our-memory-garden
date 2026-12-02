@@ -24,6 +24,7 @@ import { PhotoImage } from "./photo-image";
 import { PhotoViewer } from "./photo-viewer";
 import { Button } from "./ui/button";
 import { usePhotoCollection } from "./use-photo-collection";
+import { PhotoSkeleton } from "./loading-skeletons";
 
 export function PhotoSwiperBlock({
   initial,
@@ -387,7 +388,7 @@ export function PhotoSwiperBlock({
           {editing ? "Add photos using the Photos settings." : "No photos yet."}
         </p>
       )}
-      {loading && !total && <p role="status">Loading photos…</p>}
+      {loading && !total && <PhotoSkeleton />}
       {error && (
         <p role="alert" className="photo-grid-feedback">
           {error}{" "}

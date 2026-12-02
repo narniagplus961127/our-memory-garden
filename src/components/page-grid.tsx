@@ -13,6 +13,7 @@ import {
   type PageCard,
 } from "@/lib/organization";
 import { PageCards } from "./page-cards";
+import { CardGridSkeleton } from "./loading-skeletons";
 import { PageChoiceSelect, usePageChoiceLabels } from "./page-choice-select";
 import { loadChoiceData } from "@/lib/choice-request-cache";
 export function PageGrid({
@@ -25,16 +26,19 @@ export function PageGrid({
   cards?: PageCard[];
 }) {
   const [loaded, setLoaded] = useState<PageCard[]>(cards ?? []),
+    [loading, setLoading] = useState(!cards),
     [error, setError] = useState("");
   const key = JSON.stringify(selection);
   useEffect(() => {
     if (cards) {
       setLoaded(cards);
+      setLoading(false);
       return;
     }
     let cancelled = false;
     setLoaded([]);
     setError("");
+    setLoading(true);
     fetch("/api/page-grid?selection=" + encodeURIComponent(key))
       .then(async (r) => {
         const data = await r.json();
@@ -44,12 +48,19 @@ export function PageGrid({
       .catch(() => {
         if (!cancelled)
           setError("Could not load pages. Reopen this page to retry.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
   }, [key, cards]);
-  return <PageCards cards={loaded} showDate={showDate} error={error} />;
+  return loading ? (
+    <CardGridSkeleton />
+  ) : (
+    <PageCards cards={loaded} showDate={showDate} error={error} />
+  );
 }
 export function PageGridSettings({
   value,

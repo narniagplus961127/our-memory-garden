@@ -1,9 +1,10 @@
 import { GardenHeader } from "@/components/garden-header";
 import { AuthForm } from "@/components/auth-form";
 import { isConfigured } from "@/lib/config";
+import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 export default async function ForgotPasswordPage() {
   return (
-    <>
+    <PublicLoadingBoundary variant="auth">
       <GardenHeader />
       <main className="auth-main">
         <h1>Reset your password</h1>
@@ -12,6 +13,6 @@ export default async function ForgotPasswordPage() {
         </p>
         <AuthForm mode="forgot" configured={isConfigured()} />
       </main>
-    </>
+    </PublicLoadingBoundary>
   );
 }

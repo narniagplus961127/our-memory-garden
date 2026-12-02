@@ -8,6 +8,7 @@ import { MusicSettingsSession } from "@/lib/music-settings-session";
 import { requestMusic } from "@/lib/music-client";
 import type { MusicSettings as Settings } from "@/lib/music";
 import { useMusicUpload } from "./music-uploads";
+import { FormSkeleton } from "./loading-skeletons";
 
 export function MusicSettings() {
   const [session] = useState(
@@ -49,13 +50,16 @@ export function MusicSettings() {
         }}
         className="settings-card"
       >
+        {!data && !error && (
+          <FormSkeleton bare label="Loading music settings…" />
+        )}
         <fieldset
           disabled={!data || !!busy}
           style={{
             border: 0,
             padding: 0,
             margin: 0,
-            display: "grid",
+            display: !data && !error ? "none" : "grid",
             gap: 24,
             minWidth: 0,
           }}
@@ -146,9 +150,9 @@ export function MusicSettings() {
             Save music settings
           </Button>
         </fieldset>
-        {(state.busy || (!data && !error)) && (
+        {state.busy && data && (
           <p role="status" style={{ marginTop: 16 }}>
-            {data ? "Updating music settings…" : "Loading music settings…"}
+            Updating music settings…
           </p>
         )}
         {(error || state.conflict) && !state.busy && (

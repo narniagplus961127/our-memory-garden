@@ -9,6 +9,7 @@ import { Label } from "./ui/label";
 import { Toast } from "./toast";
 import { usageBytes, type UsageOverview } from "@/lib/usage";
 import styles from "./usage-settings.module.css";
+import { FormSkeleton } from "./loading-skeletons";
 
 async function loadUsage(signal?: AbortSignal): Promise<UsageOverview> {
   const response = await fetch("/api/usage", { cache: "no-store", signal });
@@ -129,7 +130,11 @@ export function UsageSettings() {
           {error}
         </p>
       )}
-      {busy && <p role="status">Loading usage…</p>}
+      {!data && !error ? (
+        <FormSkeleton label="Loading usage…" />
+      ) : (
+        busy && <p role="status">Loading usage…</p>
+      )}
       {data && (
         <>
           {data.alerts.map((message) => (
