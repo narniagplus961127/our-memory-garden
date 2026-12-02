@@ -1,140 +1,54 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Toast } from "./toast";
-import { MAX_MUSIC_BYTES, type MusicSettings as Settings } from "@/lib/music";
-
-async function request(body?: Record<string, unknown>) {
-  const response = await fetch(
-    "/api/admin/music",
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : { cache: "no-store" },
-  );
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Could not update music.");
-  return data;
-}
+import { MusicSettingsSession } from "@/lib/music-settings-session";
+import { requestMusic } from "@/lib/music-client";
+import type { MusicSettings as Settings } from "@/lib/music";
+import { useMusicUpload } from "./music-uploads";
 
 export function MusicSettings() {
-  const [data, setData] = useState<Settings | null>(null);
-  const [title, setTitle] = useState("告白氣球 — 周杰倫");
-  const [enabled, setEnabled] = useState(false);
-  const [volume, setVolume] = useState(0.2);
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const upload = useRef(false);
+  const [session] = useState(
+    () =>
+      new MusicSettingsSession((body, signal) =>
+        requestMusic<Settings>(body, signal),
+      ),
+  );
+  const state = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
+  );
+  const { snapshot: song, start } = useMusicUpload();
+  const {
+    saved: data,
+    draft: { title, enabled, volume },
+    error,
+    notice,
+  } = state;
+  const busy = state.busy || song.busy;
   useEffect(() => {
-    let cancelled = false;
-    request()
-      .then((next: Settings) => {
-        if (cancelled) return;
-        setData(next);
-        setTitle(next.title);
-        setVolume(next.volume);
-        setEnabled(next.enabled);
-      })
-      .catch((cause) => {
-        if (!cancelled) setError(cause.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    void session.load();
+    return () => session.cancel();
+  }, [session]);
   useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (upload.current) event.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
-
-  async function choose(file: File | undefined) {
-    if (!file || !data || busy) return;
-    setError("");
-    setNotice("");
-    if (
-      !/\.mp3$/i.test(file.name) ||
-      file.size < 10 ||
-      file.size > MAX_MUSIC_BYTES
-    ) {
-      setError("Choose an MP3 file up to 15 MB.");
-      return;
-    }
-    setBusy("Uploading song… Keep this page open until it finishes.");
-    upload.current = true;
-    try {
-      const pending = await request({
-        action: "upload",
-        name: file.name,
-        size: file.size,
-        version: data.version,
-      });
-      const response = await fetch(pending.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": "audio/mpeg" },
-        body: file,
-      });
-      if (!response.ok)
-        throw new Error(
-          "Upload failed. Your previous song is unchanged. Choose the file to retry.",
-        );
-      setBusy("Finishing song upload…");
-      const next: Settings = await request({
-        action: "complete",
-        id: pending.id,
-      });
-      setData(next);
-      setNotice(
-        "Song uploaded. Enable website music and save when you’re ready.",
-      );
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Could not upload the song.",
-      );
-    } finally {
-      setBusy("");
-      upload.current = false;
-    }
-  }
-  async function save(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!data) return;
-    setBusy("Saving…");
-    setError("");
-    try {
-      setData(
-        await request({
-          action: "save",
-          enabled,
-          title,
-          volume,
-          version: data.version,
-        }),
-      );
-      setNotice("Music settings saved");
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Could not save music.",
-      );
-    } finally {
-      setBusy("");
-    }
-  }
+    if (song.result) session.adopt(song.result);
+  }, [session, song.result]);
   return (
     <div style={{ maxWidth: 720 }}>
       <p className="muted">
         A little soundtrack for the garden. Music continues between public
         pages; the admin area stays quiet.
       </p>
-      <form onSubmit={save} className="settings-card">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!song.busy) void session.save();
+        }}
+        className="settings-card"
+      >
         <fieldset
           disabled={!data || !!busy}
           style={{
@@ -154,12 +68,14 @@ export function MusicSettings() {
               type="file"
               accept="audio/mpeg,.mp3"
               onChange={(event) => {
-                void choose(event.target.files?.[0]);
+                const file = event.target.files?.[0];
+                if (file && data && !busy) start(file, data.version);
                 event.target.value = "";
               }}
             />
             <small className="muted">
-              MP3 · up to 15 MB. Upload a recording you have permission to use.
+              MP3 · up to 15 MB. Uploads continue while you browse admin pages.
+              Use a recording you have permission to share.
             </small>
             {data?.trackId && (
               <audio
@@ -178,7 +94,7 @@ export function MusicSettings() {
               value={title}
               maxLength={200}
               required
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => session.edit({ title: event.target.value })}
             />
           </div>
           <label style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -193,7 +109,9 @@ export function MusicSettings() {
               }}
               checked={enabled}
               disabled={!data?.trackId}
-              onChange={(event) => setEnabled(event.target.checked)}
+              onChange={(event) =>
+                session.edit({ enabled: event.target.checked })
+              }
             />
             <span>Enable website music</span>
           </label>
@@ -208,7 +126,9 @@ export function MusicSettings() {
               max="1"
               step="0.05"
               value={volume}
-              onChange={(event) => setVolume(Number(event.target.value))}
+              onChange={(event) =>
+                session.edit({ volume: Number(event.target.value) })
+              }
             />
           </div>
           <p className="muted">
@@ -220,15 +140,45 @@ export function MusicSettings() {
           <Button
             variant="primary"
             type="submit"
+            disabled={state.conflict}
             style={{ justifySelf: "start" }}
           >
             Save music settings
           </Button>
         </fieldset>
-        {busy && (
+        {(state.busy || (!data && !error)) && (
           <p role="status" style={{ marginTop: 16 }}>
-            {busy}
+            {data ? "Updating music settings…" : "Loading music settings…"}
           </p>
+        )}
+        {(error || state.conflict) && !state.busy && (
+          <div style={{ marginTop: 16 }}>
+            {state.conflict && (
+              <p className="muted">
+                Settings changed elsewhere. Reload the latest settings to review
+                them. Your unsaved edits will be kept.
+              </p>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={song.busy}
+              onClick={() => void session.load()}
+            >
+              {data ? "Reload latest settings" : "Retry loading settings"}
+            </Button>
+          </div>
+        )}
+        {data && !error && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            style={{ marginTop: 16 }}
+            onClick={() => void session.load()}
+          >
+            Reload saved settings
+          </Button>
         )}
       </form>
       {error && (
@@ -236,7 +186,9 @@ export function MusicSettings() {
           {error}
         </p>
       )}
-      {notice && <Toast message={notice} onDismiss={() => setNotice("")} />}
+      {notice && (
+        <Toast message={notice} onDismiss={() => session.dismissNotice()} />
+      )}
     </div>
   );
 }

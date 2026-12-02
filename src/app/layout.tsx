@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { PhotoUploadProvider } from "@/components/photo-uploads";
 import { gardenColourVariables } from "@/lib/garden-colours";
 import { GardenMusic } from "@/components/garden-music";
+import { MusicUploadProvider } from "@/components/music-uploads";
 const pixelFont = localFont({
   src: "./fonts/fusion-pixel.woff2",
   variable: "--font-pixel",
@@ -31,7 +32,9 @@ export default function RootLayout({
     >
       <body>
         <TooltipProvider>
-          <PhotoUploadProvider>{children}</PhotoUploadProvider>
+          <MusicUploadProvider>
+            <PhotoUploadProvider>{children}</PhotoUploadProvider>
+          </MusicUploadProvider>
           <GardenMusic />
         </TooltipProvider>
       </body>

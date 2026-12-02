@@ -1,0 +1,49 @@
+.panel {
+  position: fixed;
+  z-index: 91;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(
+    max(16px, env(safe-area-inset-bottom)) +
+      var(--photo-upload-panel-height, 0px) + 12px
+  );
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(420px, calc(100dvh - 100px));
+  overflow: auto;
+  padding: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: 3px 3px 0 var(--border);
+  font-size: 14px;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.heading strong {
+  flex: 1;
+}
+.panel p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel progress {
+  width: 100%;
+  accent-color: var(--primary);
+}
+.panel small {
+  display: block;
+  color: var(--muted-foreground);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
