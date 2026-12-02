@@ -1,6 +1,6 @@
 # Public and admin loading skeletons
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -21,4 +21,11 @@ Type: task
 - The Media Library and reusable photo picker, Photo Grid arrangements, Photo Grid/Photo Swiper initial collections, editor Page Grid, music/storage/usage settings and invitation check use existing loading state. Already loaded media/settings remain visible while refreshing, and errors retain their existing retry actions.
 - Local slow-network browser checks covered desktop and 390px mobile Media Library/settings placeholders, no horizontal overflow, no interactive placeholder descendants, and replacement by actual media/settings. The settings controls re-enable after loading. Normal local media navigation completed with photo cards and no browser console errors.
 - Five category/privacy service regressions passed. The focused loading service check passes after selecting its fixture page through the existing search filter; it verifies fallback plus final content, private 404s without title leakage, admin/login redirects and missing-category 404s. Eleven music/menu/Photo Swiper runtime regressions, typecheck, formatting and the production build pass.
-- Production release pending. No schema, media, upload queue, CI or automatic deployment-check changes.
+- No schema, media, upload queue, CI or automatic deployment-check changes.
+
+## Answer
+
+- Delivered in [PR #89](https://github.com/narniagplus961127/our-memory-garden/pull/89), source `6badaa0234c9576a4670567b617da8fd4573541c`, merge `05b1fbbaaea79ec3f121fa057be3d22035de93bc`.
+- Production deployment `dpl_7y9AxNG89mbow2GEpENo2SNEgtzo` is READY, matches that merge and is assigned to `our-memory-garden.vercel.app`.
+- Live browser verification confirmed Garden rendered all 14 cards with no visible loading status or horizontal overflow, and signed-out `/admin/pages` redirected to the working sign-in form. No browser console errors were observed.
+- Temporary local preview and database services were stopped after verification. The loading UI makes no additional database or image requests.
