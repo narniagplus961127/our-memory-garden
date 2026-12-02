@@ -7,6 +7,7 @@ import { Brand } from "./brand";
 import { signOutEditors } from "@/lib/editor-recovery";
 import { UsageWarning } from "./usage-settings";
 import { usePhotoUploadQueue } from "./photo-uploads";
+import { useMusicUploader } from "./music-uploads";
 import { ConfirmationDialog } from "./confirmation-dialog";
 const navigation = [
   ["Overview", "/admin"],
@@ -27,6 +28,7 @@ export function AdminShell({
   const pathname = usePathname();
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const uploads = usePhotoUploadQueue();
+  const musicUpload = useMusicUploader();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
@@ -37,6 +39,7 @@ export function AdminShell({
     setSigningOut(true);
     setSignOutError("");
     uploads.stop(accountId);
+    musicUpload.stop(accountId);
     try {
       const response = await fetch("/api/auth/sign-out", {
         method: "POST",
@@ -73,7 +76,9 @@ export function AdminShell({
         method="post"
         onSubmit={(event) => {
           event.preventDefault();
-          if (uploads.getSnapshot().unfinished) setConfirmSignOut(true);
+          const music = musicUpload.getSnapshot();
+          if (uploads.getSnapshot().unfinished || music.busy || music.canRetry)
+            setConfirmSignOut(true);
           else void signOut();
         }}
       >
@@ -94,7 +99,7 @@ export function AdminShell({
       {confirmSignOut && (
         <ConfirmationDialog
           title="Stop uploads and sign out?"
-          description="Unfinished uploads in this tab will stop. Photos already uploaded stay in the library, and photos already processing may still finish."
+          description="Unfinished photo and song uploads in this tab will stop. Photos already uploaded stay in the library. Items already being finalized may still finish."
           busy={signingOut}
           error=""
           confirmLabel="Stop uploads and sign out"
