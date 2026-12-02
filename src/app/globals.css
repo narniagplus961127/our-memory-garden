@@ -160,6 +160,21 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
 }
+@media (min-width: 1024px) {
+  .garden-page-grid-centered {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .garden-page-grid-centered > .garden-page-card {
+    grid-column: span 2;
+  }
+  .garden-page-grid-centered > .garden-page-card:first-of-type {
+    grid-column: 2 / span 2;
+  }
+  .garden-page-grid-centered[data-card-count="1"]
+    > .garden-page-card:first-of-type {
+    grid-column: 3 / span 2;
+  }
+}
 .garden-page-card {
   min-width: 0;
 }
@@ -1311,11 +1326,20 @@ button.primary {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 800px;
+  max-height: var(--image-max-height, 800px);
 }
 .garden-photo.garden-fit-cover {
   object-fit: cover;
+  object-position: var(--image-position, 50% 50%);
   aspect-ratio: 3/2;
+}
+@media (max-width: 760px) {
+  .garden-photo.garden-fit-cover {
+    object-position: var(
+      --image-mobile-position,
+      var(--image-position, 50% 50%)
+    );
+  }
 }
 .garden-photo.garden-fit-contain {
   object-fit: contain;
@@ -2090,6 +2114,33 @@ button.primary {
 .photo-swiper-viewport:focus-visible {
   outline: 2px solid var(--garden-parchment);
   outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .photo-swiper-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photo-swiper-rail[data-controls="true"] {
+    column-gap: 0;
+  }
+  .photo-swiper-viewport,
+  .photo-swiper-rail > button {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .photo-swiper-rail > button {
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+  }
+  .photo-swiper-previous {
+    justify-self: start;
+    margin-left: 4px;
+  }
+  .photo-swiper-next {
+    justify-self: end;
+    margin-right: 4px;
+  }
 }
 .photo-swiper-track {
   display: flex;

@@ -6,6 +6,7 @@ import {
 import { validGrid } from "./organization";
 import { richFields, validRichText } from "./rich-text";
 import { validPhotoSwiperOptions } from "./photo-swiper";
+import { validImageFocalPoint, validImageMaxHeight } from "./image-framing";
 export { isWebUrl } from "./destinations";
 import type { PageData } from "./pages";
 import { validCountUpDate, validCountUpTime } from "./live-count-up";
@@ -135,7 +136,16 @@ export function validPageData(
             "destination",
           ],
           Banner: ["heading", "description", "background", "align"],
-          Image: ["photoId", "alt", "caption", "fit", "width", "destination"],
+          Image: [
+            "photoId",
+            "alt",
+            "caption",
+            "fit",
+            "width",
+            "destination",
+            "focalPoint",
+            "imageMaxHeight",
+          ],
           PageGrid: ["selection", "showDate"],
           PhotoGrid: [
             "gridId",
@@ -420,7 +430,9 @@ export function validPageData(
               str("alt", 1000, true) &&
               str("caption", 2000) &&
               opt("fit", ["cover", "contain"]) &&
-              opt("width", ["inset", "full"])
+              opt("width", ["inset", "full"]) &&
+              validImageFocalPoint(props.focalPoint) &&
+              validImageMaxHeight(props.imageMaxHeight)
             );
           case "Gallery":
             return (

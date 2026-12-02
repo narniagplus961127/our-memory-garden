@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Music2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Music2, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   isPublicMusicPath,
   prepareMusicTrack,
@@ -34,7 +35,8 @@ function remember(next: Preferences) {
 }
 
 export function GardenMusic() {
-  const publicPage = isPublicMusicPath(usePathname());
+  const pathname = usePathname();
+  const publicPage = isPublicMusicPath(pathname);
   const router = useRouter();
   const audio = useRef<HTMLAudioElement>(null);
   const [settings, setSettings] = useState<MusicSettings | null>(null);
@@ -139,8 +141,8 @@ export function GardenMusic() {
   }, [ready, router]);
 
   useEffect(() => {
-    if (!ready) setExpanded(false);
-  }, [ready]);
+    setExpanded(false);
+  }, [ready, pathname]);
 
   if (!ready) return null;
   return (
@@ -156,44 +158,65 @@ export function GardenMusic() {
           setFailure("Music is unavailable. Tap play to retry.");
         }}
       />
-      <div className={styles.controls}>
-        <Button
-          type="button"
-          variant="primary"
-          size="icon"
-          aria-label={playing ? "Pause music" : "Play music"}
-          title={playing ? "Pause music" : "Play music"}
-          onClick={() => {
-            if (playing) {
-              audio.current?.pause();
-              remember({ paused: true });
-            } else {
-              if (audio.current?.error) {
-                audio.current.removeAttribute("src");
-                audio.current.load();
+      <Popover open={expanded} onOpenChange={setExpanded}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="primary"
+            size="icon"
+            className={styles.trigger}
+            aria-label="Music controls"
+            title={failure || (playing ? "Music is playing" : "Music controls")}
+            data-playing={playing}
+            data-error={Boolean(failure)}
+          >
+            <Music2 aria-hidden="true" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          side="top"
+          align="start"
+          sideOffset={10}
+          collisionPadding={14}
+          className={styles.details}
+          aria-label="Music controls"
+        >
+          <div className={styles.heading}>
+            <strong>{settings.title}</strong>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close music controls"
+              onClick={() => setExpanded(false)}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            aria-label={playing ? "Pause music" : "Play music"}
+            onClick={() => {
+              if (playing) {
+                audio.current?.pause();
+                remember({ paused: true });
+              } else {
+                if (audio.current?.error) {
+                  audio.current.removeAttribute("src");
+                  audio.current.load();
+                }
+                void play(true);
               }
-              void play(true);
-            }
-          }}
-        >
-          {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-        </Button>
-        <Button
-          type="button"
-          variant="primary"
-          className={styles.detailsToggle}
-          aria-label="Music settings"
-          aria-expanded={expanded}
-          aria-controls="garden-music-details"
-          onClick={() => setExpanded(!expanded)}
-        >
-          <Music2 aria-hidden="true" />
-          <span>Music</span>
-        </Button>
-      </div>
-      {expanded && (
-        <div id="garden-music-details" className={styles.details}>
-          <strong>{settings.title}</strong>
+            }}
+          >
+            {playing ? (
+              <Pause aria-hidden="true" />
+            ) : (
+              <Play aria-hidden="true" />
+            )}
+            {playing ? "Pause music" : "Play music"}
+          </Button>
           <div className={styles.volume}>
             {volume === 0 ? (
               <VolumeX aria-hidden="true" size={18} />
@@ -219,8 +242,8 @@ export function GardenMusic() {
           </div>
           {!playing && <small>Tap play to listen.</small>}
           {failure && <small role="status">{failure}</small>}
-        </div>
-      )}
+        </PopoverContent>
+      </Popover>
     </aside>
   );
 }

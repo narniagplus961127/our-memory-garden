@@ -29,6 +29,8 @@ import { CanvasPhotoAction } from "./canvas-photo-action";
 import { PhotoControls } from "./editor-photo-controls";
 import { PhotoImage } from "./photo-image";
 import { PhotoDescriptionInput } from "./photo-description-input";
+import { ImageFraming } from "./image-framing";
+import { imageFramingStyle, type ImageFocalPoint } from "@/lib/image-framing";
 import { photoDescription } from "@/lib/photo-description";
 import { StandalonePhoto } from "./standalone-photo";
 import { CanvasRichText } from "./canvas-rich-text";
@@ -112,6 +114,8 @@ type GardenBlockProps = {
     captionRich?: RichText;
     fit?: "cover" | "contain";
     width?: "inset" | "full";
+    focalPoint?: ImageFocalPoint;
+    imageMaxHeight?: number;
   };
   Gallery: {
     photos: GalleryPhoto[];
@@ -1097,6 +1101,28 @@ export const gardenConfig: Config<
             { label: "Contain", value: "contain" },
           ],
         },
+        focalPoint: {
+          type: "custom",
+          label: "Photo framing",
+          render: ({ value, onChange }) => (
+            <ImageFraming value={value} onChange={onChange} />
+          ),
+        },
+        imageMaxHeight: {
+          type: "custom",
+          label: "Maximum photo height",
+          render: ({ value, onChange }) => (
+            <BlockNumberInput
+              id="image-max-height"
+              label="Maximum photo height · px"
+              placeholder="800"
+              min={120}
+              max={2000}
+              value={value}
+              onChange={onChange}
+            />
+          ),
+        },
         width: {
           type: "select",
           label: "Photo width",
@@ -1122,6 +1148,8 @@ export const gardenConfig: Config<
         captionRich,
         fit,
         width,
+        focalPoint,
+        imageMaxHeight,
         puck,
         ...surface
       }) => (
@@ -1130,7 +1158,12 @@ export const gardenConfig: Config<
           animation={surface.animation}
           editing={puck.isEditing}
           className={"garden-image garden-image-" + (width ?? "inset")}
-          style={blockStyle(surface)}
+          style={
+            {
+              ...blockStyle(surface),
+              ...imageFramingStyle(focalPoint, imageMaxHeight),
+            } as CSSProperties
+          }
         >
           <ImageLink
             destination={destination}
