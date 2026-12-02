@@ -307,6 +307,8 @@ function InspectorFields({
               "variant",
               "width",
               "fit",
+              "focalPoint",
+              "imageMaxHeight",
               "align",
               "background",
               "spacing",

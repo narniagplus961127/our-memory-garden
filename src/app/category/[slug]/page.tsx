@@ -75,7 +75,7 @@ export default async function CategoryPage({
             </p>
           )}
         </div>
-        {cards.length > 0 && <PageCards cards={cards} />}
+        {cards.length > 0 && <PageCards cards={cards} centerShort />}
         <ListPagination
           path={"/category/" + category.slug}
           page={page}

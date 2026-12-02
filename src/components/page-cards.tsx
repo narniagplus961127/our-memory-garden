@@ -5,13 +5,24 @@ export function PageCards({
   cards,
   showDate = true,
   error,
+  centerShort = false,
 }: {
   cards: PageCard[];
   showDate?: boolean;
   error?: string;
+  centerShort?: boolean;
 }) {
   return (
-    <section className="garden-block garden-page-grid" aria-label="Page grid">
+    <section
+      className={
+        "garden-block garden-page-grid" +
+        (centerShort && cards.length > 0 && cards.length < 3
+          ? " garden-page-grid-centered"
+          : "")
+      }
+      data-card-count={cards.length}
+      aria-label="Page grid"
+    >
       {error && <p role="alert">{error}</p>}
       {cards.map((p) => (
         <article className="garden-page-card" key={p.id}>
