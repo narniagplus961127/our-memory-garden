@@ -39,6 +39,7 @@ import { useMediaSelection } from "./media-selection";
 import { PhotoImage } from "./photo-image";
 import { useMediaBrowse } from "./use-media-browse";
 import { PhotoMetadataForm } from "./photo-metadata-form";
+import { MediaGridSkeleton } from "./loading-skeletons";
 async function jsonRequest(path: string, body?: unknown) {
   const response = await fetch(path, {
     method: body === undefined ? "GET" : "POST",
@@ -616,7 +617,12 @@ export function MediaLibrary({
           </Button>
         </p>
       )}
-      {loading && <p role="status">Loading photos…</p>}
+      {loading &&
+        (hasResults ? (
+          <p role="status">Loading photos…</p>
+        ) : (
+          <MediaGridSkeleton />
+        ))}
       {selection.toolbar}
       {!loading && !error && !hasResults && !hasMore && (
         <div className="empty-state">

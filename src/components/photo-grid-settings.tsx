@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { MediaGridSkeleton } from "./loading-skeletons";
 import { createUsePuck } from "@puckeditor/core";
 import {
   gridPhotosUrl,
@@ -353,11 +354,7 @@ function GridPhotoList({
           Saving photos…
         </p>
       )}
-      {loading && !batch && (
-        <p role="status" className="m-0 muted">
-          Loading photos…
-        </p>
-      )}
+      {loading && !batch && <MediaGridSkeleton compact />}
       {!library && !editing && failure}
       {undescribed > 0 && (
         <p className="muted text-xs m-0">

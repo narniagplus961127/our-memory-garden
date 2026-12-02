@@ -8,6 +8,7 @@ import { type PageSearchParams } from "@/lib/page-list";
 import { ListPagination } from "@/components/list-pagination";
 import { readGardenQuery, gardenFilterParams } from "@/lib/garden-browse";
 import { GardenFilters } from "@/components/garden-filters";
+import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function GardenIndex({
+export default function GardenIndex(props: {
+  searchParams: Promise<PageSearchParams>;
+}) {
+  return (
+    <PublicLoadingBoundary variant="collection">
+      <GardenIndexContent {...props} />
+    </PublicLoadingBoundary>
+  );
+}
+async function GardenIndexContent({
   searchParams,
 }: {
   searchParams: Promise<PageSearchParams>;

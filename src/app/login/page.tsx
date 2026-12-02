@@ -4,11 +4,12 @@ import { isConfigured } from "@/lib/config";
 import { currentAdministrator } from "@/lib/server/auth";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 export default async function LoginPage() {
   await connection();
   if (await currentAdministrator()) redirect("/admin");
   return (
-    <>
+    <PublicLoadingBoundary variant="auth">
       <GardenHeader />
       <main className="auth-main">
         <p className="eyebrow">Your garden</p>
@@ -16,6 +17,6 @@ export default async function LoginPage() {
         <p className="muted">A little space for the two of you.</p>
         <AuthForm mode="login" configured={isConfigured()} />
       </main>
-    </>
+    </PublicLoadingBoundary>
   );
 }

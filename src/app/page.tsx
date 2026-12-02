@@ -5,11 +5,19 @@ import { GardenFooter } from "@/components/garden-footer";
 import { getHomepage } from "@/lib/server/homepage";
 import { isConfigured } from "@/lib/config";
 import { publicMetadata } from "@/lib/server/discovery";
+import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 export async function generateMetadata() {
   return publicMetadata(isConfigured() ? await getHomepage() : null);
 }
 export const dynamic = "force-dynamic";
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <PublicLoadingBoundary>
+      <HomeContent />
+    </PublicLoadingBoundary>
+  );
+}
+async function HomeContent() {
   const page = isConfigured() ? await getHomepage() : null;
   return (
     <>

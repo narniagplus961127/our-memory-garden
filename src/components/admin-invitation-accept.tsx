@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormSkeleton } from "./loading-skeletons";
 
 type Stage = "password" | "code" | "done";
 
@@ -90,7 +91,7 @@ export function AdminInvitationAccept() {
         <Link href="/login">Back to sign in</Link>
       </div>
     ) : (
-      <p role="status">Checking your invitation…</p>
+      <FormSkeleton label="Checking your invitation…" />
     );
   if (stage === "done")
     return (

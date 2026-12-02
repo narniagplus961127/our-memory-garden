@@ -9,6 +9,7 @@ import { PageCards } from "@/components/page-cards";
 import { siteUrl } from "@/lib/config";
 import Link from "next/link";
 import { categoryPath } from "@/lib/organization";
+import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -33,6 +34,19 @@ export default async function CategoryPage({
 }) {
   const category = await categoryBySlug((await params).slug);
   if (!category) notFound();
+  return (
+    <PublicLoadingBoundary variant="collection">
+      <CategoryContent category={category} searchParams={searchParams} />
+    </PublicLoadingBoundary>
+  );
+}
+async function CategoryContent({
+  category,
+  searchParams,
+}: {
+  category: NonNullable<Awaited<ReturnType<typeof categoryBySlug>>>;
+  searchParams: Promise<PageSearchParams>;
+}) {
   const { page } = readPageListQuery(await searchParams);
   // Category listings are public even when an administrator is signed in.
   const [{ cards, more }, list] = await Promise.all([
