@@ -1,6 +1,6 @@
 # Music recovery controls and persistent song uploads
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -36,6 +36,9 @@ Type: task
 - Uploads survive navigation within this open browser tab. Closing or refreshing the tab does not retain the selected file; cancellation during finalization cannot undo a server commit already in progress.
 - Public music settings retain the existing cache policy (up to 60 seconds). Personal production music/content were not changed during verification.
 
-## Delivery pending
+## Delivery
 
-- Commit/push, deployment and live smoke check.
+- Source commit `9fb8b00ade09b01ddbb0dd6617507215dfc9c831`; PR #87 merged as `cd0f33a864577363ede8e2b25678b8d4d7a3a495`.
+- Production deployment `dpl_2Y9gg9NCRKwDZcBtgTVgTttUzr8G` is READY on the canonical website.
+- Live homepage and music controls load without browser errors; the existing song title remains Can't Help Falling in Love. Administrator recovery/upload journeys were verified with local synthetic data, leaving production settings/audio untouched.
+- Temporary local app, database and storage services stopped. The delayed-storage diagnostic and generated silent recording were removed. No automatic deployment checks were added.
