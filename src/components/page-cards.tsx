@@ -37,6 +37,8 @@ export function PageCards({
                   {...responsivePhotoSources(
                     p.cover_photo_id,
                     "(max-width: 670px) 100vw, 340px",
+                    undefined,
+                    640,
                   )}
                   alt=""
                   loading="lazy"

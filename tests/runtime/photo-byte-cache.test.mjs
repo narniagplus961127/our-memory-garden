@@ -33,3 +33,54 @@ test("tiny photos also respect a fixed entry-count bound", () => {
   assert.equal(cache.get("0"), undefined);
   assert.ok(cache.get("256"));
 });
+
+test("parallel optimized reads share one storage load and reuse its bytes", async () => {
+  const cache = new PhotoByteCache();
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  let reads = 0;
+  const loader = async () => {
+    reads++;
+    await gate;
+    return new Uint8Array([1, 2, 3]);
+  };
+  const requests = Array.from({ length: 12 }, () =>
+    cache.getOrLoad("shared", loader),
+  );
+  release();
+  const results = await Promise.all(requests);
+  assert.equal(reads, 1);
+  for (const bytes of results)
+    assert.deepEqual(bytes, new Uint8Array([1, 2, 3]));
+  assert.deepEqual(await cache.getOrLoad("shared", loader), results[0]);
+  assert.equal(reads, 1);
+});
+
+test("failed and streaming reads clear pending work and can be retried", async () => {
+  const cache = new PhotoByteCache();
+  let reads = 0;
+  const failure = async () => {
+    reads++;
+    throw new Error("Temporary storage failure");
+  };
+  const results = await Promise.allSettled([
+    cache.getOrLoad("retry", failure),
+    cache.getOrLoad("retry", failure),
+  ]);
+  assert.equal(reads, 1);
+  assert.ok(results.every((result) => result.status === "rejected"));
+  assert.deepEqual(
+    await cache.getOrLoad("retry", async () => new Uint8Array([4])),
+    new Uint8Array([4]),
+  );
+  assert.equal(
+    await cache.getOrLoad("stream", async () => undefined),
+    undefined,
+  );
+  assert.deepEqual(
+    await cache.getOrLoad("stream", async () => new Uint8Array([5])),
+    new Uint8Array([5]),
+  );
+});

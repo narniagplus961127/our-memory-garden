@@ -3,6 +3,7 @@
 export class PhotoByteCache {
   private entries = new Map<string, { bytes: Uint8Array; expires: number }>();
   private bytes = 0;
+  private pending = new Map<string, Promise<Uint8Array | undefined>>();
   private readonly maxBytes: number;
   readonly maxEntryBytes: number;
   private readonly lifetime: number;
@@ -28,6 +29,31 @@ export class PhotoByteCache {
     this.entries.set(key, entry);
     this.bytes += entry.bytes.byteLength;
     return entry.bytes;
+  }
+
+  async getOrLoad(
+    key: string,
+    load: () => Promise<Uint8Array | undefined>,
+  ): Promise<Uint8Array | undefined> {
+    const cached = this.get(key);
+    if (cached) return cached;
+    const waiting = this.pending.get(key);
+    if (waiting) return waiting;
+    // Limit coordination memory as well as cached bytes. Saturation falls back
+    // to the normal reader rather than accumulating unbounded pending keys.
+    if (this.pending.size >= 64) return load();
+    const request = Promise.resolve()
+      .then(load)
+      .then((bytes) => {
+        if (bytes) this.put(key, bytes);
+        return bytes;
+      });
+    this.pending.set(key, request);
+    try {
+      return await request;
+    } finally {
+      this.pending.delete(key);
+    }
   }
 
   put(key: string, bytes: Uint8Array) {

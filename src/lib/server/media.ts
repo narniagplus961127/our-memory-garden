@@ -6,6 +6,7 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   DeleteObjectCommand,
+  type GetObjectCommandOutput,
 } from "@aws-sdk/client-s3";
 import sharp, { type OutputInfo } from "sharp";
 import type { Photo, PhotoUsage } from "../media";
@@ -538,25 +539,34 @@ export async function photoResponse(
       throw error;
     }
   }
-  const object = await storage().send(
-    new GetObjectCommand({
-      Bucket: bucket,
-      Key: key,
-    }),
+  let object: GetObjectCommandOutput | undefined;
+  if (kind !== "original") {
+    const bytes = await optimizedPhotoBytes.getOrLoad(cacheKey, async () => {
+      object = await storage().send(
+        new GetObjectCommand({ Bucket: bucket, Key: key }),
+      );
+      if (!object.Body) throw new RequestError(404, "Photo not found.");
+      if (
+        object.ContentLength !== undefined &&
+        object.ContentLength > 0 &&
+        object.ContentLength <= optimizedPhotoBytes.maxEntryBytes
+      )
+        return object.Body.transformToByteArray();
+      // Large/unknown-length bodies stay streamed. Only this request owns this
+      // object; other waiters perform their own read instead of sharing a stream.
+      return undefined;
+    });
+    if (bytes) {
+      headers.set("Content-Length", String(bytes.byteLength));
+      return new Response(new Uint8Array(bytes), { headers });
+    }
+  }
+  object ??= await storage().send(
+    new GetObjectCommand({ Bucket: bucket, Key: key }),
   );
   if (!object.Body) throw new RequestError(404, "Photo not found.");
   if (object.ContentLength !== undefined)
     headers.set("Content-Length", String(object.ContentLength));
-  if (
-    kind !== "original" &&
-    object.ContentLength !== undefined &&
-    object.ContentLength > 0 &&
-    object.ContentLength <= optimizedPhotoBytes.maxEntryBytes
-  ) {
-    const bytes = await object.Body.transformToByteArray();
-    optimizedPhotoBytes.put(cacheKey, bytes);
-    return new Response(new Uint8Array(bytes), { headers });
-  }
   return new Response(object.Body.transformToWebStream(), { headers });
 }
 import type { PageData } from "../pages";

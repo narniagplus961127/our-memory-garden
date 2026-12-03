@@ -30,4 +30,10 @@ The concrete next configuration is the existing POST auth/invitation conditions 
 
 The application release and the firewall enforcement step are separate. The repository adds active per-instance limits; log-only WAF monitoring does not itself block abuse or stop billing. Provider usage alerts are still needed.
 
+### Media monitoring proposal (2026-12-03)
+
+The reviewed [media monitoring rule](../scripts/ops/media-read-monitoring-rule.json) targets only GET/HEAD requests for UUID photo display, original and 320/640/1280 thumbnail URLs. It proposes a generous 1,200 requests per minute per IP, fixed-window, Log action. Uploads, sign-in and maintenance do not match. With the existing authentication log rule, this would use two custom rules and Hobby's sole rate-limit slot. Keep authentication enforcement separate; choosing the one distributed rate-limit scope requires reviewing real traffic.
+
+The connector's update endpoint applies directly to the active configuration rather than creating a draft. A temporary log-only media rule was therefore removed immediately after readback. Production retains the original authentication monitor; no new media blocking or rate-limit billing is enabled. The JSON is a reviewable proposal, not a live protection. Stage it with the Vercel CLI (`firewall rules add --json`, passing the file contents) or dashboard, inspect the diff and projected usage, then have the owner publish the log-only draft. On Pro, allowed rate-limit requests are metered; Hobby includes one million per month. Rehearse and review legitimate browsing before changing Log to 429 enforcement. Logging is not a transfer cap.
+
 References: [Vercel client headers](https://vercel.com/docs/headers/request-headers), [WAF rate limiting and plan allowances](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).

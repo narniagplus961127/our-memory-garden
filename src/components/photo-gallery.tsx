@@ -38,6 +38,8 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                 {...responsivePhotoSources(
                   item.photoId,
                   "(max-width: 670px) 100vw, 340px",
+                  undefined,
+                  640,
                 )}
                 alt={item.caption || `Gallery photo ${i + 1}`}
                 loading="lazy"
