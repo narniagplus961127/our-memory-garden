@@ -1,6 +1,6 @@
 # Reduce repeated image transfer and review free-plan delivery protection
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -32,3 +32,9 @@ Type: task
 - Existing ETag delivery returned live 304/zero bytes. Keep mandatory revalidation to preserve immediate private access changes. A separate CDN is deferred because it needs equivalent revocable authorization; no new provider or paid service is added.
 - Hobby audit recorded in `docs/production-operations.md`: application functions and daily cron fit Hobby; usage limits remain the risk. Browser settings confirmed Fluid enabled, Standard function CPU, single Singapore region and default 300s duration. Optional Pro settings are enabled: Elastic builds, immediate concurrent builds and Observability Plus. These can be replaced by Basic/queued builds and basic monitoring on Hobby. Plan and project settings unchanged.
 - Media monitoring proposal is saved as `scripts/ops/media-read-monitoring-rule.json`. The connector applied a nonblocking rule directly instead of staging; it was removed. Retain the existing auth monitor, and let the owner review/publish any future firewall draft. No new media enforcement or paid rate-limit usage remains enabled.
+
+## Delivery
+
+- PR 90 merged as `a1e48f71d782f0798e09ced19666959bd027b2e2`; production deployment `dpl_EUMq3UfTX2V9Nzw6D2aBfsWss25m` is READY with the canonical alias and matching source commit.
+- Live Garden browser check: the first four listing photos loaded successfully from `thumb-640`, displayed about 315px wide, with only 320/640 candidates. Existing public page links render correctly.
+- Original firewall state was verified restored (version 3, single valid authentication log rule). Firewall proposal publication/enforcement remains a separate owner action after traffic review. The application work and Hobby audit are complete; no plan change was made.
