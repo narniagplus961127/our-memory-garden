@@ -1,0 +1,29 @@
+{
+  "name": "Garden media read abuse monitoring",
+  "description": "Monitor more than 1200 photo GET/HEAD reads per minute per IP. Log only; review browsing before enforcing. Uploads and maintenance are excluded.",
+  "active": true,
+  "conditionGroup": [
+    {
+      "conditions": [
+        {
+          "type": "path",
+          "op": "re",
+          "value": "^/api/media/[0-9a-fA-F-]{36}/(display|original|thumb-(320|640|1280))$"
+        },
+        { "type": "method", "op": "inc", "value": ["GET", "HEAD"] }
+      ]
+    }
+  ],
+  "action": {
+    "mitigate": {
+      "action": "rate_limit",
+      "rateLimit": {
+        "algo": "fixed_window",
+        "window": 60,
+        "limit": 1200,
+        "keys": ["ip"],
+        "action": "log"
+      }
+    }
+  }
+}

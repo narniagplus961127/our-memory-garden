@@ -38,6 +38,22 @@ After each release, inspect Vercel deployment/build events and runtime logs for 
 
 This release uses manual owner/operator checks and daily temporary-data cleanup. The owner declined automatic backups and unattended alerts on 2026-11-22; no external log drain or alert delivery is configured. If the canonical site fails, inspect the failing deployment and runtime logs before retrying. Public and admin error screens offer **Try again** without exposing internal exceptions. Failed editor saves retain existing device recovery and keep the editor retryable; keep the editor open until saved. Template edits remain in memory and should not be reloaded while unsaved. Rollback does not reverse database migrations; reconcile schema compatibility before rolling code back. PR 47 deployment `dpl_5tvpX6nup4Qo5HGK1Au5kWF2KoSr` was READY and authenticated admin navigation was verified on 2026-11-22.
 
+## Vercel Hobby readiness (checked 2026-12-03)
+
+The current application has no required Pro-only Vercel dependency. Admin access, invitations, page editing, templates, uploads, Sharp thumbnail generation, photo viewers and music use ordinary Next.js Functions and browser features. Garden administrators are application accounts, not Vercel team seats; Hobby's team collaboration restrictions do not impose a two-administrator limit on the garden.
+
+The two explicit function durations (upload completion and maintenance) are 300 seconds, matching the Hobby maximum with Fluid Compute. The once-daily cron expression remains compatible; Hobby does not guarantee an exact minute. Browser inspection confirmed Fluid Compute enabled, a single Singapore region, Standard function CPU (1 vCPU/2 GB on the current Pro plan), no custom default duration (300-second placeholder), and function failover disabled. Keep Fluid Compute enabled. Hobby may provide lower CPU/memory resources, so upload processing can be slower after switching; no application memory override is configured.
+
+The project currently selects Custom Machine → Elastic builds (next build 4 vCPU/8 GB) and Run all builds immediately. These are optional Pro build conveniences, not runtime application dependencies. Use the Hobby Basic build machine and queued builds when downgrading. No build or billing setting was changed during the audit.
+
+Observed deployment protection is Standard Protection (`all_except_custom_domains`); password protection and trusted-IP protection are disabled. There is one existing custom authentication logging rule, no IP blocks, and no enabled rate-limit rule. This fits Hobby's three custom rules and one rate-limit rule allowance. A media monitoring proposal is recorded in [request protection](request-protection.md), not enforced.
+
+Browser inspection confirmed the team is on Pro and Observability Plus is enabled. Plus is paid monitoring, not an application dependency; basic observability remains available on Hobby with shorter retention. Speed Insights Plus, Web Analytics Plus and paid password protection are disabled. The active firewall also returns legacy CRS logging flags; this does not establish a paid OWASP entitlement. Managed OWASP inspection is a paid feature and must not be relied on after a Hobby downgrade. No monitoring or protection settings were removed during this audit.
+
+Hobby includes 10 GB/month Fast Origin Transfer, 100 GB/month Fast Data Transfer, one million function invocations and four active CPU hours. Exceeding limits can suspend the affected service rather than provide Pro's paid overage capacity. Smaller previews and conditional 304s help, but image responses still pass through Vercel. Neon database/Auth and object-storage charges remain separate. The plan was not changed.
+
+References: [Hobby limits](https://vercel.com/docs/plans/hobby), [function duration](https://vercel.com/docs/functions/configuring-functions/duration), [daily cron limits](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing), [Observability Plus](https://vercel.com/docs/observability/observability-plus), [managed firewall rulesets](https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets).
+
 ## Export removal
 
 Garden archive export and editor page JSON downloads were removed at the owner's request on 2026-11-26. Their creation, preparation and download endpoints are unavailable. JSON imports, imports from another page or template, History and protected individual original-photo downloads remain supported. Existing downloaded files remain usable; no garden content or original photos are deleted by feature removal.
