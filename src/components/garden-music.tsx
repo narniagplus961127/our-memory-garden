@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { Music2, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "./ui/button";
@@ -44,7 +45,22 @@ export function GardenMusic() {
   const [expanded, setExpanded] = useState(false);
   const [volume, setVolume] = useState(0.2);
   const [failure, setFailure] = useState("");
+  const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
   const ready = publicPage && settings?.enabled && settings.trackId;
+
+  useEffect(() => {
+    if (!publicPage) return;
+    // Streamed navigation replaces the header. Move controls to its current slot,
+    // while the audio element remains in the root layout and keeps playing.
+    const syncHost = () => {
+      const host = document.getElementById("garden-music-slot");
+      setControlsHost((current) => (current === host ? current : host));
+    };
+    syncHost();
+    const observer = new MutationObserver(syncHost);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [publicPage]);
 
   useEffect(() => {
     if (!publicPage) return;
@@ -145,19 +161,12 @@ export function GardenMusic() {
   }, [ready, pathname]);
 
   if (!ready) return null;
-  return (
-    <aside className={styles.player} aria-label="Garden music">
-      <audio
-        ref={audio}
-        loop
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onError={() => {
-          setPlaying(false);
-          setFailure("Music is unavailable. Tap play to retry.");
-        }}
-      />
+  const controls = (
+    <aside
+      className={styles.player}
+      data-docked={Boolean(controlsHost)}
+      aria-label="Garden music"
+    >
       <Popover open={expanded} onOpenChange={setExpanded}>
         <PopoverTrigger asChild>
           <Button
@@ -245,5 +254,21 @@ export function GardenMusic() {
         </PopoverContent>
       </Popover>
     </aside>
+  );
+  return (
+    <>
+      <audio
+        ref={audio}
+        loop
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setFailure("Music is unavailable. Tap play to retry.");
+        }}
+      />
+      {controlsHost ? createPortal(controls, controlsHost) : controls}
+    </>
   );
 }

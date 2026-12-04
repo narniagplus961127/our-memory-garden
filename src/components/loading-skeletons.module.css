@@ -67,10 +67,13 @@
 .heading > .lines {
   flex: 1;
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+.cardTitle {
+  width: 80%;
+  height: 64px;
+}
+.mediaTitle {
+  width: 80%;
+  height: 24px;
 }
 .thumbnails {
   display: grid;
@@ -182,9 +185,6 @@
   }
 }
 @media (max-width: 1023px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .editorBody {
     grid-template-columns: 260px minmax(0, 1fr);
   }
@@ -193,10 +193,6 @@
   }
 }
 @media (max-width: 600px) {
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
   .heading {
     flex-wrap: wrap;
     gap: 16px;
@@ -223,5 +219,10 @@
   }
   .editorBar > .title {
     flex: 1;
+  }
+}
+@media (max-width: 760px) {
+  .cardTitle {
+    height: 32px;
   }
 }
