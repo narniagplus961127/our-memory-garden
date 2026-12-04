@@ -30,11 +30,14 @@ export function PublicHeader({
     <>
       <header className="public-header">
         <Brand />
-        <PublicMenu administrator={administrator}>
-          {items.length > 0 && <WebsiteNavigation items={items} />}
-        </PublicMenu>
+        <div className="public-header-actions">
+          <div id="garden-music-slot" className="public-header-music-slot" />
+          {administrator && <AdminShortcuts editPageId={editPageId} />}
+          <PublicMenu administrator={administrator}>
+            {items.length > 0 && <WebsiteNavigation items={items} />}
+          </PublicMenu>
+        </div>
       </header>
-      {administrator && <AdminShortcuts editPageId={editPageId} />}
     </>
   );
 }

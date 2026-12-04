@@ -62,6 +62,12 @@ export function PhotoImage({
     return (
       <div
         className={"photo-unavailable " + (props.className ?? "")}
+        style={{
+          ...(Number(props.width) > 0 && Number(props.height) > 0
+            ? { aspectRatio: `${props.width} / ${props.height}` }
+            : {}),
+          ...props.style,
+        }}
         role={embedded ? "img" : "group"}
         aria-label={
           (props.alt || "Photo") +

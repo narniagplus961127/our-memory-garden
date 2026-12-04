@@ -57,7 +57,13 @@ export function PageGrid({
     };
   }, [key, cards]);
   return loading ? (
-    <CardGridSkeleton />
+    <CardGridSkeleton
+      count={Math.min(
+        6,
+        selection.limit ?? 6,
+        selection.mode === "manual" ? selection.pageIds.length : 6,
+      )}
+    />
   ) : (
     <PageCards cards={loaded} showDate={showDate} error={error} />
   );

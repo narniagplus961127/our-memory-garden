@@ -47,15 +47,26 @@ export function CardGridSkeleton({
 }) {
   return (
     <LoadingSkeleton label={label}>
-      <div className={styles.cards}>
+      <div className="garden-block garden-page-grid">
         {Array.from({ length: count }, (_, index) => (
-          <div className={styles.card} key={index}>
-            <Bone className={styles.photo} />
-            <Lines />
-          </div>
+          <PageCardPlaceholder key={index} />
         ))}
       </div>
     </LoadingSkeleton>
+  );
+}
+
+function PageCardPlaceholder() {
+  return (
+    <div className="garden-page-card">
+      <div className="garden-card-paper">
+        <Bone className={`${styles.photo} garden-card-image`} />
+        <div className="garden-card-copy">
+          <Bone className={styles.cardTitle} />
+          <Bone className={styles.short} />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -70,9 +81,15 @@ export function MediaGridSkeleton({
     <LoadingSkeleton label={label}>
       <div className={compact ? styles.thumbnails : "media-grid"}>
         {Array.from({ length: compact ? 6 : 8 }, (_, index) => (
-          <div className={styles.card} key={index}>
+          <div className={compact ? styles.card : "media-card"} key={index}>
             <Bone className={styles.photo} />
-            {!compact && <Lines />}
+            {!compact && (
+              <div className={styles.lines}>
+                <Bone className={styles.mediaTitle} />
+                <Bone className={styles.short} />
+                <Bone className={styles.action} />
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -216,12 +233,9 @@ export function PublicPageSkeleton({
         <div className={`page-content ${styles.publicContent}`}>
           <Lines />
           {variant === "collection" ? (
-            <div className={styles.cards}>
+            <div className="garden-page-grid">
               {[0, 1, 2].map((index) => (
-                <div className={styles.card} key={index}>
-                  <Bone className={styles.photo} />
-                  <Lines />
-                </div>
+                <PageCardPlaceholder key={index} />
               ))}
             </div>
           ) : variant === "auth" ? (

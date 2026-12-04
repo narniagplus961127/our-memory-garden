@@ -52,4 +52,29 @@
   min-width: 0;
   width: 100%;
   accent-color: var(--garden-forest);
+  min-height: 44px;
+}
+@media (max-width: 1023px) {
+  .player[data-docked="true"] {
+    position: static;
+    max-width: none;
+  }
+  .player:not([data-docked="true"]) {
+    visibility: hidden;
+  }
+  .trigger {
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 10px;
+    border-width: 1px;
+    border-color: color-mix(
+      in srgb,
+      var(--garden-surface) 45%,
+      var(--garden-forest)
+    );
+    box-shadow: none;
+  }
+  .trigger:focus-visible {
+    outline-color: var(--garden-surface);
+  }
 }
