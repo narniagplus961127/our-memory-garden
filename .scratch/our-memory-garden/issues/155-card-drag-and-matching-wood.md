@@ -25,3 +25,11 @@ Type: task
 - Visual review at desktop and 320px confirmed the matching brown dashboard sign and filled close tile, with wrapping labels remaining inside the narrow signs. Close returned to the page. Local navigation fixture restored afterward.
 - Production build (including TypeScript), repository formatting and diff checks passed. Existing browser test locators were updated for cards, but the Playwright suite was not run. Physical Android touch behaviour was not measured; touch sensor behaviour is covered by runtime checks.
 - No production ordering/content/media/privacy changes or new deployment gates.
+
+## Delivery
+
+- Implementation `23a4231c978aac7843c47d3be5ea9ded98c63913` pushed on `codex/admin-card-drag-controls`. [PR 99](https://github.com/narniagplus961127/our-memory-garden/pull/99) merged as `de7e940a7be674f15c405c042281caa09b18b1d2`.
+- Production deployment `dpl_CCL7rwJWSnhr7iP8iFo2kmRAqgL3` is READY for that merge SHA, with `our-memory-garden.vercel.app` attached and no alias error.
+- Read-only production review confirmed card sorting controls on 14 category cards, one custom template, four navigation cards and 15 pages in Manual order, with zero separate reorder buttons. No production cards were moved.
+- Live menu screenshot confirmed the dashboard sign matches the other wooden signs. Menu close worked; photo viewer also showed the matching brown close tile with its existing image/toolbar spacing. No console errors were captured during the live visit.
+- Local navigation restored, temporary tabs closed and viewport reset. Local dev/S3 helpers stopped and PostgreSQL shut down cleanly. Delivery notes pushed on the working branch without triggering another main build.

@@ -34,8 +34,8 @@ export function PublicHeader({
         <div className="public-header-actions">
           <MusicSlot />
           {administrator && <AdminShortcuts editPageId={editPageId} />}
-          <PublicMenu administrator={administrator}>
-            {items.length > 0 && <WebsiteNavigation items={items} />}
+          <PublicMenu>
+            <WebsiteNavigation items={items} administrator={administrator} />
           </PublicMenu>
         </div>
       </header>
