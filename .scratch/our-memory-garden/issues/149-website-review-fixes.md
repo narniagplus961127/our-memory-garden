@@ -1,6 +1,6 @@
 # Website review: reliability, performance and security
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -37,4 +37,8 @@ Type: task
 
 ## Delivery
 
-- Implementation and regression coverage are ready for commit, push and automatic production deployment.
+- Implementation commit: `a05c86aba3469bea17aad6b28281970130840bd1` on `codex/website-review-fixes`, pushed to the requested repository.
+- [PR 93](https://github.com/narniagplus961127/our-memory-garden/pull/93) merged as `73b5a0e1f889afc704a725dbb3055e45e697e0c6`.
+- Production deployment `dpl_HSdWbN193QmH8u8CWEHteDh9V7jK` is READY with that exact main commit; canonical alias `our-memory-garden.vercel.app` is attached, with no alias error.
+- Post-release browser smoke check: Garden displayed its filters and 14 page links; sign-in displayed the email/password form. Both visits had no captured console errors or warnings. Authenticated production downloads and a real managed-session refresh were not exercised; their regression checks used the local test runtime.
+- Local review services were stopped after verification. This delivery note is pushed on the working branch without triggering an additional production build.

@@ -5,7 +5,7 @@ export const gardenColours = {
   page: "#faf8f1",
   surface: "#ffffff",
   panel: "#fffaf0",
-  parchment: "#fff3d8",
+  parchment: "#fff8e9",
   forest: "#355641",
   text: "#2d4032",
   mutedText: "#596b59",
