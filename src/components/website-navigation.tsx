@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { PublicMenuItem } from "@/lib/destinations";
 
 function isCurrentLink(href: string, pathname: string) {
@@ -78,6 +78,9 @@ function NavigationItem({
         }}
       >
         <span className="public-menu-label">{item.label}</span>
+        {!children.length && (
+          <ChevronRight className="public-menu-arrow" aria-hidden="true" />
+        )}
       </a>
       {children.length > 0 && (
         <>

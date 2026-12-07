@@ -22,6 +22,15 @@ const config: NextConfig = {
         ],
       },
       {
+        source: "/brand/menu-sign-soft-v1.svg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/brand/garden-pots-v1.webp",
         headers: [
           {
