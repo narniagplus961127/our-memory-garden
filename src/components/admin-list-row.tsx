@@ -5,18 +5,11 @@ import {
   Copy,
   Ellipsis,
   ExternalLink,
-  GripVertical,
   History,
   Pencil,
   Trash2,
 } from "lucide-react";
-import {
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import type { AdminList } from "@/lib/admin-list-order";
 import { ConfirmationDialog } from "./confirmation-dialog";
 import { Button, buttonVariants } from "./ui/button";
@@ -34,7 +27,7 @@ export function AdminListRow({
   title,
   detail,
   href,
-  grip,
+  reorder,
   trailing,
   className = "",
   showEdit = true,
@@ -44,7 +37,7 @@ export function AdminListRow({
   title: string;
   detail?: ReactNode;
   href: string;
-  grip?: ReactNode;
+  reorder?: ReturnType<ReturnType<typeof useListReorder>["cardProps"]>;
   trailing?: ReactNode;
   className?: string;
   showEdit?: boolean;
@@ -52,11 +45,11 @@ export function AdminListRow({
   onNavigate?: () => void;
 }) {
   return (
-    <Card className={`admin-list-row ${className}`}>
-      {grip}
+    <Card {...reorder} className={`admin-list-row ${className}`}>
       <Link
         className="admin-list-edit"
         href={href}
+        draggable={false}
         aria-label={showEdit || trailing ? "Edit " + title : undefined}
         aria-disabled={locked || undefined}
         tabIndex={locked ? -1 : undefined}
@@ -266,20 +259,6 @@ export function AdminListActions({
   );
 }
 
-export function AdminListGrip(props: ComponentProps<"button">) {
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="icon"
-      className="admin-list-drag-handle"
-      {...props}
-    >
-      <GripVertical aria-hidden="true" />
-    </Button>
-  );
-}
-
 export function AdminListOrderStatus({
   busy,
   error,
@@ -319,8 +298,8 @@ export function ListDragFeedback({
     <>
       <p id={instructionsId} className="visually-hidden">
         {tree
-          ? "Drop on the center of a row to nest under it, or near an edge to move alongside it. With the keyboard, press Space to pick up, Up and Down to reorder, Left to outdent, Right to nest under the previous item, Enter to drop, or Escape to cancel."
-          : "Drag the grip to reorder items. With the keyboard, press Space to pick up, arrow keys to move, Enter to drop, or Escape to cancel."}
+          ? "Drag a card; on touch screens hold briefly before moving. Drop on the center of a row to nest under it, or near an edge to move alongside it. With the keyboard, focus a card, press Space to pick up, Up and Down to reorder, Left to outdent, Right to nest under the previous item, Enter to drop, or Escape to cancel."
+          : "Drag a card to reorder items. On touch screens, hold the card briefly before moving. With the keyboard, focus a card, press Space to pick up, arrow keys to move, Enter to drop, or Escape to cancel."}
       </p>
       <span
         className="visually-hidden"

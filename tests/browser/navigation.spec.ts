@@ -173,7 +173,7 @@ test("manage nested navigation and change addresses through desktop and mobile c
     .click();
   await expect(page).toHaveURL("/admin/navigation");
   await page
-    .getByRole("button", { name: "Drag Garden elsewhere", exact: true })
+    .getByRole("group", { name: "Drag Garden elsewhere", exact: true })
     .focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowUp");

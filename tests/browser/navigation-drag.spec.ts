@@ -15,7 +15,7 @@ async function saved(page: Page) {
     page.getByRole("status").filter({ hasText: "Menu changes saved." }),
   ).toBeVisible();
 }
-test("drag handles reorder siblings with mouse/touch, preserve children, cancel safely and retry failed saves", async ({
+test("cards reorder siblings with mouse/touch, preserve children, cancel safely and retry failed saves", async ({
   page,
   isMobile,
   browser,
@@ -70,12 +70,12 @@ test("drag handles reorder siblings with mouse/touch, preserve children, cancel 
     await expect(
       page.getByRole("button", { name: /^Move .* (up|down)$/ }),
     ).toHaveCount(0);
-    const handle = page.getByRole("button", {
+    const handle = page.getByRole("group", {
       name: "Drag Gamma",
       exact: true,
     });
     await expect(handle).toHaveCSS("cursor", "grab");
-    await expect(handle).toHaveCSS("touch-action", "none");
+    await expect(handle).toHaveCSS("touch-action", "pan-y pinch-zoom");
     let capturedDrag = false;
     async function drag(
       label: string,
@@ -83,7 +83,7 @@ test("drag handles reorder siblings with mouse/touch, preserve children, cancel 
       placement: "before" | "inside" | "invalid" = "before",
       cancel = false,
     ) {
-      const control = page.getByRole("button", {
+      const control = page.getByRole("group", {
         name: "Drag " + label,
         exact: true,
       });
@@ -96,12 +96,13 @@ test("drag handles reorder siblings with mouse/touch, preserve children, cancel 
         y = from.y + from.height / 2,
         tx = to.x + 24,
         ty = to.y + (placement === "before" ? 3 : to.height / 2);
-      if (touch)
+      if (touch) {
         await touch.send("Input.dispatchTouchEvent", {
           type: "touchStart",
           touchPoints: [{ x, y }],
         });
-      else {
+        await page.waitForTimeout(320);
+      } else {
         await page.mouse.move(x, y);
         await page.mouse.down();
       }
@@ -172,7 +173,7 @@ test("drag handles reorder siblings with mouse/touch, preserve children, cancel 
     expect(
       (await (await page.request.get("/api/navigation")).json()).version,
     ).toBe(state.version);
-    const alphaHandle = page.getByRole("button", {
+    const alphaHandle = page.getByRole("group", {
       name: "Drag Alpha",
       exact: true,
     });

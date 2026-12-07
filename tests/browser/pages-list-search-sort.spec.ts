@@ -74,7 +74,7 @@ test("search and sort Pages without changing the saved drag order", async ({
   const search = page.getByRole("searchbox", { name: "Search pages" });
   const sort = page.getByRole("combobox", { name: "Sort by" });
   const rows = page.locator(".admin-page-cards li strong");
-  const grip = page.getByRole("button", { name: "Drag " + z, exact: true });
+  const grip = page.getByRole("group", { name: "Drag " + z, exact: true });
   await expect(sort).toHaveValue("page-date-desc");
   await search.fill(key);
   await expect(rows).toHaveText([a, z, b]);

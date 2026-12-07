@@ -5,7 +5,6 @@ import type { AdminListOrder } from "@/lib/admin-list-order";
 import { starterTemplates, type TemplateSummary } from "@/lib/page-templates";
 import {
   AdminListActions,
-  AdminListGrip,
   AdminListOrderStatus,
   AdminListRow,
   ListDragFeedback,
@@ -126,14 +125,10 @@ export function TemplateList({
                   }
                   href={"/admin/templates/" + template.id}
                   showEdit={false}
-                  grip={
-                    <AdminListGrip
-                      {...sort.handleProps({
-                        id: template.id,
-                        label: template.name,
-                      })}
-                    />
-                  }
+                  reorder={sort.cardProps({
+                    id: template.id,
+                    label: template.name,
+                  })}
                   trailing={
                     <AdminListActions
                       list="templates"

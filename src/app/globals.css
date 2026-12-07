@@ -1935,18 +1935,22 @@ button.primary {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.admin-list-row .admin-list-drag-handle {
+.admin-list-row[data-reorder-card],
+.admin-list-row[data-reorder-card] .admin-list-edit {
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
+  -webkit-touch-callout: none;
 }
-.admin-list-row .admin-list-drag-handle:active,
-.admin-list-row .admin-list-drag-handle[aria-pressed="true"] {
+.admin-list > li[data-dragging="true"] > [data-reorder-card] {
   cursor: grabbing;
 }
-.admin-list-row .admin-list-drag-handle[aria-disabled="true"] {
+.admin-list-row[data-reorder-card][aria-disabled="true"] {
   cursor: default;
-  opacity: 0.5;
+}
+.admin-list-row[data-reorder-card]:focus-visible {
+  outline: 2px solid var(--garden-forest);
+  outline-offset: 3px;
 }
 .admin-list > li[data-dragging="true"] > .admin-list-row {
   opacity: 0.45;
