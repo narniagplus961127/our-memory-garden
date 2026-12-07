@@ -1,6 +1,6 @@
 # Refine the garden menu signs and dashboard plaque
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -20,4 +20,11 @@ Apply the approved menu refinements: softer honey-brown wood with finer edges/gr
 - A local 13-root-item stress fixture, including a long Chinese/English label, measured 1391px of content in a 700px scroller. Keyboard navigation reached the bottom account link at y602–646. Local navigation fixture restored after review.
 - Current-page marker measured 14px; account height 44px; green controls computed as rgb(53,86,65) with white account text. Navigation to Garden closed the menu successfully.
 - Both existing menu-history listener-order regressions passed. Production build with TypeScript and formatting/diff checks passed. No test gate was added.
-- Production release and live dashboard-plaque check pending.
+- Live keyboard focus confirmed the leaf link's arrow opacity is 1 and its visible focus outline is retained. The deployed account plaque is 44px high, white on rgb(53,86,65), with 28px separation.
+
+## Delivery
+
+- Implementation `78be4a6c616f60f7c0a56612db1729d8addf2afa` pushed on `codex/refine-menu-signs-plaque`. [PR 97](https://github.com/narniagplus961127/our-memory-garden/pull/97) merged as `555608aa3d79163873d0f5aa19e7d8a8c3b895f4`.
+- Production deployment `dpl_E6XCaV8SCWy1MCkxBvDazUdP7MHQ` is READY for that merge commit with the canonical alias attached and no alias error.
+- Live menu screenshot verified the softer asset, hanging links, title/divider, green close control, active leaf, focus arrow and dashboard plaque. Clicking Garden dashboard closed the menu and loaded `/admin` with its dashboard heading.
+- Local fixture restored, viewport reset and temporary browser tabs closed. Local PostgreSQL shut down cleanly; disposable S3 helper stopped. Delivery note pushed on the working branch without a second production deployment.

@@ -19,6 +19,45 @@
   }
 }
 
+/* Only the page content moves; keep the root/header/music snapshot still. */
+::view-transition-group(root),
+::view-transition-new(root),
+::view-transition-group(.garden-page-enter),
+::view-transition-group(.garden-page-exit) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(.garden-page-enter),
+::view-transition-old(.garden-page-exit) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes garden-page-arrive {
+  from {
+    opacity: 0.65;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes garden-page-depart {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(.garden-page-enter) {
+    animation: garden-page-arrive 180ms ease-out both;
+  }
+  ::view-transition-old(.garden-page-exit) {
+    animation: garden-page-depart 90ms ease-out both;
+  }
+}
+
 @theme inline {
   --spacing: 4px;
   --text-xs: 12px;
@@ -2401,6 +2440,14 @@ button.primary {
 }
 
 [data-slot="dialog-content"].garden-modal.photo-lightbox {
+  --photo-space: clamp(12px, 2vw, 24px);
+  --photo-actions-bottom: max(
+    var(--photo-space),
+    calc(env(safe-area-inset-bottom) + 8px)
+  );
+  --photo-actions-reserve: calc(
+    44px + var(--photo-actions-bottom) + var(--photo-space)
+  );
   inset: 0;
   --tw-translate-x: 0px;
   --tw-translate-y: 0px;
@@ -2440,9 +2487,12 @@ button.primary {
   min-height: 0;
   overflow: hidden;
 }
+.photo-lightbox:has(.photo-lightbox-caption) {
+  --photo-actions-bottom: var(--photo-space);
+}
 .photo-lightbox-pan {
   position: absolute;
-  inset: 0 0 52px;
+  inset: var(--photo-space) var(--photo-space) var(--photo-actions-reserve);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -2475,24 +2525,24 @@ button.primary {
 .photo-lightbox-previous[data-slot="button"],
 .photo-lightbox-next[data-slot="button"] {
   position: absolute;
-  top: calc((100% - 52px) / 2);
+  top: calc((100% + var(--photo-space) - var(--photo-actions-reserve)) / 2);
   transform: translateY(-50%);
   border-radius: 50%;
 }
 .photo-lightbox-previous {
-  left: max(10px, env(safe-area-inset-left));
+  left: max(var(--photo-space), env(safe-area-inset-left));
 }
 .photo-lightbox-next {
-  right: max(10px, env(safe-area-inset-right));
+  right: max(var(--photo-space), env(safe-area-inset-right));
 }
 .photo-lightbox-zoom {
   position: absolute;
   right: 0;
-  bottom: 2px;
+  bottom: var(--photo-actions-bottom);
   left: 0;
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   pointer-events: none;
 }
 .photo-lightbox-zoom button {

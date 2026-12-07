@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PublicMenu } from "./public-menu";
 import { AdminShortcuts } from "./admin-shortcuts";
 import { WebsiteNavigation } from "./website-navigation";
+import { MusicSlot } from "./music-slot";
 export function Brand({ newTab = false }: { newTab?: boolean }) {
   return (
     <Link
@@ -31,7 +32,7 @@ export function PublicHeader({
       <header className="public-header">
         <Brand />
         <div className="public-header-actions">
-          <div id="garden-music-slot" className="public-header-music-slot" />
+          <MusicSlot />
           {administrator && <AdminShortcuts editPageId={editPageId} />}
           <PublicMenu administrator={administrator}>
             {items.length > 0 && <WebsiteNavigation items={items} />}

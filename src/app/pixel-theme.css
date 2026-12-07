@@ -690,6 +690,15 @@ body {
   outline: 2px solid var(--garden-surface);
   outline-offset: 3px;
 }
+.photo-lightbox .garden-modal-header button[data-slot="button"] {
+  border: 5px solid transparent;
+  border-image: url("/brand/menu-sign-forest-v1.svg") 22.2222% 8.3333% fill /
+    5px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  padding: 6px;
+  box-shadow: 2px 3px 0 #233c2b40;
+}
 .photo-lightbox-caption {
   background: var(--garden-forest);
   color: var(--garden-surface);
@@ -1209,10 +1218,11 @@ body {
   top: max(24px, env(safe-area-inset-top));
   right: max(24px, env(safe-area-inset-right));
   z-index: 1;
-  border: 1px solid var(--garden-text);
-  border-image: none;
-  border-radius: 2px;
-  background: var(--garden-forest);
+  border: 5px solid transparent;
+  border-image: url("/brand/menu-sign-forest-v1.svg") 22.2222% 8.3333% fill /
+    5px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
   color: var(--garden-surface);
   box-shadow: 2px 3px 0 var(--garden-shadow);
   cursor: pointer;
@@ -1368,14 +1378,16 @@ body {
   gap: 10px;
   align-self: center;
   max-width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   min-width: min(220px, 100%);
   margin-top: 28px;
-  padding: 10px 16px;
-  border: 1px solid var(--garden-text);
-  border-radius: 2px;
+  padding: 5px 16px;
+  border: 6px solid transparent;
+  border-image: url("/brand/menu-sign-forest-v1.svg") 22.2222% 8.3333% fill /
+    6px / 0 stretch;
+  border-radius: 0;
   color: var(--garden-surface);
-  background: var(--garden-forest);
+  background: transparent;
   box-shadow:
     inset 0 1px 0 #ffffff1a,
     2px 3px 0 var(--garden-shadow);

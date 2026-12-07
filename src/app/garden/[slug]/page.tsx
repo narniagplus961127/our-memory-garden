@@ -6,6 +6,7 @@ import { getPageBySlug, getPublicPageMetadata } from "@/lib/server/addresses";
 import { notFound } from "next/navigation";
 import { publicMetadata } from "@/lib/server/discovery";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
+import { PublicPageMain } from "@/components/public-page-main";
 export async function generateMetadata({
   params,
 }: {
@@ -27,7 +28,7 @@ export default async function GardenPage({
   return (
     <PublicLoadingBoundary>
       <GardenHeader pageId={page.id} />
-      <main className="public-page public-visual-page">
+      <PublicPageMain className="public-page public-visual-page">
         <div
           className="page-content public-page-heading"
           style={{
@@ -42,7 +43,7 @@ export default async function GardenPage({
           pageId={page.id}
           pageDate={page.page_date}
         />
-      </main>
+      </PublicPageMain>
       <GardenFooter />
     </PublicLoadingBoundary>
   );

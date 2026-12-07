@@ -9,6 +9,7 @@ import { ListPagination } from "@/components/list-pagination";
 import { readGardenQuery, gardenFilterParams } from "@/lib/garden-browse";
 import { GardenFilters } from "@/components/garden-filters";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
+import { PublicPageMain } from "@/components/public-page-main";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ async function GardenIndexContent({
   return (
     <>
       <GardenHeader />
-      <main className="public-page">
+      <PublicPageMain className="public-page">
         <div className="page-content public-page-heading">
           <h1>Garden</h1>
           <GardenFilters query={query} {...facets} />
@@ -71,7 +72,7 @@ async function GardenIndexContent({
           more={more}
           extra={gardenFilterParams(query)}
         />
-      </main>
+      </PublicPageMain>
       <GardenFooter />
     </>
   );

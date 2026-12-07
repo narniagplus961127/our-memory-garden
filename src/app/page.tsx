@@ -6,6 +6,7 @@ import { getHomepage } from "@/lib/server/homepage";
 import { isConfigured } from "@/lib/config";
 import { publicMetadata } from "@/lib/server/discovery";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
+import { PublicPageMain } from "@/components/public-page-main";
 export async function generateMetadata() {
   return publicMetadata(isConfigured() ? await getHomepage() : null);
 }
@@ -22,7 +23,7 @@ async function HomeContent() {
   return (
     <>
       <GardenHeader pageId={page?.id} />
-      <main
+      <PublicPageMain
         className={
           page
             ? "public-page public-homepage public-visual-page"
@@ -50,7 +51,7 @@ async function HomeContent() {
             <GardenCat />
           </div>
         )}
-      </main>
+      </PublicPageMain>
       <GardenFooter />
     </>
   );
