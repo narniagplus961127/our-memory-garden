@@ -3,10 +3,24 @@ import type { Metadata } from "next";
 import type { GardenPage } from "../pages";
 import { siteUrl } from "../config";
 import { displayPhotoUrl } from "../media";
-export function canonicalAddress(page: GardenPage) {
+export type PublicPageMetadata = Pick<
+  GardenPage,
+  | "id"
+  | "slug"
+  | "title"
+  | "visibility"
+  | "deleted_at"
+  | "is_homepage"
+  | "sharing_title"
+  | "sharing_description"
+  | "sharing_cover_photo_id"
+  | "cover_photo_id"
+  | "allow_indexing"
+>;
+export function canonicalAddress(page: PublicPageMetadata) {
   return siteUrl() + (page.is_homepage ? "/" : "/garden/" + page.slug);
 }
-export function publicMetadata(page: GardenPage | null): Metadata {
+export function publicMetadata(page: PublicPageMetadata | null): Metadata {
   if (!page || page.visibility !== "public" || page.deleted_at)
     return {
       title: { absolute: "Our Memory Garden" },

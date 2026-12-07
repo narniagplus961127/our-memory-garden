@@ -2,7 +2,7 @@ import { GardenContent } from "@/components/garden-content";
 import { GardenHeader } from "@/components/garden-header";
 import { GardenFooter } from "@/components/garden-footer";
 import { currentAdministrator } from "@/lib/server/auth";
-import { getPageBySlug } from "@/lib/server/addresses";
+import { getPageBySlug, getPublicPageMetadata } from "@/lib/server/addresses";
 import { notFound } from "next/navigation";
 import { publicMetadata } from "@/lib/server/discovery";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
@@ -11,7 +11,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  return publicMetadata(await getPageBySlug((await params).slug, null));
+  return publicMetadata(await getPublicPageMetadata((await params).slug));
 }
 export const dynamic = "force-dynamic";
 export default async function GardenPage({

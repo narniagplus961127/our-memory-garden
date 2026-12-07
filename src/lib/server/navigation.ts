@@ -16,13 +16,33 @@ export async function readNavigation() {
 }
 export async function publicNavigation(): Promise<PublicMenuItem[]> {
   const { items } = await readNavigation();
-  const pages = await database()<
-    { id: string; slug: string }[]
-  >`select id,slug from pages where visibility='public' and deleted_at is null`;
+  const sql = database();
+  const pageIds = [
+    ...new Set(
+      items.flatMap(({ destination }) =>
+        destination.kind === "page" ? [destination.pageId] : [],
+      ),
+    ),
+  ];
+  const categoryIds = [
+    ...new Set(
+      items.flatMap(({ destination }) =>
+        destination.kind === "category" ? [destination.categoryId] : [],
+      ),
+    ),
+  ];
+  const [pages, categoryRows] = await Promise.all([
+    pageIds.length
+      ? sql<{ id: string; slug: string }[]>`
+      select id,slug from pages where id in ${sql(pageIds)}
+      and visibility='public' and deleted_at is null`
+      : [],
+    categoryIds.length
+      ? sql<{ id: string; slug: string }[]>`
+      select id,slug from page_categories where id in ${sql(categoryIds)}`
+      : [],
+  ]);
   const addresses = new Map(pages.map((p) => [p.id, p.slug]));
-  const categoryRows = await database()<
-    { id: string; slug: string }[]
-  >`select id,slug from page_categories`;
   const categoryAddresses = new Map(categoryRows.map((c) => [c.id, c.slug]));
   const visible = new Map(
     items.map((i) => [

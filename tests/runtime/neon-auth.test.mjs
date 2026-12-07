@@ -204,6 +204,17 @@ test(
     assert.equal(loginPage.status, 307);
     assert.equal(loginPage.headers.get("location"), "/admin");
     assert.deepEqual(sessions, ["true"]);
+    sessions.length = 0;
+    const homepage = await fetch(base + "/", {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(homepage.status, 200);
+    await homepage.text();
+    assert.deepEqual(
+      sessions,
+      ["true"],
+      "header and page content share one fresh authorization check per render",
+    );
     refreshCookie = true;
     const refreshing = await fetch(base + "/login", {
       headers: { Cookie: cookie },

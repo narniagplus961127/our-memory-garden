@@ -139,7 +139,11 @@ export function PhotoDetails({
             {!photo.deletionPending && (
               <PhotoImage
                 className="photo-detail-preview"
-                src={thumbnailPhotoUrl(photo.id, 640)}
+                src={thumbnailPhotoUrl(
+                  photo.id,
+                  640,
+                  photo.publiclyAccessible ? "auto" : "uncached",
+                )}
                 alt={photo.name}
               />
             )}
@@ -735,6 +739,7 @@ export function MediaLibrary({
                           "(max-width: 600px) 50vw, 260px",
                           photo.width,
                           640,
+                          photo.publiclyAccessible ? "auto" : "uncached",
                         )}
                         alt={photo.name}
                         loading="lazy"
@@ -747,6 +752,7 @@ export function MediaLibrary({
                         "(max-width: 600px) 50vw, 260px",
                         photo.width,
                         640,
+                        photo.publiclyAccessible ? "auto" : "uncached",
                       )}
                       alt={photo.name}
                       loading="lazy"

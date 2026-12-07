@@ -1,16 +1,17 @@
 import "server-only";
+import { cache } from "react";
 import { database } from "./db";
 import { initialPageData, type GardenPage } from "../pages";
 import type { Administrator } from "./pages";
 import { RequestError } from "./http";
 const HOMEPAGE_LOCK_ID = 4762731;
 
-export async function getHomepage(): Promise<GardenPage | null> {
+export const getHomepage = cache(async (): Promise<GardenPage | null> => {
   const rows = await database()<
     GardenPage[]
   >`select pages.*, true as is_homepage from pages join garden_settings on pages.id=garden_settings.homepage_id where pages.visibility='public' and pages.deleted_at is null limit 1`;
   return rows[0] ? JSON.parse(JSON.stringify(rows[0])) : null;
-}
+});
 
 export async function ensureHomepage(
   administrator: Administrator,
