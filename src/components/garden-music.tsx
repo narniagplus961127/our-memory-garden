@@ -11,6 +11,7 @@ import {
   type MusicSettings,
 } from "@/lib/music";
 import styles from "./garden-music.module.css";
+import { musicControlsHost } from "./music-slot";
 
 type Preferences = { paused?: boolean; volume?: number };
 const preferenceKey = "garden-music-v1";
@@ -53,12 +54,19 @@ export function GardenMusic() {
     // Streamed navigation replaces the header. Move controls to its current slot,
     // while the audio element remains in the root layout and keeps playing.
     const syncHost = () => {
-      const host = document.getElementById("garden-music-slot");
+      // A streamed header may exist before it hydrates. Inserting the portal
+      // into that server-rendered empty slot early would invalidate hydration.
+      const host = musicControlsHost(document);
       setControlsHost((current) => (current === host ? current : host));
     };
     syncHost();
     const observer = new MutationObserver(syncHost);
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-music-ready"],
+    });
     return () => observer.disconnect();
   }, [publicPage]);
 

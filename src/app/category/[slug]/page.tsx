@@ -10,6 +10,7 @@ import { siteUrl } from "@/lib/config";
 import Link from "next/link";
 import { categoryPath } from "@/lib/organization";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
+import { PublicPageMain } from "@/components/public-page-main";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -57,7 +58,7 @@ async function CategoryContent({
   return (
     <>
       <GardenHeader />
-      <main className="public-page">
+      <PublicPageMain className="public-page">
         <div className="page-content public-page-heading">
           {ancestors.length > 0 && (
             <nav
@@ -95,7 +96,7 @@ async function CategoryContent({
           page={page}
           more={more}
         />
-      </main>
+      </PublicPageMain>
       <GardenFooter />
     </>
   );
