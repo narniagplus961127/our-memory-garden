@@ -42,14 +42,23 @@ export type PhotoVariantWidth = (typeof photoVariantWidths)[number];
 
 export const photoThumbnailKind = (width: PhotoVariantWidth) =>
   "thumb-" + width;
-export const thumbnailPhotoUrl = (id: string, width: PhotoVariantWidth = 320) =>
-  "/api/media/" + encodeURIComponent(id) + "/" + photoThumbnailKind(width);
+type PhotoDelivery = "auto" | "uncached";
+export const thumbnailPhotoUrl = (
+  id: string,
+  width: PhotoVariantWidth = 320,
+  delivery: PhotoDelivery = "auto",
+) =>
+  (delivery === "uncached" ? "/api/media-access/" : "/api/media/") +
+  encodeURIComponent(id) +
+  "/" +
+  photoThumbnailKind(width);
 
 export function responsivePhotoSources(
   id: string,
   sizes: string,
   intrinsicWidth?: number,
   maxWidth: PhotoVariantWidth = 1280,
+  delivery: PhotoDelivery = "auto",
 ) {
   const widths = photoVariantWidths.filter((width) => width <= maxWidth);
   const candidates =
@@ -57,14 +66,16 @@ export function responsivePhotoSources(
       ? widths.filter((width) => width < intrinsicWidth)
       : widths;
   const sources = candidates.map(
-    (width) => thumbnailPhotoUrl(id, width) + " " + width + "w",
+    (width) => thumbnailPhotoUrl(id, width, delivery) + " " + width + "w",
   );
   if (intrinsicWidth && intrinsicWidth < maxWidth) {
     const largest = widths.find((width) => width >= intrinsicWidth) ?? maxWidth;
-    sources.push(thumbnailPhotoUrl(id, largest) + " " + intrinsicWidth + "w");
+    sources.push(
+      thumbnailPhotoUrl(id, largest, delivery) + " " + intrinsicWidth + "w",
+    );
   }
   return {
-    src: thumbnailPhotoUrl(id, maxWidth > 320 ? 640 : 320),
+    src: thumbnailPhotoUrl(id, maxWidth > 320 ? 640 : 320, delivery),
     srcSet: sources.join(", "),
     sizes: "auto, " + sizes,
   };

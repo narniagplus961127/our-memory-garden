@@ -21,7 +21,12 @@ import {
   type PhotoListItem,
   type PhotoVariantWidth,
 } from "../media";
-import { photoVariantKey, writePhotoVariants } from "./photo-variants";
+import {
+  photoVariantKey,
+  writePhotoVariants,
+  photoDisplayEdge,
+  photoDisplayQuality,
+} from "./photo-variants";
 import type { Administrator } from "./pages";
 import { PhotoByteCache } from "./photo-byte-cache";
 import { emptyMediaFilters, type MediaFilters } from "../media-filters";
@@ -387,12 +392,12 @@ export async function completePhoto(id: string): Promise<Photo> {
       display = await image
         .rotate()
         .resize({
-          width: 2560,
-          height: 2560,
+          width: photoDisplayEdge,
+          height: photoDisplayEdge,
           fit: "inside",
           withoutEnlargement: true,
         })
-        .webp({ quality: 82 })
+        .webp({ quality: photoDisplayQuality })
         .toBuffer({ resolveWithObject: true });
     } catch {
       throw new RequestError(
@@ -422,7 +427,7 @@ export async function completePhoto(id: string): Promise<Photo> {
       storage(),
       displayBucket(),
       photo.display_key,
-      display.data,
+      bytes,
       display.info.width,
       photoVariantWidths,
     );

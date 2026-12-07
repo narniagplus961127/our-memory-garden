@@ -13,6 +13,7 @@ Warm application instances apply fixed one-minute counters before protected rout
 | Session endpoint | 300 |
 | Invitation acceptance, all stages combined | 30 |
 | Photo display/thumbnail/original reads, combined | 1,200 |
+| Optimized photo checks before CDN access, separate Proxy instance | 1,200 |
 
 Rejections return 429 with a Retry-After value and private/no-store. Cross-origin mutations remain denied. Photo throttling returns before authorization, storage fetches and usage-sample writes. Oversized bodies return 413; invalid JSON returns 400. Authentication counters are checked before reading bodies or querying administrator membership.
 

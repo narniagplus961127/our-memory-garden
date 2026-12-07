@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createNeonAuth } from "@neondatabase/auth/next/server";
 import {
   createAuthServer,
@@ -43,7 +44,7 @@ export function neonAuth() {
     },
   }));
 }
-export async function currentAdministrator(
+async function lookupAdministrator(
   requestHeaders?: Headers,
 ): Promise<Administrator | null> {
   if (!isConfigured()) return null;
@@ -65,6 +66,14 @@ export async function currentAdministrator(
   return rows.length
     ? { id: user.id, email: user.email, name: user.name }
     : null;
+}
+// React memoization lasts only for this render request. API routes continue to
+// verify their own session/allowlist and never reuse another visitor's decision.
+const renderAdministrator = cache(() => lookupAdministrator());
+export function currentAdministrator(requestHeaders?: Headers) {
+  return requestHeaders
+    ? lookupAdministrator(requestHeaders)
+    : renderAdministrator();
 }
 export async function requireAdministrator(): Promise<Administrator> {
   const admin = await currentAdministrator();

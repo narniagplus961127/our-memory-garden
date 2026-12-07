@@ -145,7 +145,7 @@ test("uploaded photos preserve protected originals and publish only stripped opt
   const optimized = Buffer.from(await display.arrayBuffer()),
     meta = await sharp(optimized).metadata();
   assert.equal(meta.format, "webp");
-  assert.equal(meta.width, 2560);
+  assert.equal(meta.width, 2048);
   assert.equal(meta.exif, undefined);
   assert.equal(meta.xmp, undefined);
   assert.equal(meta.icc, undefined);
