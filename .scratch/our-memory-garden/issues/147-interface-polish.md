@@ -1,6 +1,6 @@
 # Refine spacing, frames, controls, loading and accessibility
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -27,3 +27,9 @@ Type: task
 - Browser inspected 320px, 390px and 820px layouts, signed-in mobile tools, music popover, photo viewer and admin action dropdown. No horizontal overflow; header/admin icon controls measured 44×44; Garden gap measured 28px. Music remained playing after an internal page transition, with the same track source.
 - Keyboard Tab and Escape verified header and admin action focus/return. Settled focus outlines are white in the dark header and forest in admin content. Measured contrast: white/forest 8.21:1, text/panel 10.67:1, muted/parchment 5.19:1, focus/panel 4.61:1.
 - A cold streamed route or legacy natural-size image can still change height when its content/dimensions are unknown; no artificial aspect ratio overrides authored image settings. No full-device reduced-motion emulation is available in the browser tool; CSS coverage was reviewed, with pseudo-element animations disabled by the preference rule.
+
+## Delivery
+
+- Production build passed after the final CSS review. PR 91 merged as `55d0dcfd0aa78fbab5955950135bdaaeffe01532`; Vercel deployment `dpl_F44Bh2V5bD4oCmoZtmLzLNsq82y1` is READY with that exact source commit and the canonical alias.
+- Live anonymous Garden verification: mobile filter/card gap is 28px, thinner frames are present, music is a 44px header control, menu opens/closes with keyboard focus return, and there is no horizontal overflow. Desktop retains three columns and fixed music placement. Production content and account settings were not edited.
+- Local servers were stopped and temporary viewport overrides reset. No new automatic deployment checks were added.

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Trash2 } from "lucide-react";
+import { FilePlus, Trash2 } from "lucide-react";
+import { CreatePhotoPage } from "./create-photo-page";
+import { photoPageLimit } from "@/lib/media";
 import type { PhotoListItem } from "@/lib/media";
 import { Button } from "./ui/button";
 import { ConfirmationDialog } from "./confirmation-dialog";
@@ -22,6 +24,8 @@ export function useMediaSelection(
     [hiddenOnly, setHiddenOnly] = useState(false),
     [reviewLimit, setReviewLimit] = useState(100);
   const reviewTrigger = useRef<HTMLButtonElement>(null);
+  const createTrigger = useRef<HTMLButtonElement>(null);
+  const [creating, setCreating] = useState<PhotoListItem[] | null>(null);
   const rangeAnchor = useRef<string | null>(null);
   useEffect(() => {
     rangeAnchor.current = null;
@@ -253,6 +257,19 @@ export function useMediaSelection(
                       : ""}
                 </span>
                 <Button
+                  ref={createTrigger}
+                  variant="primary"
+                  disabled={busy || selected.size > photoPageLimit}
+                  title={
+                    selected.size > photoPageLimit
+                      ? `Select up to ${photoPageLimit.toLocaleString("en")} photos per page`
+                      : undefined
+                  }
+                  onClick={() => setCreating([...selected.values()])}
+                >
+                  <FilePlus aria-hidden="true" /> Create page
+                </Button>
+                <Button
                   ref={reviewTrigger}
                   variant="outline"
                   disabled={busy}
@@ -310,6 +327,12 @@ export function useMediaSelection(
                 Photos in use are protected and kept.
               </p>
             )}
+            {selected.size > photoPageLimit && (
+              <p className={styles.help}>
+                Create pages with up to {photoPageLimit.toLocaleString("en")}{" "}
+                selected photos at a time.
+              </p>
+            )}
           </div>
         )}
         {enabled && (
@@ -326,6 +349,13 @@ export function useMediaSelection(
     ) : null,
     dialog: (
       <>
+        {creating && (
+          <CreatePhotoPage
+            photos={creating}
+            onClose={() => setCreating(null)}
+            returnFocus={createTrigger}
+          />
+        )}
         {review && (
           <Modal
             title="Review selected photos"

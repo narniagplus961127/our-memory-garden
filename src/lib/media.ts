@@ -69,3 +69,4 @@ export function responsivePhotoSources(
     sizes: "auto, " + sizes,
   };
 }
+export const photoPageLimit = 5000;
