@@ -1,6 +1,6 @@
 # Reduce image delivery and database transfer
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -28,4 +28,13 @@ Implement the three approved improvements: request-scoped database read deduplic
 - Cache hits still require a small live permission query and Proxy work; misses add that check before the existing route check. Browser/edge delivery still counts toward Vercel Fast Data Transfer. No guaranteed bill reduction or spending cap.
 - `GARDEN_MEDIA_CDN_CACHE=0` stops new shared writes without removing the gate for existing entries. The CDN is enabled automatically only on Vercel with the existing secret, or explicitly for local regression. Originals, private bodies, errors, 304s and HEAD origin responses never opt into shared storage.
 - Usage sampling measures origin responses, so cache hits are not counted as photo bytes there. See [delivery contract](../../../docs/photo-delivery.md).
-- Actual hosted cache reuse (MISS → HIT), deployment and read-only production checks pending. No real page visibility mutation is required for production verification; local tests cover public → private transitions.
+- No production page visibility was changed. Local tests cover public → private transitions; hosted checks verify current public/private access and actual cache reuse.
+
+## Delivery
+
+- Implementation `35371e95fcf4e1b29d3fc20022afa58a2ba3fcf3` pushed on `codex/reduce-media-transfer`; [PR 96](https://github.com/narniagplus961127/our-memory-garden/pull/96) merged as `99f73e546b0c0b1f33980ae34aca0fa869342033`.
+- Production deployment `dpl_HpYm5bT5GtJDnsmphcQXgwxBC3UP` is READY for that merge commit, with canonical alias `our-memory-garden.vercel.app` attached and no alias error.
+- Repeated anonymous GETs for one existing 320px public thumbnail returned MISS → HIT → HIT, all 10,502 bytes with identical hashes and `Cache-Control: private, no-cache`. Internal admission and Vercel-only cache headers were absent from client responses.
+- An existing private thumbnail returned an uncached 307 before cache access and 404 at the private endpoint, including a forged admission header. An anonymous original download returned 404. No production content, media bytes or visibility was mutated.
+- Browser smoke check confirmed the homepage banner and listing images loaded, menu → Anniversary category → stable-ID link redirected to the current event address with its title/content, and signed-in Media Library private thumbnails loaded through `/api/media-access/`. Temporary filter cleared and review tab closed.
+- Delivery notes pushed on the working branch without another main deployment.
