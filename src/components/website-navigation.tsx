@@ -131,7 +131,13 @@ function NavigationItem({
     </li>
   );
 }
-export function WebsiteNavigation({ items }: { items: PublicMenuItem[] }) {
+export function WebsiteNavigation({
+  items,
+  administrator = false,
+}: {
+  items: PublicMenuItem[];
+  administrator?: boolean;
+}) {
   const pathname = usePathname();
   const list = useRef<HTMLUListElement>(null);
   const byId = new Map(items.map((item) => [item.id, item]));
@@ -153,6 +159,12 @@ export function WebsiteNavigation({ items }: { items: PublicMenuItem[] }) {
     <ul key={pathname} ref={list} className="public-menu-items">
       {items
         .filter((item) => !item.parentId)
+        .concat({
+          id: "garden-account",
+          label: administrator ? "Garden dashboard" : "Administrator sign in",
+          parentId: null,
+          href: administrator ? "/admin" : "/login",
+        })
         .map((item) => (
           <NavigationItem
             key={item.id}
