@@ -65,7 +65,7 @@ test("category and template searches retain hierarchy, manual order and the chos
   await expect(
     page.getByRole("link", { name: "Edit " + other.name, exact: true }),
   ).toHaveCount(0);
-  const grip = page.getByRole("button", {
+  const grip = page.getByRole("group", {
     name: "Drag " + child.name,
     exact: true,
   });
@@ -94,7 +94,7 @@ test("category and template searches retain hierarchy, manual order and the chos
     page.getByRole("link", { name: "Edit " + cloud.name, exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Drag " + rose.name, exact: true }),
+    page.getByRole("group", { name: "Drag " + rose.name, exact: true }),
   ).toHaveAttribute("aria-disabled", "true");
   await page.getByRole("button", { name: "Clear search", exact: true }).click();
   expect(await templateLinks.allTextContents()).toEqual(templateOrder);

@@ -15,7 +15,6 @@ import {
   type AdminListOrder,
 } from "@/lib/admin-list-order";
 import {
-  AdminListGrip,
   AdminListActions,
   AdminListOrderStatus,
   AdminListRow,
@@ -146,8 +145,8 @@ export function CategoryManager({
       if (changed)
         requestAnimationFrame(() =>
           document
-            .querySelector<HTMLButtonElement>(
-              `[data-reorder-id="${changed.id}"] > .admin-list-row .admin-list-drag-handle`,
+            .querySelector<HTMLElement>(
+              `[data-reorder-id="${changed.id}"] > [data-reorder-card]`,
             )
             ?.focus(),
         );
@@ -245,7 +244,7 @@ export function CategoryManager({
                   href={href}
                   locked={Boolean(moving)}
                   showEdit={false}
-                  grip={<AdminListGrip {...sort.handleProps(row)} />}
+                  reorder={sort.cardProps(row)}
                   trailing={
                     <AdminListActions
                       list="categories"

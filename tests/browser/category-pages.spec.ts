@@ -158,7 +158,7 @@ test("drag a category under another category and out to the top level", async ({
   const child = await create("03 Dinner", moved.id);
   await page.goto("/admin/categories");
   const categoryRow = (id: string) => page.locator(`[data-reorder-id="${id}"]`);
-  const handle = page.getByRole("button", {
+  const handle = page.getByRole("group", {
     name: `Drag ${moved.name}`,
     exact: true,
   });
@@ -180,6 +180,7 @@ test("drag a category under another category and out to the top level", async ({
         type: "touchStart",
         touchPoints: [{ x, y }],
       });
+      await page.waitForTimeout(320);
       for (let step = 1; step <= 12; step++)
         await touch.send("Input.dispatchTouchEvent", {
           type: "touchMove",

@@ -6,7 +6,6 @@ import { ConfirmationDialog } from "./confirmation-dialog";
 import { Toast } from "./toast";
 import {
   AdminListActions,
-  AdminListGrip,
   AdminListRow,
   ListDragFeedback,
 } from "./admin-list-row";
@@ -134,7 +133,7 @@ export function NavigationEditor({ initial }: { initial: NavigationState }) {
               href={"/admin/navigation/" + item.id + "/edit"}
               locked={locked}
               showEdit={false}
-              grip={<AdminListGrip {...sort.handleProps(item)} />}
+              reorder={sort.cardProps(item)}
               detail={navigationDestinationLabel(item.destination)}
               trailing={
                 <AdminListActions

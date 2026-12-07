@@ -14,7 +14,6 @@ import { NativeSelect, NativeSelectOption } from "./ui/native-select";
 import type { AdminListOrder } from "@/lib/admin-list-order";
 import type { PageCardData } from "@/lib/pages";
 import {
-  AdminListGrip,
   AdminListActions,
   AdminListOrderStatus,
   AdminListRow,
@@ -264,12 +263,10 @@ export function AdminPageCards({
                 }}
                 href={"/admin/pages/" + page.id}
                 showEdit={false}
-                grip={
-                  canReorder && (
-                    <AdminListGrip
-                      {...sort.handleProps({ id: page.id, label: page.title })}
-                    />
-                  )
+                reorder={
+                  canReorder
+                    ? sort.cardProps({ id: page.id, label: page.title })
+                    : undefined
                 }
                 detail={
                   <>

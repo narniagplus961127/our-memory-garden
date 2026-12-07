@@ -47,11 +47,11 @@ test("Pages, Categories and Templates share row actions and save keyboard drag o
       .locator(".admin-list-row strong")
       .filter({ hasText: suffix });
     await expect(titles).toHaveText([first, second]);
-    const handle = page.getByRole("button", {
+    const handle = page.getByRole("group", {
       name: "Drag " + second,
       exact: true,
     });
-    const row = page.locator(".admin-list-row").filter({ has: handle });
+    const row = handle;
     await expect(
       row.getByRole("link", { name: "Edit " + second }),
     ).toBeVisible();
