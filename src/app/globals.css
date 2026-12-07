@@ -19,45 +19,6 @@
   }
 }
 
-/* Only the page content moves; keep the root/header/music snapshot still. */
-::view-transition-group(root),
-::view-transition-new(root),
-::view-transition-group(.garden-page-enter),
-::view-transition-group(.garden-page-exit) {
-  animation: none;
-}
-::view-transition-old(root) {
-  display: none;
-}
-::view-transition-new(.garden-page-enter),
-::view-transition-old(.garden-page-exit) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-@keyframes garden-page-arrive {
-  from {
-    opacity: 0.65;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes garden-page-depart {
-  to {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-new(.garden-page-enter) {
-    animation: garden-page-arrive 180ms ease-out both;
-  }
-  ::view-transition-old(.garden-page-exit) {
-    animation: garden-page-depart 90ms ease-out both;
-  }
-}
-
 @theme inline {
   --spacing: 4px;
   --text-xs: 12px;
