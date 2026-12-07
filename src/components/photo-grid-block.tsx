@@ -9,18 +9,7 @@ import { AnimatedBlock } from "./animated-block";
 import { Button } from "./ui/button";
 import { photoDescription } from "@/lib/photo-description";
 import { MediaGridSkeleton } from "./loading-skeletons";
-
-export async function fetchGridBatch(
-  url: string,
-  offset: number,
-  signal?: AbortSignal,
-) {
-  const response = await fetch(url + "&offset=" + offset, { signal });
-  const data = await response.json();
-  if (!response.ok)
-    throw Error(data.error ?? "Could not load photos. Try again.");
-  return data as GridPhotoBatch;
-}
+import { fetchGridBatch } from "@/lib/photo-grid-client";
 
 export function PhotoGridBlock({
   initial,

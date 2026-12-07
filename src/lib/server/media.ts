@@ -26,6 +26,7 @@ import type { Administrator } from "./pages";
 import { PhotoByteCache } from "./photo-byte-cache";
 import { emptyMediaFilters, type MediaFilters } from "../media-filters";
 import { photoMetadata } from "../photo-metadata";
+import { readByteRange } from "../byte-range";
 export const originalsBucket = () =>
   process.env.MEDIA_ORIGINALS_BUCKET ||
   process.env.GARDEN_ORIGINALS_BUCKET ||
@@ -448,6 +449,7 @@ export async function photoResponse(
   administrator: () => Promise<Administrator | null>,
   ifNoneMatch: string | null,
   headOnly = false,
+  resume: { range?: string | null; ifRange?: string | null } = {},
 ): Promise<Response> {
   if (!validId.test(id)) throw new RequestError(404, "Photo not found.");
   // Public display requests never need a managed-session round trip. Originals
@@ -461,12 +463,13 @@ export async function photoResponse(
       original_key: string;
       display_key: string;
       original_type: string;
+      original_bytes: number;
       width: number;
       thumbnails_ready: boolean;
       publicly_accessible: boolean;
     }[]
   >`
-    select p.id, p.original_key, p.display_key, p.original_type, p.width, p.thumbnails_ready,
+    select p.id, p.original_key, p.display_key, p.original_type, p.original_bytes, p.width, p.thumbnails_ready,
       case when ${kind !== "original"} then exists (
         select 1 from garden_media_usages u
         where u.photo_id=p.id and u.visibility='public' and not u.deleted and not u.history
@@ -513,6 +516,49 @@ export async function photoResponse(
       : variantWidth
         ? photoVariantKey(photo.display_key, variantWidth)
         : photo.display_key;
+  if (kind === "original") {
+    const etag = `"garden-original-v1-${photo.id}"`;
+    headers.set("ETag", etag);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Vary", "Cookie");
+    const range =
+      !headOnly && (!resume.ifRange || resume.ifRange.trim() === etag)
+        ? readByteRange(resume.range ?? null, photo.original_bytes)
+        : null;
+    if (range === "unsatisfiable") {
+      headers.set("Content-Range", `bytes */${photo.original_bytes}`);
+      headers.set("Content-Length", "0");
+      return new Response(null, { status: 416, headers });
+    }
+    if (range) {
+      const length = range.end - range.start + 1;
+      const contentRange = `bytes ${range.start}-${range.end}/${photo.original_bytes}`;
+      const partial = await storage().send(
+        new GetObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Range: `bytes=${range.start}-${range.end}`,
+        }),
+      );
+      if (
+        !partial.Body ||
+        partial.ContentLength !== length ||
+        partial.ContentRange !== contentRange
+      ) {
+        await partial.Body?.transformToWebStream().cancel();
+        throw new RequestError(
+          502,
+          "Could not resume the photo download. Retry downloading the original.",
+        );
+      }
+      headers.set("Content-Range", contentRange);
+      headers.set("Content-Length", String(length));
+      return new Response(partial.Body.transformToWebStream(), {
+        status: 206,
+        headers,
+      });
+    }
+  }
   const cacheKey = bucket + "/" + key;
   const cached =
     kind !== "original" ? optimizedPhotoBytes.get(cacheKey) : undefined;

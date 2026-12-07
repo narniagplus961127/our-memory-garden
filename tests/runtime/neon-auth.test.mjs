@@ -22,7 +22,8 @@ test(
       await sql`select user_id, email from garden_administrators order by email limit 1`;
     t.after(() => sql.end());
     assert.ok(admin, "prepare local fixture administrators first");
-    let active = true;
+    let active = true,
+      refreshCookie = false;
     const sessions = [];
     const resetTargets = [];
     const session = {
@@ -63,6 +64,13 @@ test(
         });
       } else if (url.pathname === "/get-session") {
         sessions.push(url.searchParams.get("disableCookieCache"));
+        if (!active || refreshCookie)
+          response.setHeader(
+            "Set-Cookie",
+            active
+              ? "__Secure-neon-auth.session_token=local-fixture-token; Path=/; HttpOnly; Secure; SameSite=Lax"
+              : "__Secure-neon-auth.session_token=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+          );
         response.end(
           JSON.stringify(
             active && request.headers.cookie?.includes("local-fixture-token")
@@ -196,7 +204,53 @@ test(
     assert.equal(loginPage.status, 307);
     assert.equal(loginPage.headers.get("location"), "/admin");
     assert.deepEqual(sessions, ["true"]);
+    refreshCookie = true;
+    const refreshing = await fetch(base + "/login", {
+      headers: { Cookie: cookie },
+      redirect: "manual",
+    });
+    assert.equal(
+      refreshing.status,
+      307,
+      "Valid upstream refresh cookies must not crash a Server Component",
+    );
+    assert.equal(refreshing.headers.get("location"), "/admin");
+    const refreshedApi = await fetch(base + "/api/pages", {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(refreshedApi.status, 200);
+    assert.ok(
+      refreshedApi.headers
+        .getSetCookie()
+        .some((value) => value.startsWith("__Secure-neon-auth.session_token=")),
+      "Writable route session reads retain upstream refresh cookies",
+    );
+    refreshCookie = false;
     active = false;
+    const expiredLogin = await fetch(base + "/login", {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(
+      expiredLogin.status,
+      200,
+      "Expired-cookie clearing must not write cookies while rendering sign-in",
+    );
+    assert.match(await expiredLogin.text(), /Email address/);
+    const expiredAdmin = await fetch(base + "/admin", {
+      headers: { Cookie: cookie },
+      redirect: "manual",
+    });
+    assert.equal(expiredAdmin.status, 307);
+    assert.equal(expiredAdmin.headers.get("location"), "/login");
+    const expiredGarden = await fetch(base + "/garden", {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(expiredGarden.status, 200);
+    assert.match(
+      await expiredGarden.text(),
+      /aria-label="Garden filters"/,
+      "Expired administrators can still browse public pages",
+    );
     // A public optimized copy must not turn the visitor's revoked admin cookie
     // into a managed-session request. Private copies still recheck that session.
     const photoId = crypto.randomUUID();

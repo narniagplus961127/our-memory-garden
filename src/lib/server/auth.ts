@@ -1,5 +1,9 @@
 import "server-only";
 import { createNeonAuth } from "@neondatabase/auth/next/server";
+import {
+  createAuthServer,
+  extractNeonAuthCookies,
+} from "@neondatabase/auth/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { database } from "./db";
@@ -9,6 +13,28 @@ import type { Administrator } from "./pages";
 import { bodyJson, RequestError } from "./http";
 import { limitRequest } from "./request-rate-limit";
 let neon: ReturnType<typeof createNeonAuth> | undefined;
+let sessionReader: ReturnType<typeof createAuthServer> | undefined;
+
+function readServerSession() {
+  sessionReader ??= createAuthServer({
+    baseUrl: process.env.NEON_AUTH_BASE_URL!,
+    cookieSecret: process.env.NEON_AUTH_COOKIE_SECRET!,
+    context: async () => {
+      const incoming = await headers();
+      return {
+        getCookies: () => extractNeonAuthCookies(incoming),
+        // Server Components cannot mutate response cookies. This adapter is
+        // restricted to verified session reads; writable API routes keep the
+        // Next adapter below so sign-in/refresh/sign-out cookies still persist.
+        setCookie: () => {},
+        getHeader: (name: string) => incoming.get(name),
+        getOrigin: siteUrl,
+        getFramework: () => "nextjs",
+      };
+    },
+  });
+  return sessionReader.getSession({ query: { disableCookieCache: "true" } });
+}
 export function neonAuth() {
   return (neon ??= createNeonAuth({
     baseUrl: process.env.NEON_AUTH_BASE_URL!,
@@ -29,9 +55,9 @@ export async function currentAdministrator(
           })
         )?.user
       : (
-          await neonAuth().getSession({
-            query: { disableCookieCache: "true" },
-          })
+          await (requestHeaders
+            ? neonAuth().getSession({ query: { disableCookieCache: "true" } })
+            : readServerSession())
         ).data?.user;
   if (!user) return null;
   const rows =

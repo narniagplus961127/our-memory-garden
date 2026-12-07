@@ -29,6 +29,10 @@ async function serve(
       () => currentAdministrator(request.headers),
       request.headers.get("If-None-Match"),
       request.method === "HEAD",
+      {
+        range: request.headers.get("Range"),
+        ifRange: request.headers.get("If-Range"),
+      },
     );
     return request.method === "HEAD"
       ? response

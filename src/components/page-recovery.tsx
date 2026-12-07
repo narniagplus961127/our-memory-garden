@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminDate } from "@/lib/page-list";
 import { Button } from "@/components/ui/button";
 import {
   createContext,
@@ -401,8 +402,7 @@ export function TrashList({ pages }: { pages: GardenPage[] }) {
           <article className="trash-card" key={page.id}>
             <h2>{page.title}</h2>
             <p>
-              Moved to trash{" "}
-              {new Date(page.deleted_at!).toLocaleString("en-GB")}
+              Moved to trash {formatAdminDate(page.deleted_at!, "timestamp")}
             </p>
             <Link href={"/admin/pages/" + page.id + "/history"}>
               View saved history

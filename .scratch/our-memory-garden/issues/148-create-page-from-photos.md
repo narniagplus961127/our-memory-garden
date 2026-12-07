@@ -1,6 +1,6 @@
 # Create a private page from selected library photos
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -29,3 +29,9 @@ Type: task
 
 - Create page accepts up to 5,000 selected photos at once. Existing Photo Grid/Photo Swiper editing limits and saved pages are unchanged.
 - Photos follow selection order, not automatic EXIF/date sorting. Other template photo placeholders are intentionally left empty. No automatic photo selection, event grouping or remembered preferences are included.
+
+## Delivery
+
+- Source commit `33f52836ba5708d3ccab7c354ac71fcb8c98d800`; PR 92 merged as `8f17eb4283a43681d401550849cb6810ca6538f8`.
+- Vercel deployment `dpl_66b5rE9MXs1xfKq1264ZQ21bNjov` is READY on the canonical domain with that exact main commit. The live Media Library redirects anonymous visitors to login, and the new API returns the sign-in-required response. Authenticated creation was verified locally; no production draft or account/content changes were made during live verification.
+- Local preview pages and synthetic metadata fixtures were removed, local services stopped and browser viewport overrides reset. The original local cleanup attempts were superseded by the successful final 36.8-second service scenario.
