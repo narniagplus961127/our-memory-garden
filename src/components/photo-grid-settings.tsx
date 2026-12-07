@@ -39,7 +39,8 @@ import { PhotoControls } from "./editor-photo-controls";
 import { PhotoDescriptionInput } from "./photo-description-input";
 import { PhotoSwiperBlock } from "./photo-swiper-block";
 import { photoDescription } from "@/lib/photo-description";
-import { fetchGridBatch, PhotoGridBlock } from "./photo-grid-block";
+import { PhotoGridBlock } from "./photo-grid-block";
+import { fetchGridBatch } from "@/lib/photo-grid-client";
 import type { gardenConfig, GardenBlocks } from "./garden-blocks";
 
 const useGridPuck = createUsePuck<typeof gardenConfig>();

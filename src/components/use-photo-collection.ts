@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { photoGridBatchSize, type GridPhotoBatch } from "@/lib/photo-grid";
-import { fetchGridBatch } from "./photo-grid-block";
+import { fetchGridBatch } from "@/lib/photo-grid-client";
 
 // Fetch only the metadata batches needed by the current slide, including loops
 // from the first photo to the last. Keep at most six batches in this instance.
@@ -29,6 +29,7 @@ export function usePhotoCollection(initial?: GridPhotoBatch, url?: string) {
   const ensureRange = useCallback(
     async (first: number, last: number) => {
       wanted.current = [first, last];
+      setError("");
       const firstOffset =
         Math.floor(first / photoGridBatchSize) * photoGridBatchSize;
       if (!url) return cache.current.get(firstOffset);
@@ -51,7 +52,6 @@ export function usePhotoCollection(initial?: GridPhotoBatch, url?: string) {
         }
         const request = new AbortController();
         setLoading(true);
-        setError("");
         const promise = fetchGridBatch(url, offset, request.signal)
           .then((next) => {
             if (!mounted.current || request.signal.aborted) return;

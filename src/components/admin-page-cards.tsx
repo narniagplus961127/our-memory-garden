@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { pageListHref, type PageListQuery } from "@/lib/page-list";
+import {
+  pageListHref,
+  formatAdminDate,
+  type PageListQuery,
+} from "@/lib/page-list";
 import { ListPagination } from "./list-pagination";
 import { Input } from "./ui/input";
 import { Search } from "lucide-react";
@@ -83,10 +87,7 @@ function PageCardDate({
       {" · "}
       {label}{" "}
       <time dateTime={date}>
-        {new Date(date).toLocaleDateString(
-          "en-GB",
-          field === "page_date" ? { timeZone: "UTC" } : undefined,
-        )}
+        {formatAdminDate(date, field === "page_date" ? "calendar" : "date")}
       </time>
     </span>
   );
