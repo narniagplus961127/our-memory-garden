@@ -74,10 +74,11 @@ export function PublicMenu({
                   className="website-menu-seedling"
                   src="/brand/seedlings.svg"
                   alt=""
-                  width={48}
-                  height={48}
+                  width={40}
+                  height={40}
                 />
                 <SheetTitle>Explore the garden</SheetTitle>
+                <span className="website-menu-divider" aria-hidden="true" />
               </div>
             </header>
             <nav
