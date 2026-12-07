@@ -1,6 +1,6 @@
 # Two-row desktop timer and website review
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -27,4 +27,8 @@ Type: task
 
 ## Delivery
 
-Verified implementation is ready for automatic deployment. No content or visibility changes.
+- Implementation `4f59d40b399d2e03b43cd6618c2b93e53c25cd57` pushed on `codex/timer-two-rows-review`.
+- [PR 95](https://github.com/narniagplus961127/our-memory-garden/pull/95) merged as `5405cfc8749ca9aafe48960fa05fbf09d9084686`.
+- Production deployment `dpl_6aMELBqmt7wosf1sU2zvytX4bmhJ` is READY for that commit; canonical alias `our-memory-garden.vercel.app` is attached without errors.
+- Live homepage check confirmed a 660px frame, three desktop columns, exactly two row positions, and pixel fonts on body copy, timer labels and card dates. The screenshot shows the date row above the clock row.
+- No content/visibility changes. Local review services were stopped; temporary browser tab closed. Delivery notes are pushed on the working branch without a second production build.
