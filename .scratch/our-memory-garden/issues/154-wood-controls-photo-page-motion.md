@@ -1,6 +1,6 @@
 # Wooden account controls, photo spacing and public page transitions
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -28,4 +28,8 @@ Type: task
 
 ## Delivery
 
-Production release and live verification pending.
+- Implementation `372189da2ed83715747c6fb17ee4dda8ab0d3c52` pushed on `codex/wood-controls-photo-spacing`. [PR 98](https://github.com/narniagplus961127/our-memory-garden/pull/98) merged as `06c798f6ef17479316fb8b48383bd6cb6289a9a9`.
+- Production deployment `dpl_He4a37WrgfQcwCtPyQxhDj5dUNC2` is READY for that merge commit with canonical alias attached and no alias error.
+- Live screenshot confirmed the forest wooden dashboard plaque and filled close tiles. Account height measured 48px. Photo viewer measured 24px desktop gaps and 12px at 390px, without horizontal overflow.
+- Live homepage → menu → Anniversary navigation completed, with one audio element and the new hydrated music slot present. No console errors were captured during the visit. Browser tooling does not expose an animation timeline; timing is defined by the reviewed native-transition CSS, not a measured frame-rate claim.
+- Viewport reset, temporary tabs closed, local S3 helper stopped and PostgreSQL shut down cleanly. No production content/media/visibility changes. Delivery notes pushed on the working branch without another production build.
