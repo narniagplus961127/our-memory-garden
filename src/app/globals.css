@@ -310,9 +310,6 @@
   --control-height: 44px;
   --control-radius: 2px;
   --body-font-size: 16px;
-  --font-reading:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --control-font-size: var(--body-font-size);
   font-size: var(--body-font-size);
   color-scheme: light;
@@ -2128,8 +2125,9 @@ button.primary {
   scrollbar-width: none;
   padding-block: 8px;
 }
-.photo-swiper-viewport:focus-visible {
-  outline: 2px solid var(--garden-parchment);
+.photo-swiper-viewport:focus-visible,
+.garden-swiper-viewport:focus-visible {
+  outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 @media (max-width: 760px) {
@@ -3144,7 +3142,7 @@ button.primary {
   max-width: 100%;
 }
 .count-up-values[data-units="6"] {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, 660px);
 }
 .count-up-values[data-units="4"] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3169,7 +3167,7 @@ button.primary {
   white-space: nowrap;
 }
 .count-up-unit > span:last-child {
-  font-size: 13px;
+  font-size: 14px;
 }
 .count-up-digits {
   display: inline-flex;

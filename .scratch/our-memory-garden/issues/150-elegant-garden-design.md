@@ -1,6 +1,6 @@
 # Refine the public garden design
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -27,4 +27,14 @@ Apply the six approved refinements: quieter plant/pattern backgrounds; lighter c
 
 ## Delivery
 
-Ready for commit, push and automatic deployment. Live editor preview verification follows release.
+- Implementation commit `6df51c419bc2d8c263efafa75919b65563804177` pushed on `codex/elegant-garden-design`.
+- [PR 94](https://github.com/narniagplus961127/our-memory-garden/pull/94) merged as `4034f0c8eeed709fbd241a3863c3589515aa9fe9`.
+- Production deployment `dpl_8U5W2F9UVNDpuVEABCqfaDkA3ZuQ` is READY for that exact main commit. Canonical alias `our-memory-garden.vercel.app` is attached without alias errors.
+- Live homepage inspection confirmed six desktop timer columns, three at 320px, lighter cards, the reading font stack and plant opacity 0.045. Mobile document and scroll widths both measured 305px.
+- Live homepage editor was opened read-only using the existing browser session. Its status remained Saved. Mobile canvas measured 390px with matching scroll width, a three-column counter, pixel headings and the same reading font stack. Desktop mode was restored before closing the temporary tab; no content editing actions were performed.
+- Local test services were stopped. Delivery notes are pushed on the working branch without another production build.
+
+## Known limitations
+
+- The intermittent public React #418 hydration warning already recorded in ticket 149 appeared again at 2026-12-07T09:00:41Z on the live homepage. The design rendered after recovery. No additional warning was captured while viewing the editor, and the local design fixture had none. This recurrence is evidence for a separate rendering investigation; these CSS changes do not claim to resolve it.
+- Companion font appearance follows the visitor's installed system fonts, including Chinese fallback. Explicitly authored text styles retain priority, so their appearance can differ from theme defaults.

@@ -357,7 +357,7 @@ body {
   min-height: 2.7em;
 }
 .garden-card-copy :is(time, small) {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--garden-muted);
 }
@@ -406,11 +406,11 @@ body {
     min-height: 0;
   }
 }
-/* Reading copy is quieter; headings, signs and explicitly authored fonts retain
-   their pixel character. The system stack supports Chinese without a download. */
+/* The shared pixel font also covers reading copy, dates and Chinese text.
+   Explicitly authored font choices retain their inline precedence. */
 .public-page,
 .garden-document {
-  font-family: var(--font-reading);
+  font-family: var(--font-pixel), sans-serif;
   line-height: 1.65;
 }
 .garden-rich-text > p {
@@ -437,13 +437,13 @@ body {
 .photo-lightbox .garden-modal-footer,
 .count-up-caption,
 .count-up-unit > span:last-child {
-  font-family: var(--font-reading);
+  font-family: var(--font-pixel), sans-serif;
 }
 .count-up-digits {
   font-family: var(--font-pixel), sans-serif;
 }
 .count-up-caption {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--garden-muted);
 }
@@ -871,19 +871,14 @@ body {
 .count-up-unit:not(:last-child) {
   border-right: 1px solid #fff3d82b;
 }
-.count-up-values[data-units="6"]
-  .count-up-row:first-child
-  .count-up-unit:last-child {
-  border-right: 1px solid #fff3d82b;
+.count-up-values[data-units="6"] .count-up-clock .count-up-unit {
+  border-top: 1px solid #fff3d82b;
 }
 @container (max-width: 640px) {
-  .count-up-values[data-units="6"] .count-up-unit:nth-child(3),
   .count-up-values[data-units="4"] .count-up-row:first-child .count-up-unit {
     border-right: 0;
   }
-  .count-up-values:is([data-units="4"], [data-units="6"])
-    .count-up-clock
-    .count-up-unit {
+  .count-up-values[data-units="4"] .count-up-clock .count-up-unit {
     border-top: 1px solid #fff3d82b;
   }
 }
