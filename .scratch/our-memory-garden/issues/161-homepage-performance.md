@@ -1,6 +1,6 @@
 # Improve homepage loading from Lighthouse report
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -25,6 +25,16 @@ Type: task
 
 ## Limitations
 
-- PageSpeed API baseline was blocked by Google's shared quota. No new Lighthouse score is claimed until a completed audit is available.
+- PageSpeed API baseline was blocked by Google's shared quota; the browser-based PageSpeed audit subsequently completed successfully. Scores vary with device, location and throttling; the supplied 88 screenshot is not a controlled same-run baseline.
 - Gzip sizes are comparable estimates, not Vercel billing bytes or measured TBT. The failed local production-mode request returned an auth guard error and is excluded from comparisons; browser verification used the supported local development fixture.
 - Kept browser compatibility polyfills and the pixel font; no synthetic speed delays or styling shortcuts to inflate the score. No new deployment gates, paid services, production data writes or bulk photo reads.
+
+## Delivery and measurements
+
+- Implementation `6bdc5158962fe9195a655e943ab3ff1f5ba97ddc` delivered through [PR 106](https://github.com/narniagplus961127/our-memory-garden/pull/106), merge `3066899cf6433072d9b855821fc6c63f6e9f678e`.
+- Production deployment `dpl_2PuSo3tboiJTXh7yarF6EvtaAukc` is READY for that merge, with the canonical alias attached and no alias error.
+- Same public homepage after release: 18 initial script files, 964,105 decoded bytes (41.8% less), 310,718 bytes estimated gzip (37.7% less). Removed 692,704 decoded bytes / 187,895 estimated gzip bytes. Baseline and after reports remain in ignored `work/`.
+- Live banner has eager/high/async attributes and exactly one matching responsive image preload. Hero and ancestor animation are none. Live zoom/close works without captured console errors.
+- [Fresh desktop PageSpeed report](https://pagespeed.web.dev/analysis/https-our-memory-garden-vercel-app/2v1rkfjn99c7kc1zsiw1mz?form_factor=desktop), captured 8 December 2026, 15:37 MYT: Performance 96; Accessibility/Best Practices/SEO 100. FCP 0.2s, LCP 0.8s, TBT 20ms, CLS 0, Speed Index 2.0s. The supplied desktop screenshot reported 88, LCP 1.4s and TBT 210ms.
+- The same report's slow-4G mobile profile scores 83: FCP 0.8s, LCP 4.1s, TBT 20ms, CLS 0.001, Speed Index 5.4s. Remaining image-delivery estimates are mainly card thumbnails: 273 KiB desktop / 203 KiB mobile. Recorded as a remaining opportunity rather than claiming all performance work is exhausted.
+- All owned local helpers stopped, temporary browser tabs closed, and the working tree was clean before delivery notes. Notes pushed only on the working branch to avoid a documentation-only production rebuild.
