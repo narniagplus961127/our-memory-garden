@@ -229,6 +229,7 @@ export function PublicPageSkeleton({
     <main
       id="main-content"
       tabIndex={-1}
+      data-loading-placeholder
       className={
         variant === "auth"
           ? "auth-main"

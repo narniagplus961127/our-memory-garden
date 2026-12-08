@@ -1,7 +1,43 @@
 @import "tailwindcss" source("../");
 
 .public-site {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-width: 0;
+}
+.public-site > :is(.public-header, .garden-footer) {
+  flex-shrink: 0;
+}
+.public-route-content {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+.public-route-loading {
+  display: none;
+  position: absolute;
+  inset: 24px 0 auto;
+  padding: 24px;
+  place-items: center;
+  color: var(--garden-muted);
+}
+.public-route-content:not(:has(> main)) > .public-route-loading {
+  display: grid;
+}
+.public-site > .garden-footer {
+  visibility: visible;
+}
+/* Only a committed main counts: streamed segments may still sit in hidden wrappers. */
+.public-route-content:not(:has(> main)) ~ .garden-footer {
+  visibility: hidden;
+}
+.public-route-content:has(> main[data-loading-placeholder]) ~ .garden-footer {
+  visibility: hidden;
+}
+.public-route-content:has(> main[hidden]) ~ .garden-footer {
+  visibility: hidden;
 }
 .skip-to-content {
   position: fixed;
