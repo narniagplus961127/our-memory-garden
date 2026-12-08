@@ -13,7 +13,7 @@ export function GardenErrorState({
   const [pending, startTransition] = useTransition();
   const [attempted, setAttempted] = useState(false);
   return (
-    <main className="garden-error-state">
+    <main id="main-content" tabIndex={-1} className="garden-error-state">
       <div className="garden-error-card" role="alert">
         <p className="eyebrow">Our Memory Garden</p>
         <h1>

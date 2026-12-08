@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { GardenHeader } from "@/components/garden-header";
-import { GardenFooter } from "@/components/garden-footer";
 import { PageCards } from "@/components/page-cards";
 import { isConfigured, siteUrl } from "@/lib/config";
 import { publicGardenFacets, publicPageBatch } from "@/lib/server/page-list";
@@ -23,11 +21,7 @@ export default function GardenIndex(props: {
   searchParams: Promise<PageSearchParams>;
 }) {
   return (
-    <PublicLoadingBoundary
-      variant="collection"
-      header={<GardenHeader />}
-      footer={<GardenFooter />}
-    >
+    <PublicLoadingBoundary variant="collection">
       <GardenIndexContent {...props} />
     </PublicLoadingBoundary>
   );

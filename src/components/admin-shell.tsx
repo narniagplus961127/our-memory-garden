@@ -55,7 +55,11 @@ export function AdminShell({
     }
   }
   if (/^\/admin\/(pages|templates)\/[0-9a-f-]{36}$/i.test(pathname))
-    return <main className="editor-admin-main">{children}</main>;
+    return (
+      <main id="main-content" tabIndex={-1} className="editor-admin-main">
+        {children}
+      </main>
+    );
   const links = navigation.map(([label, path]) => (
     <Link
       href={path}
@@ -145,7 +149,7 @@ export function AdminShell({
           </nav>
         </details>
       </header>
-      <main className="admin-main">
+      <main id="main-content" tabIndex={-1} className="admin-main">
         <UsageWarning />
         {children}
       </main>

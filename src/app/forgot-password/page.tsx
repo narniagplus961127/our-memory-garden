@@ -5,7 +5,7 @@ import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 export default async function ForgotPasswordPage() {
   return (
     <PublicLoadingBoundary variant="auth" header={<GardenHeader />}>
-      <main className="auth-main">
+      <main id="main-content" tabIndex={-1} className="auth-main">
         <h1>Reset your password</h1>
         <p className="muted">
           Enter your account email to receive a reset link.

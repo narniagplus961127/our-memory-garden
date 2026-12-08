@@ -1,5 +1,57 @@
 @import "tailwindcss" source("../");
 
+.public-site {
+  display: contents;
+}
+.skip-to-content {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 100;
+  padding: 12px 18px;
+  color: var(--garden-surface);
+  background: var(--garden-forest);
+  border: 2px solid var(--garden-surface);
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-to-content:focus {
+  transform: none;
+}
+body
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+#main-content {
+  scroll-margin-top: 100px;
+}
+#main-content:focus-visible {
+  outline: 2px solid var(--garden-forest);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  body
+    :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]
+    ):focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
 @keyframes garden-fade-in {
   from {
     opacity: 0;

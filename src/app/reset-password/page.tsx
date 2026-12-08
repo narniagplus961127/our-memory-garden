@@ -5,7 +5,7 @@ import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 export default async function ResetPasswordPage() {
   return (
     <PublicLoadingBoundary variant="auth" header={<GardenHeader />}>
-      <main className="auth-main">
+      <main id="main-content" tabIndex={-1} className="auth-main">
         <h1>A fresh start</h1>
         <p className="muted">Choose a new password for your garden account.</p>
         <AuthForm mode="reset" configured={isConfigured()} />
