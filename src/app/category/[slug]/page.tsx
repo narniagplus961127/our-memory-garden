@@ -36,7 +36,11 @@ export default async function CategoryPage({
   const category = await categoryBySlug((await params).slug);
   if (!category) notFound();
   return (
-    <PublicLoadingBoundary variant="collection">
+    <PublicLoadingBoundary
+      variant="collection"
+      header={<GardenHeader />}
+      footer={<GardenFooter />}
+    >
       <CategoryContent category={category} searchParams={searchParams} />
     </PublicLoadingBoundary>
   );
@@ -56,48 +60,41 @@ async function CategoryContent({
   ]);
   const ancestors = categoryPath(category, list).slice(0, -1);
   return (
-    <>
-      <GardenHeader />
-      <PublicPageMain className="public-page">
-        <div className="page-content public-page-heading">
-          {ancestors.length > 0 && (
-            <nav
-              aria-label="Parent categories"
-              className="mb-3 flex flex-wrap items-center gap-2 text-sm"
-            >
-              {ancestors.map((parent) => (
-                <span
-                  key={parent.id}
-                  className="inline-flex items-center gap-2"
+    <PublicPageMain className="public-page">
+      <div className="page-content public-page-heading">
+        {ancestors.length > 0 && (
+          <nav
+            aria-label="Parent categories"
+            className="mb-3 flex flex-wrap items-center gap-2 text-sm"
+          >
+            {ancestors.map((parent) => (
+              <span key={parent.id} className="inline-flex items-center gap-2">
+                <Link
+                  href={"/category/" + parent.slug}
+                  className="underline underline-offset-4"
                 >
-                  <Link
-                    href={"/category/" + parent.slug}
-                    className="underline underline-offset-4"
-                  >
-                    {parent.name}
-                  </Link>
-                  <span aria-hidden="true">›</span>
-                </span>
-              ))}
-            </nav>
-          )}
-          <h1>{category.name}</h1>
-          {!cards.length && (
-            <p className="muted">
-              {page > 1
-                ? "No more pages."
-                : "No public pages in this category yet."}
-            </p>
-          )}
-        </div>
-        {cards.length > 0 && <PageCards cards={cards} centerShort />}
-        <ListPagination
-          path={"/category/" + category.slug}
-          page={page}
-          more={more}
-        />
-      </PublicPageMain>
-      <GardenFooter />
-    </>
+                  {parent.name}
+                </Link>
+                <span aria-hidden="true">›</span>
+              </span>
+            ))}
+          </nav>
+        )}
+        <h1>{category.name}</h1>
+        {!cards.length && (
+          <p className="muted">
+            {page > 1
+              ? "No more pages."
+              : "No public pages in this category yet."}
+          </p>
+        )}
+      </div>
+      {cards.length > 0 && <PageCards cards={cards} centerShort />}
+      <ListPagination
+        path={"/category/" + category.slug}
+        page={page}
+        more={more}
+      />
+    </PublicPageMain>
   );
 }

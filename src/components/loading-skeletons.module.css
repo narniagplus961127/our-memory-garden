@@ -45,10 +45,6 @@
   height: 44px;
   flex-shrink: 0;
 }
-.brand {
-  width: min(60%, 260px);
-  height: 32px;
-}
 .banner {
   width: 100%;
   height: clamp(210px, 38vw, 520px);
