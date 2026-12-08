@@ -23,7 +23,11 @@ export default function GardenIndex(props: {
   searchParams: Promise<PageSearchParams>;
 }) {
   return (
-    <PublicLoadingBoundary variant="collection">
+    <PublicLoadingBoundary
+      variant="collection"
+      header={<GardenHeader />}
+      footer={<GardenFooter />}
+    >
       <GardenIndexContent {...props} />
     </PublicLoadingBoundary>
   );
@@ -49,31 +53,27 @@ async function GardenIndexContent({
       ];
 
   return (
-    <>
-      <GardenHeader />
-      <PublicPageMain className="public-page">
-        <div className="page-content public-page-heading">
-          <h1>Garden</h1>
-          <GardenFilters query={query} {...facets} />
-          {cards.length === 0 && (
-            <p className="muted">
-              {query.search || query.year || query.categoryId
-                ? "No memories match these filters. Try another year, category or search."
-                : page > 1
-                  ? "No more pages."
-                  : "No public pages yet."}
-            </p>
-          )}
-        </div>
-        {cards.length > 0 && <PageCards cards={cards} />}
-        <ListPagination
-          path="/garden"
-          page={page}
-          more={more}
-          extra={gardenFilterParams(query)}
-        />
-      </PublicPageMain>
-      <GardenFooter />
-    </>
+    <PublicPageMain className="public-page">
+      <div className="page-content public-page-heading">
+        <h1>Garden</h1>
+        <GardenFilters query={query} {...facets} />
+        {cards.length === 0 && (
+          <p className="muted">
+            {query.search || query.year || query.categoryId
+              ? "No memories match these filters. Try another year, category or search."
+              : page > 1
+                ? "No more pages."
+                : "No public pages yet."}
+          </p>
+        )}
+      </div>
+      {cards.length > 0 && <PageCards cards={cards} />}
+      <ListPagination
+        path="/garden"
+        page={page}
+        more={more}
+        extra={gardenFilterParams(query)}
+      />
+    </PublicPageMain>
   );
 }

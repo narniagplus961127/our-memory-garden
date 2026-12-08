@@ -11,18 +11,13 @@ export async function generateMetadata() {
   return publicMetadata(isConfigured() ? await getHomepage() : null);
 }
 export const dynamic = "force-dynamic";
-export default function HomePage() {
-  return (
-    <PublicLoadingBoundary>
-      <HomeContent />
-    </PublicLoadingBoundary>
-  );
-}
-async function HomeContent() {
+export default async function HomePage() {
   const page = isConfigured() ? await getHomepage() : null;
   return (
-    <>
-      <GardenHeader pageId={page?.id} />
+    <PublicLoadingBoundary
+      header={<GardenHeader pageId={page?.id} />}
+      footer={<GardenFooter />}
+    >
       <PublicPageMain
         className={
           page
@@ -52,7 +47,6 @@ async function HomeContent() {
           </div>
         )}
       </PublicPageMain>
-      <GardenFooter />
-    </>
+    </PublicLoadingBoundary>
   );
 }

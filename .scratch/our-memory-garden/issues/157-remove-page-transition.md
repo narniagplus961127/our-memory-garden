@@ -18,3 +18,10 @@ Type: task
 
 - PublicPageMain now returns the normal main element directly, with no ViewTransition boundary. Removed the associated snapshot pseudo-element rules and slide/fade keyframes. No remaining ViewTransition references in src.
 - Production build including TypeScript, changed-file formatting and diff checks passed. Both existing menu-history checks passed. No data, caching, media, music or access-control changes.
+
+## Delivery
+
+- Implementation `77b2d9a87b701143fe0ebbf81b913708dec1673c` pushed on `codex/remove-page-transition`; [PR 101](https://github.com/narniagplus961127/our-memory-garden/pull/101) merged as `18558bd7f9d793ac719e17d5ba69e556d341b503`.
+- Production deployment `dpl_7MaZkmQTGzTjJdd9NVCGhsYnf84C` is READY for that merge SHA with the canonical alias attached and no alias error.
+- Live navigation Home → Anniversary completed. After a fresh reload, menu → Our Sweet Memories reached /garden. Main content reported animation none, transform none and opacity 1; the 390px layout review showed normal cards below the header. No console errors captured. Viewport reset and temporary tab closed.
+- Browser tooling did not expose document.getAnimations, so this is a navigation/layout smoke check, not a frame-by-frame performance or CLS measurement. No permanent diagnostic instrumentation or deployment gate added.

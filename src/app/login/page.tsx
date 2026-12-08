@@ -9,8 +9,7 @@ export default async function LoginPage() {
   await connection();
   if (await currentAdministrator()) redirect("/admin");
   return (
-    <PublicLoadingBoundary variant="auth">
-      <GardenHeader />
+    <PublicLoadingBoundary variant="auth" header={<GardenHeader />}>
       <main className="auth-main">
         <p className="eyebrow">Your garden</p>
         <h1>Welcome back</h1>

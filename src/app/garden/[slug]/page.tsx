@@ -26,8 +26,10 @@ export default async function GardenPage({
   );
   if (!page) notFound();
   return (
-    <PublicLoadingBoundary>
-      <GardenHeader pageId={page.id} />
+    <PublicLoadingBoundary
+      header={<GardenHeader pageId={page.id} />}
+      footer={<GardenFooter />}
+    >
       <PublicPageMain className="public-page public-visual-page">
         <div
           className="page-content public-page-heading"
@@ -44,7 +46,6 @@ export default async function GardenPage({
           pageDate={page.page_date}
         />
       </PublicPageMain>
-      <GardenFooter />
     </PublicLoadingBoundary>
   );
 }

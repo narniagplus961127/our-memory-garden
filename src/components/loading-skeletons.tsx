@@ -138,7 +138,6 @@ export function AdminListSkeleton() {
       <div className={styles.rows}>
         {[0, 1, 2, 3, 4].map((index) => (
           <div className={styles.row} key={index}>
-            <Bone className={styles.square} />
             <Lines />
             <Bone className={styles.square} />
           </div>
@@ -223,12 +222,8 @@ export function PublicPageSkeleton({
   variant?: "page" | "collection" | "auth";
 }) {
   return (
-    <LoadingSkeleton>
-      <div className="public-header">
-        <Bone className={styles.brand} />
-        <Bone className={styles.square} />
-      </div>
-      <div className={variant === "auth" ? "auth-main" : "public-page"}>
+    <main className={variant === "auth" ? "auth-main" : "public-page"}>
+      <LoadingSkeleton>
         {variant === "page" ? <Bone className={styles.banner} /> : null}
         <div className={`page-content ${styles.publicContent}`}>
           <Lines />
@@ -252,7 +247,7 @@ export function PublicPageSkeleton({
             </div>
           )}
         </div>
-      </div>
-    </LoadingSkeleton>
+      </LoadingSkeleton>
+    </main>
   );
 }
