@@ -1,6 +1,6 @@
 # Review public and administrator website behavior
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -31,4 +31,7 @@ Type: task
 
 ## Delivery
 
-- Production build passes, including TypeScript and route generation. Pending commit and deployment verification.
+- Production build passes, including TypeScript and route generation; changed-file formatting and `git diff --check` pass.
+- Implementation `0616fc26106d626cdb2da4f8ea7409ad92ad5f47`, merged in PR [108](https://github.com/narniagplus961127/our-memory-garden/pull/108); production merge `971eaa1b65d91d10296ceb7ffc6b5abd0bdea9cb`.
+- Vercel deployment `dpl_BGZ6PVs4jynaSAcLbQNWRxCYNem6` is READY for that exact merge SHA with `our-memory-garden.vercel.app` assigned.
+- Live Garden cards expose canonical `/garden/...` links. Clicking Anniversary #02 reaches its canonical address; the completed page renders its headings, photo swipers and grid with no captured browser errors. Local preview/storage/database helpers were stopped after verification.
