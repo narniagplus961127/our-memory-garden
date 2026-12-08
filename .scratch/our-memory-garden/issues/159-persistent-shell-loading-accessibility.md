@@ -36,3 +36,12 @@ Type: task
 
 - Initial production review exposed a remaining remount when a card used /p/:id: that redirect route was outside the public group. Moved both /p/:id and /c/:id into the same URL-neutral group, retaining their stable links and original server authorization/not-found checks.
 - Local Garden card → /p/:id → event now retains the same Radix menu ID (`radix-_R_3j9eqmlb_`) before and after navigation, with no console errors captured. Production build with the additional route moves passed.
+
+## Delivery
+
+- Main implementation `38c48aba4bba7abb6e075bdb583f6f91970001f9` delivered through [PR 103](https://github.com/narniagplus961127/our-memory-garden/pull/103), merge `478ee2a80d417a8cecc9baab58264ea026f753cb`.
+- Stable-ID redirect follow-through `f1ca4ad670e7d39c36128f003a65e560ddbae594` delivered through [PR 104](https://github.com/narniagplus961127/our-memory-garden/pull/104), merge `7b3ca9a590dee3799dd5fccf24983d71ce135a91`.
+- Final production deployment `dpl_6LR57vBvhWesHYB3VjcsJLh3aYz1` is READY for that merge SHA, with the canonical alias attached and no alias error.
+- Final live Garden → His Birthday 2025 card redirect retained the exact menu instance ID (`radix-_R_ecnldb_`) before/after. The edit link targeted page `941934ff-f072-4254-b2b9-ad24676f714d`.
+- At 390px on the live event, Skip to content focused main with a solid outline and no horizontal overflow. Exactly one audio element remained. No console errors captured. Live missing public route rendered one header/footer and the expected not-found message.
+- Final viewport reset and temporary tabs closed. Delivery notes pushed on the working branch without a third production build.
