@@ -1,0 +1,80 @@
+import type { Config } from "@puckeditor/core";
+import type { GardenBlocks } from "./garden-block-types";
+import { createGardenRenderers } from "./garden-renderers";
+import { renderedRichField } from "./garden-rich-options";
+
+// Public rendering needs slot and rich-text semantics, never editor field controls.
+export function gardenPublicConfig(
+  leadingImageId?: string,
+  leadingSectionIds: readonly string[] = [],
+): Config<GardenBlocks, { showTitle?: boolean }> {
+  const renderers = createGardenRenderers(
+    {},
+    leadingImageId,
+    leadingSectionIds,
+  );
+  return {
+    root: {
+      render: ({ children }) => (
+        <div className="garden-document">{children}</div>
+      ),
+    },
+    components: {
+      Divider: { render: renderers.Divider },
+      LiveCountUp: { render: renderers.LiveCountUp },
+      CustomEmbed: { render: renderers.CustomEmbed },
+      PhotoGrid: { render: renderers.PhotoGrid },
+      PhotoSwiper: { render: renderers.PhotoSwiper },
+      PageGrid: { render: renderers.PageGrid },
+      Text: {
+        render: renderers.Text,
+        fields: {
+          text: { type: "text" },
+          style: { type: "text" },
+          textRich: renderedRichField("Text content", "rendered"),
+        },
+      },
+      Banner: {
+        render: renderers.Banner,
+        fields: {
+          heading: { type: "text" },
+          description: { type: "text" },
+          headingRich: renderedRichField("Heading"),
+          descriptionRich: renderedRichField("Description"),
+        },
+      },
+      Image: {
+        render: renderers.Image,
+        fields: {
+          alt: { type: "text" },
+          captionRich: renderedRichField("Caption"),
+        },
+      },
+      Gallery: { render: renderers.Gallery },
+      Button: {
+        render: renderers.Button,
+        fields: {
+          label: { type: "text" },
+          labelRich: renderedRichField("Button label"),
+        },
+      },
+      Section: {
+        render: renderers.Section,
+        fields: { content: { type: "slot" } },
+      },
+      Swiper: {
+        render: renderers.Swiper,
+        fields: { content: { type: "slot" } },
+      },
+      Columns: {
+        render: renderers.Columns,
+        fields: {
+          left: { type: "slot" },
+          right: { type: "slot" },
+          third: { type: "slot" },
+          fourth: { type: "slot" },
+        },
+      },
+    },
+  };
+}

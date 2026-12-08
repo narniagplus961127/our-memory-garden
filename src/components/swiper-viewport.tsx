@@ -12,7 +12,8 @@ import {
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "./ui/button";
-import { PhotoViewer, type ViewerPhoto } from "./photo-viewer";
+import { PhotoViewer } from "./lazy-photo-viewer";
+import type { ViewerPhoto } from "./photo-viewer";
 
 export const SwiperPhotos = createContext<{
   register: (element: HTMLButtonElement, photo: ViewerPhoto) => () => void;
