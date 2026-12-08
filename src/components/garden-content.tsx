@@ -1,8 +1,7 @@
 import type { Data } from "@puckeditor/core";
-import type { GardenBlocks } from "./garden-blocks";
+import type { GardenBlocks } from "./garden-block-types";
 import { Render } from "@puckeditor/core/rsc";
-import { gardenConfig } from "./garden-blocks";
-import { richField } from "./garden-rich-field";
+import { gardenPublicConfig } from "./garden-public-config";
 import type { PageData } from "@/lib/pages";
 import { gridPages } from "@/lib/server/organization";
 import { currentAdministrator } from "@/lib/server/auth";
@@ -11,21 +10,11 @@ import type { GridSelection } from "@/lib/organization";
 import { inlinePageData, renderPageDates } from "@/lib/rich-text";
 import { gridPhotosUrl, photoGridRef } from "@/lib/photo-grid";
 import { readGridBatch } from "@/lib/server/photo-grids";
-
-const textBlock = gardenConfig.components.Text;
-const renderConfig: typeof gardenConfig = {
-  ...gardenConfig,
-  components: {
-    ...gardenConfig.components,
-    Text: {
-      ...textBlock,
-      fields: textBlock.fields && {
-        ...textBlock.fields,
-        textRich: richField("Text content", "rendered"),
-      },
-    },
-  },
-};
+import { preload } from "react-dom";
+import {
+  leadingPagePhoto,
+  leadingPhotoSources,
+} from "@/lib/page-image-priority";
 
 export async function GardenContent({
   data,
@@ -38,6 +27,16 @@ export async function GardenContent({
   history?: number;
   pageDate?: string | null;
 }) {
+  const leading = leadingPagePhoto(data);
+  if (leading) {
+    const sources = leadingPhotoSources(leading.photoId);
+    preload(sources.src, {
+      as: "image",
+      imageSrcSet: sources.srcSet,
+      imageSizes: sources.sizes,
+      fetchPriority: "high",
+    });
+  }
   const administrator = await currentAdministrator();
   async function resolve(blocks: PageBlock[]): Promise<PageBlock[]> {
     return Promise.all(
@@ -70,7 +69,7 @@ export async function GardenContent({
   }
   return (
     <Render
-      config={renderConfig}
+      config={gardenPublicConfig(leading?.blockId, leading?.sectionIds)}
       data={
         {
           ...data,

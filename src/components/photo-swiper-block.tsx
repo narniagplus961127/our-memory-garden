@@ -21,7 +21,7 @@ import { responsivePhotoSources } from "@/lib/media";
 import { photoDescription } from "@/lib/photo-description";
 import { AnimatedBlock } from "./animated-block";
 import { PhotoImage } from "./photo-image";
-import { PhotoViewer } from "./photo-viewer";
+import { PhotoViewer } from "./lazy-photo-viewer";
 import { Button } from "./ui/button";
 import { usePhotoCollection } from "./use-photo-collection";
 import { PhotoSkeleton } from "./loading-skeletons";

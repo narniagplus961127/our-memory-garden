@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ZoomIn } from "lucide-react";
-import { PhotoViewer } from "./photo-viewer";
+import { PhotoViewer } from "./lazy-photo-viewer";
 import { SwiperPhotos } from "./swiper-viewport";
 import { Button } from "./ui/button";
 

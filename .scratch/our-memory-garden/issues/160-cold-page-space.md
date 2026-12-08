@@ -26,3 +26,11 @@ Type: task
 
 - This removes the premature-footer flash; it does not accelerate the underlying initial data fetch or guarantee zero shifts in arbitrary editor content. No CLS or speed-score claim.
 - Conditional loading/footer rules use modern CSS `:has`. Older browsers retain the reserved flex layout with the ordinary visible footer.
+
+## Delivery
+
+- Implementation `85fcb43115b9e12a16e88d0046883e4f9585a421` delivered through [PR 105](https://github.com/narniagplus961127/our-memory-garden/pull/105), merge `55b5a456c8c9b383c82b65db4186bd241b08c7a6`.
+- Production deployment `dpl_7jJSMTMQ4WvVXDGDma1Nv9tru7So` is READY for that merge, with the canonical alias attached and no alias error.
+- The initial live browser check was blocked by the automatic approval account usage limit. After the limit reset and the user resumed, verified Garden → His Birthday 2025 on the live site using the in-app browser (Chrome was no longer connected).
+- Live styles confirm a flex shell, growing content frame, one main/header/footer, hidden ready-state loading message, and visible ready footer. Event navigation completed without captured console errors. At 390px there was no horizontal overflow. Viewport reset and temporary tab closed.
+- Local preview, photo fixtures and database stopped. Delivery notes pushed on the working branch without another production build.

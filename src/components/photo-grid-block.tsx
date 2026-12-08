@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { responsivePhotoSources } from "@/lib/media";
 import type { GridPhoto, GridPhotoBatch } from "@/lib/photo-grid";
-import { PhotoViewer } from "./photo-viewer";
+import { PhotoViewer } from "./lazy-photo-viewer";
 import { PhotoImage } from "./photo-image";
 import { AnimatedBlock } from "./animated-block";
 import { Button } from "./ui/button";

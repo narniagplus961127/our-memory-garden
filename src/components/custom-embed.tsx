@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { registerOverlayPortal } from "@puckeditor/core";
 import { customEmbedCodeLimit, customEmbedDocument } from "@/lib/custom-embed";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
@@ -55,8 +54,19 @@ export function CustomEmbed({
   const [previewCode, setPreviewCode] = useState<string>();
   const interaction = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (editing)
-      return registerOverlayPortal(interaction.current, { disableDrag: true });
+    if (!editing) return;
+    let cancelled = false;
+    let unregister: (() => void) | undefined;
+    void import("@puckeditor/core").then(({ registerOverlayPortal }) => {
+      if (!cancelled)
+        unregister = registerOverlayPortal(interaction.current, {
+          disableDrag: true,
+        });
+    });
+    return () => {
+      cancelled = true;
+      unregister?.();
+    };
   }, [editing]);
   const configured = Boolean(embedCode.trim());
   const previewing = configured && (!editing || previewCode === embedCode);
