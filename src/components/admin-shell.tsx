@@ -2,13 +2,14 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Brand } from "./brand";
 import { signOutEditors } from "@/lib/editor-recovery";
 import { UsageWarning } from "./usage-settings";
 import { usePhotoUploadQueue } from "./photo-uploads";
 import { useMusicUploader } from "./music-uploads";
 import { ConfirmationDialog } from "./confirmation-dialog";
+import { AdminMobileMenu } from "./admin-mobile-menu";
 const navigation = [
   ["Overview", "/admin"],
   ["Pages", "/admin/pages"],
@@ -26,7 +27,6 @@ export function AdminShell({
   accountId: string;
 }) {
   const pathname = usePathname();
-  const mobileMenu = useRef<HTMLDetailsElement>(null);
   const uploads = usePhotoUploadQueue();
   const musicUpload = useMusicUploader();
   const [ready, setReady] = useState(false);
@@ -131,23 +131,10 @@ export function AdminShell({
       </aside>
       <header className="admin-mobile-bar">
         <Brand newTab />
-        <details ref={mobileMenu}>
-          <summary aria-label="Open administration menu">☰</summary>
-          <nav
-            aria-label="Mobile administration"
-            onClick={(event) => {
-              if (
-                event.target instanceof Element &&
-                event.target.closest("a") &&
-                mobileMenu.current
-              )
-                mobileMenu.current.open = false;
-            }}
-          >
-            {links}
-            {signOutAction}
-          </nav>
-        </details>
+        <AdminMobileMenu pathname={pathname}>
+          {links}
+          {signOutAction}
+        </AdminMobileMenu>
       </header>
       <main id="main-content" tabIndex={-1} className="admin-main">
         <UsageWarning />

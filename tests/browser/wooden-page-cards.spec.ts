@@ -267,7 +267,7 @@ test("wooden cards share descriptions across Garden, category and widget while d
       );
       await expect(card.getByRole("link")).toHaveAttribute(
         "href",
-        "/p/" + covered,
+        "/garden/wood-" + covered,
       );
       await expect(card.locator("time")).toHaveAttribute(
         "datetime",
@@ -287,7 +287,7 @@ test("wooden cards share descriptions across Garden, category and widget while d
         "3",
       );
       await expect(
-        page.locator(`.garden-page-card a[href="/p/${privateId}"]`),
+        page.getByRole("link", { name: prefix + " Private", exact: true }),
       ).toHaveCount(0);
       expect(
         await page.evaluate(() =>

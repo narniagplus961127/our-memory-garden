@@ -210,7 +210,9 @@ test("Garden search and filters paginate public descendants without leaking hidd
       { waitUntil: "domcontentloaded" },
     );
     await expect(page.locator(".garden-page-card")).toHaveCount(24);
-    await expect(page.locator(`a[href="/p/${privateId}"]`)).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: prefix + " Private", exact: true }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: prefix + " Home", exact: true }),
     ).toHaveCount(0);
