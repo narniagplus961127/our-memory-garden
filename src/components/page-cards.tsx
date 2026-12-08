@@ -1,5 +1,6 @@
 import type { PageCard } from "@/lib/organization";
 import { responsivePhotoSources } from "@/lib/media";
+import { publicPageHref } from "@/lib/page-address";
 
 export function PageCards({
   cards,
@@ -27,7 +28,7 @@ export function PageCards({
       {cards.map((p) => (
         <article className="garden-page-card" key={p.id}>
           <a
-            href={"/p/" + p.id}
+            href={publicPageHref(p)}
             aria-label={p.title}
             className="garden-card-paper"
           >

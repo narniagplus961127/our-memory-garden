@@ -22,6 +22,7 @@ import {
 import { useAdminListOrder } from "./use-admin-list-order";
 import { TrashAction } from "./page-recovery";
 import { Toast } from "./toast";
+import { publicPageHref } from "@/lib/page-address";
 const pageLabel = (page: PageCardData) => page.title;
 const pageSortOptions = [
   { value: "manual", label: "Manual order", field: null, direction: 1 },
@@ -282,7 +283,7 @@ export function AdminPageCards({
                       id={page.id}
                       title={page.title}
                       href={"/admin/pages/" + page.id}
-                      viewHref={page.is_homepage ? "/" : "/p/" + page.id}
+                      viewHref={publicPageHref(page)}
                       disabled={sort.busy || listPending}
                       onNavigate={() => {
                         // A queued list search must not replace a chosen destination.

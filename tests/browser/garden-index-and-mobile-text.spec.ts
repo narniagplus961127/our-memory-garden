@@ -152,11 +152,11 @@ test("the garden index uses the category grid and shows only public non-home pag
       });
       await expect(
         grid.getByRole("link", { name: publicPage.title, exact: true }),
-      ).toHaveAttribute("href", "/p/" + publicPage.id);
+      ).toHaveAttribute("href", "/garden/" + publicPage.slug);
       for (const entry of [home, privatePage, trashed])
-        await expect(grid.locator('a[href="/p/' + entry.id + '"]')).toHaveCount(
-          0,
-        );
+        await expect(
+          grid.getByRole("link", { name: entry.title, exact: true }),
+        ).toHaveCount(0);
     }
   } finally {
     await visitor.close();
