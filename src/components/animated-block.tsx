@@ -13,7 +13,9 @@ export function AnimatedBlock({
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = ref.current;
-    if (!element || editing || animation === "none") return;
+    if (!element) return;
+    delete element.dataset.motion;
+    if (editing || animation === "none") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const reveal = () => {
       element.dataset.motion = "enter";
@@ -22,10 +24,8 @@ export function AnimatedBlock({
     if (
       (box.top < window.innerHeight && box.bottom > 0) ||
       !("IntersectionObserver" in window)
-    ) {
-      reveal();
-      return;
-    }
+    )
+      return; // Opening a page must not fade or move content already in view.
     element.dataset.motion = "pending";
     const observer = new IntersectionObserver(
       (entries) => {
