@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./loading-skeletons.module.css";
+import type { PageLoadingShape } from "@/lib/page-loading";
 
 function Bone({ className = "" }: { className?: string }) {
   return <span className={`${styles.bone} ${className}`} />;
@@ -218,35 +219,78 @@ export function EditorSkeleton() {
 
 export function PublicPageSkeleton({
   variant = "page",
+  shape,
 }: {
-  variant?: "page" | "collection" | "auth";
+  variant?: "page" | "collection" | "category" | "auth";
+  shape?: PageLoadingShape;
 }) {
+  const listing = variant === "collection" || variant === "category";
   return (
-    <main className={variant === "auth" ? "auth-main" : "public-page"}>
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className={
+        variant === "auth"
+          ? "auth-main"
+          : "public-page" + (variant === "page" ? " public-visual-page" : "")
+      }
+    >
       <LoadingSkeleton>
-        {variant === "page" ? <Bone className={styles.banner} /> : null}
-        <div className={`page-content ${styles.publicContent}`}>
-          <Lines />
-          {variant === "collection" ? (
-            <div className="garden-page-grid">
-              {[0, 1, 2].map((index) => (
+        {(listing || (variant === "page" && shape?.showTitle !== false)) && (
+          <div className="page-content public-page-heading">
+            <Bone className={styles.pageTitle} />
+            {variant === "collection" && (
+              <div className={`garden-filters ${styles.filters}`}>
+                {[0, 1, 2].map((index) => (
+                  <div className="garden-filter-field" key={index}>
+                    <Bone className={styles.control} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {variant === "page" && shape?.cover && (
+          <div
+            className={`${styles.cover} ${shape.cover.fullWidth ? "" : styles.insetCover}`}
+            style={{ maxHeight: shape.cover.maxHeight }}
+          >
+            <Bone />
+          </div>
+        )}
+        {listing ? (
+          <div className="garden-block garden-page-grid">
+            {Array.from(
+              { length: variant === "category" ? 3 : 6 },
+              (_, index) => (
                 <PageCardPlaceholder key={index} />
-              ))}
-            </div>
-          ) : variant === "auth" ? (
-            <div className={styles.form}>
-              <Bone className={styles.control} />
-              <Bone className={styles.control} />
-              <Bone className={styles.action} />
-            </div>
-          ) : (
-            <div className={styles.copy}>
-              <Bone className={styles.line} />
-              <Bone className={styles.line} />
-              <Bone className={styles.short} />
-            </div>
-          )}
-        </div>
+              ),
+            )}
+          </div>
+        ) : (
+          <div
+            className={
+              variant === "auth"
+                ? styles.publicContent
+                : `page-content ${styles.publicContent}`
+            }
+          >
+            <Lines />
+            {variant === "auth" ? (
+              <div className={styles.form}>
+                <Bone className={styles.control} />
+                <Bone className={styles.control} />
+                <Bone className={styles.action} />
+              </div>
+            ) : (
+              <div className={styles.copy}>
+                <Bone className={styles.line} />
+                <Bone className={styles.line} />
+                <Bone className={styles.short} />
+              </div>
+            )}
+          </div>
+        )}
       </LoadingSkeleton>
     </main>
   );

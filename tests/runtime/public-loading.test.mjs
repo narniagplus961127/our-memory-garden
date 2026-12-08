@@ -8,7 +8,7 @@ import { Window } from "happy-dom";
 const { PublicLoadingBoundary } =
   await import("../../src/components/public-loading-boundary.tsx");
 
-for (const variant of ["page", "collection", "auth"]) {
+for (const variant of ["page", "collection", "category", "auth"]) {
   test(`${variant} loading keeps the real shell outside pending content`, async () => {
     let ready = false;
     let release;
@@ -73,6 +73,15 @@ for (const variant of ["page", "collection", "auth"]) {
       assert.ok(
         document.querySelector("main"),
         "loading retains the main landmark",
+      );
+      assert.equal(document.querySelector("main").id, "main-content");
+      assert.equal(
+        document.querySelector("main").getAttribute("tabindex"),
+        "-1",
+      );
+      assert.equal(
+        document.querySelectorAll(".garden-filter-field").length,
+        variant === "collection" ? 3 : 0,
       );
       ready = true;
       release();

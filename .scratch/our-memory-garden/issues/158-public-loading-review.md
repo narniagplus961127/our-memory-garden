@@ -28,3 +28,9 @@ Type: task
 - Live desktop review covered Home, Garden year filtering, debounced search/empty results, event navigation, Pages, Media Library, Navigation and Categories. The category/navigation three-dot menus opened with their expected actions. No production data mutations performed.
 - At 390px, photo viewer next advanced to 2 of 6 and zoom reached 150%. A separate settled-state check confirmed closing the viewer returns focus to Open Photo 1, so the earlier immediate false result was the expected deferred focus restoration rather than a bug. No console errors captured during these visits.
 - No further blocking defect found in this sampled review. This is not an exhaustive security/load audit or a physical Android/touch test. Loading behaviour is verified by deterministic streaming tests; browser network throttling was not used. Temporary tabs closed and viewport reset.
+
+## Delivery
+
+- Implementation `db10d557c9183f181b4d1e6c17e41a3a329c3a18` pushed on `codex/stable-public-loading`; [PR 102](https://github.com/narniagplus961127/our-memory-garden/pull/102) merged as `47381184ec5cc572ac6d8b55f9e9f3c953862bdd`.
+- Production deployment `dpl_B4e6zNST27a31BQoCWVtdrF3yEYW` is READY for that merge SHA, with the canonical alias attached and no alias error.
+- Live Garden → menu → Anniversary navigation completed. Header and footer each rendered once, outside loading status. Password recovery page rendered its real header and form heading. No console errors captured; temporary verification tab closed.

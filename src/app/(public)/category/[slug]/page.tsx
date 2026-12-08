@@ -3,8 +3,6 @@ import { categories, categoryBySlug } from "@/lib/server/categories";
 import { publicPageBatch } from "@/lib/server/page-list";
 import { ListPagination } from "@/components/list-pagination";
 import { readPageListQuery, type PageSearchParams } from "@/lib/page-list";
-import { GardenHeader } from "@/components/garden-header";
-import { GardenFooter } from "@/components/garden-footer";
 import { PageCards } from "@/components/page-cards";
 import { siteUrl } from "@/lib/config";
 import Link from "next/link";
@@ -36,11 +34,7 @@ export default async function CategoryPage({
   const category = await categoryBySlug((await params).slug);
   if (!category) notFound();
   return (
-    <PublicLoadingBoundary
-      variant="collection"
-      header={<GardenHeader />}
-      footer={<GardenFooter />}
-    >
+    <PublicLoadingBoundary variant="category">
       <CategoryContent category={category} searchParams={searchParams} />
     </PublicLoadingBoundary>
   );

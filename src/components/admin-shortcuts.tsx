@@ -3,8 +3,11 @@ import Link from "next/link";
 import { LayoutDashboard, Sprout, SquarePen } from "lucide-react";
 import { Button } from "./ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { usePublicPageId } from "./public-page-context";
 
 export function AdminShortcuts({ editPageId }: { editPageId?: string }) {
+  const currentPageId = usePublicPageId();
+  const pageId = currentPageId ?? editPageId;
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -37,10 +40,10 @@ export function AdminShortcuts({ editPageId }: { editPageId?: string }) {
               Garden dashboard
             </Link>
           </Button>
-          {editPageId && (
+          {pageId && (
             <Button asChild variant="outline" className="w-full justify-start">
               <Link
-                href={"/admin/pages/" + editPageId}
+                href={"/admin/pages/" + pageId}
                 target="_blank"
                 rel="noopener"
                 aria-description="Opens in a new tab"
