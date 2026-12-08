@@ -31,3 +31,8 @@ Type: task
 
 - Arbitrary authored layouts and contain-fit images still use an approximate text fallback; only a leading cover image has enough existing settings for a predictable crop reservation. No measured CLS/PageSpeed improvement is claimed.
 - Persistent layouts use the established login/logout full navigation or router refresh to refresh header account/navigation data. Access to pages and APIs is still authorized on the server for each request.
+
+## Redirect follow-through
+
+- Initial production review exposed a remaining remount when a card used /p/:id: that redirect route was outside the public group. Moved both /p/:id and /c/:id into the same URL-neutral group, retaining their stable links and original server authorization/not-found checks.
+- Local Garden card → /p/:id → event now retains the same Radix menu ID (`radix-_R_3j9eqmlb_`) before and after navigation, with no console errors captured. Production build with the additional route moves passed.
