@@ -238,7 +238,7 @@ body {
 .website-menu-header h2 {
   font-family: var(--font-pixel), sans-serif;
 }
-.website-menu .public-menu-items > li > a {
+.website-menu .public-menu-items > li > .public-menu-action {
   font-size: 18px;
   padding-inline: 12px;
 }
@@ -1276,7 +1276,7 @@ body {
   grid-template-columns: 48px minmax(0, 1fr) 48px;
   column-gap: 0;
 }
-.website-menu .public-menu-items > li > a {
+.website-menu .public-menu-items > li > .public-menu-action {
   grid-area: 1 / 1 / 2 / -1;
   position: relative;
   justify-content: center;
@@ -1324,7 +1324,11 @@ body {
   opacity: 0;
   pointer-events: none;
 }
-.website-menu .public-menu-items > li > a:focus-visible > .public-menu-arrow {
+.website-menu
+  .public-menu-items
+  > li
+  > .public-menu-action:focus-visible
+  > .public-menu-arrow {
   opacity: 1;
 }
 .website-menu a[aria-current="page"] .public-menu-label::before {
@@ -1356,7 +1360,7 @@ body {
     50% 15%
   );
 }
-.website-menu .public-submenu .public-menu-items > li > a {
+.website-menu .public-submenu .public-menu-items > li > .public-menu-action {
   min-height: 60px;
   padding-block: 12px;
   font-size: 18px;
@@ -1383,17 +1387,18 @@ body {
   .website-menu .website-menu-close:hover {
     filter: brightness(1.08);
   }
-  .website-menu li:has(> a:hover, > .submenu-toggle:hover)::before {
+  .website-menu
+    li:has(> .public-menu-action:hover, > .submenu-toggle:hover)::before {
     filter: drop-shadow(1px 5px 0 #49331f38);
   }
   .website-menu
     .public-submenu
-    li:has(> a:hover, > .submenu-toggle:hover)::before {
+    li:has(> .public-menu-action:hover, > .submenu-toggle:hover)::before {
     filter: drop-shadow(1px 4px 0 #49331f38);
   }
   .website-menu
     .public-menu-items
-    > li:has(> a:hover)
+    > li:has(> .public-menu-action:hover)
     > a
     > .public-menu-arrow {
     opacity: 1;
@@ -1417,14 +1422,14 @@ body {
   .website-menu-heading {
     gap: 4px;
   }
-  .website-menu .public-menu-items > li > a {
+  .website-menu .public-menu-items > li > .public-menu-action {
     font-size: 20px;
     padding-inline: 36px;
   }
   .website-menu .public-menu-items > .has-submenu > a {
     padding-inline: 48px;
   }
-  .website-menu .public-submenu .public-menu-items > li > a {
+  .website-menu .public-submenu .public-menu-items > li > .public-menu-action {
     font-size: 18px;
   }
 }
@@ -1474,16 +1479,20 @@ body {
     transition: opacity 160ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
-    .website-menu li:has(> a:hover, > .submenu-toggle:hover)::before,
     .website-menu
-      li:has(> a:hover, > .submenu-toggle:hover)
-      > a
+      li:has(> .public-menu-action:hover, > .submenu-toggle:hover)::before,
+    .website-menu
+      li:has(> .public-menu-action:hover, > .submenu-toggle:hover)
+      > .public-menu-action
       > .public-menu-label,
     .website-menu
-      li:has(> a:hover, > .submenu-toggle:hover)
+      li:has(> .public-menu-action:hover, > .submenu-toggle:hover)
       > .submenu-toggle
       svg,
-    .website-menu li:has(> a:hover) > a > .public-menu-arrow {
+    .website-menu
+      li:has(> .public-menu-action:hover)
+      > .public-menu-action
+      > .public-menu-arrow {
       translate: 0 -3px;
     }
   }
