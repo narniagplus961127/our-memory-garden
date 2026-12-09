@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { displayPhotoUrl, responsivePhotoSources } from "@/lib/media";
+import { displayPhotoUrl, cardPhotoSources } from "@/lib/media";
 import { Modal } from "./modal";
 import { Button } from "./ui/button";
 import { PhotoImage } from "./photo-image";
@@ -35,12 +35,12 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             >
               <PhotoImage
                 embedded
-                {...responsivePhotoSources(
+                {...cardPhotoSources(
                   item.photoId,
-                  "(max-width: 670px) 100vw, 340px",
-                  undefined,
-                  640,
+                  "(max-width: 440px) 100vw, (max-width: 760px) 50vw, 340px",
                 )}
+                width={640}
+                height={480}
                 alt={item.caption || `Gallery photo ${i + 1}`}
                 loading="lazy"
               />

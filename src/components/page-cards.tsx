@@ -1,5 +1,5 @@
 import type { PageCard } from "@/lib/organization";
-import { responsivePhotoSources } from "@/lib/media";
+import { cardPhotoSources } from "@/lib/media";
 import { publicPageHref } from "@/lib/page-address";
 
 export function PageCards({
@@ -35,14 +35,12 @@ export function PageCards({
             <div className="garden-card-image">
               {p.cover_photo_id ? (
                 <img
-                  {...responsivePhotoSources(
-                    p.cover_photo_id,
-                    "(max-width: 670px) 100vw, 340px",
-                    undefined,
-                    640,
-                  )}
+                  {...cardPhotoSources(p.cover_photo_id)}
+                  width={640}
+                  height={480}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <div className="garden-card-cover" aria-hidden="true">

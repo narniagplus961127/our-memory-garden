@@ -164,7 +164,18 @@ test("public rendering preserves editor markup, rich text, slots and photo setti
   };
   const before = await render(comparableEditor);
   const after = await render(publicConfig);
-  assert.equal(after, before);
+  // Lazy photo boundaries change React's comments and opaque useId prefixes,
+  // but must preserve rendered elements, photo settings and ID associations.
+  const comparable = (html) => {
+    const ids = new Map();
+    return html
+      .replace(/<!--\/?\$[?!]?-->/g, "")
+      .replace(/_R_[a-zA-Z0-9_]+_/g, (id) => {
+        if (!ids.has(id)) ids.set(id, "generated-" + ids.size);
+        return ids.get(id);
+      });
+  };
+  assert.equal(comparable(after), comparable(before));
   assert.match(after, /datetime="2022-05-02"/);
   assert.match(after, /font-size: 24px/);
   assert.match(after, /garden-columns-wide-left/);

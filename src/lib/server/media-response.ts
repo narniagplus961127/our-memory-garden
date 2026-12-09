@@ -1,4 +1,9 @@
-import { photoThumbnailKind, photoVariantWidths } from "@/lib/media";
+import {
+  photoThumbnailKind,
+  photoVariantWidths,
+  photoCardWidths,
+  type PhotoCardKind,
+} from "@/lib/media";
 import { currentAdministrator } from "@/lib/server/auth";
 import { errorResponse, RequestError } from "@/lib/server/http";
 import { photoResponse } from "@/lib/server/media";
@@ -18,12 +23,17 @@ export async function serveMedia(
     const imageKind =
       kind === "display" || kind === "original"
         ? kind
-        : photoVariantWidths.find(
-            (width) => kind === photoThumbnailKind(width),
-          );
+        : photoCardWidths.some((width) => kind === `card-${width}`)
+          ? (kind as PhotoCardKind)
+          : photoVariantWidths.find(
+              (width) => kind === photoThumbnailKind(width),
+            );
     if (imageKind === undefined)
       throw new RequestError(404, "Photo not found.");
-    metricKind = typeof imageKind === "number" ? "thumbnail" : imageKind;
+    metricKind =
+      imageKind === "display" || imageKind === "original"
+        ? imageKind
+        : "thumbnail";
     const response = await photoResponse(
       id,
       imageKind,

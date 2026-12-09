@@ -55,6 +55,7 @@ test("shared image delivery checks live visibility before cached copies and keep
   );
   assert.match(privateGate.headers.get("cache-control"), /no-store/);
   assert.equal((await call(path)).status, 404);
+  assert.equal((await call(`/api/media/${photo.id}/card-320`)).status, 404);
   const privateRead = await call(path, "GET", undefined, cookie);
   assert.equal(privateRead.status, 200);
   assert.equal(privateRead.headers.get("vercel-cdn-cache-control"), "no-store");
@@ -98,6 +99,34 @@ test("shared image delivery checks live visibility before cached copies and keep
     assert.equal(thumbnail.width, 320);
     assert.equal(thumbnail.height, 480);
     assert.equal(thumbnail.exif, undefined);
+    for (const width of [320, 480, 640]) {
+      const cropPath = `/api/media/${photo.id}/card-${width}`;
+      const crop = await call(cropPath);
+      assert.equal(crop.status, 200);
+      assert.equal(
+        crop.headers.get("vercel-cdn-cache-control"),
+        "public, max-age=86400",
+      );
+      const bytes = Buffer.from(await crop.arrayBuffer());
+      const metadata = await sharp(bytes).metadata();
+      assert.equal(metadata.width, Math.min(width, 480));
+      assert.equal(metadata.height, (Math.min(width, 480) * 3) / 4);
+      assert.equal(metadata.exif, undefined);
+      const repeated = await call(cropPath);
+      assert.deepEqual(Buffer.from(await repeated.arrayBuffer()), bytes);
+      const revalidated = await fetch(base + cropPath, {
+        headers: { "If-None-Match": crop.headers.get("etag") },
+      });
+      assert.equal(revalidated.status, 304);
+      const head = await fetch(base + cropPath, { method: "HEAD" });
+      assert.equal(head.status, 200);
+      // Another worker may not have generated this crop yet. HEAD must not
+      // read/transform the photo just to discover its byte length.
+      if (head.headers.has("content-length"))
+        assert.equal(head.headers.get("content-length"), String(bytes.length));
+      assert.equal((await head.arrayBuffer()).byteLength, 0);
+      assert.equal(head.headers.get("etag"), crop.headers.get("etag"));
+    }
     const display = await call(`/api/media/${photo.id}/display`);
     const displaySize = await sharp(
       Buffer.from(await display.arrayBuffer()),
@@ -127,6 +156,17 @@ test("shared image delivery checks live visibility before cached copies and keep
       "Proxy must respond before any formerly public cache body is eligible",
     );
     assert.equal((await call(path)).status, 404);
+    for (const width of [320, 480, 640]) {
+      const cropPath = `/api/media/${photo.id}/card-${width}`;
+      assert.equal((await call(cropPath)).status, 404);
+      assert.equal(
+        (await fetch(base + cropPath, { method: "HEAD" })).status,
+        404,
+      );
+      const read = await call(cropPath, "GET", undefined, cookie);
+      assert.equal(read.status, 200);
+      assert.equal(read.headers.get("vercel-cdn-cache-control"), "no-store");
+    }
     assert.equal(
       (
         await fetch(base + path, {

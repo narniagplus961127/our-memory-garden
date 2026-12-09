@@ -26,7 +26,9 @@ export async function proxy(request: NextRequest) {
     );
   }
   const optimized =
-    kind === "display" || /^thumb-(320|640|1280)$/.test(kind ?? "");
+    kind === "display" ||
+    /^thumb-(320|640|1280)$/.test(kind ?? "") ||
+    /^card-(320|480|640)$/.test(kind ?? "");
   if (!optimized || !["GET", "HEAD"].includes(request.method))
     return NextResponse.next({ request: { headers: incoming } });
   const limited = limitRequest(request, "media-gate", 1200);
