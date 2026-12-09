@@ -1,6 +1,6 @@
 # Reduce image, font and photo-interaction loading
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -25,4 +25,9 @@ Type: task
 
 ## Delivery
 
-Final production build/TypeScript and all 53 runtime checks pass; the targeted crop/CDN service case passes. Font coverage, changed-file formatting and diff whitespace checks pass. Pending commit and deployment.
+Final production build/TypeScript and all 53 runtime checks pass; the targeted crop/CDN service case passes. Font coverage, changed-file formatting and diff whitespace checks pass.
+
+- Performance implementation `127adb5fb0c04c1c04c6ac62713f47761a846fe6`, merged with ticket 165 in [PR 109](https://github.com/narniagplus961127/our-memory-garden/pull/109). Production merge `c8c5e52b096569860258dc9e0bf5eec7e79db602`; Vercel `dpl_GQZMeYHmEkVyaQnDxGFXgStcTcfZ` is READY with the canonical alias assigned.
+- Final live browser-observed scripts: 851,930 → 676,022 decoded bytes, estimated gzip 271,258 → 214,721 (20.8% smaller). Fonts remain 694,824 → 10,440 bytes. Initial HTML script references: 784,651 decoded / 252,343 estimated gzip. These include final public-only adapters and are asset measurements, not a Lighthouse score.
+- Live card samples match the measured 480×360 byte sizes, repeated delivery reports CDN HIT, and conditional requests return 304. First sampled read included a 1,433ms cold start; subsequent sample first reads were 275/294ms. These timings include request/network/database startup and are not crop CPU benchmarks.
+- Live homepage/menu shows `Admin Sign In`; event Photo Swiper advances to 2 of 3 and lazy viewer advances to 3 of 3 with no captured browser errors. Signed-in menu and logout were tested locally. Production content and account sessions were untouched; all owned preview/storage/database helpers stopped.

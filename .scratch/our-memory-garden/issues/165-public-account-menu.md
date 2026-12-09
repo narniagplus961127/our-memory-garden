@@ -1,6 +1,6 @@
 # Clear account labels and front-end sign out
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Scope
@@ -18,4 +18,4 @@ Type: task
 
 ## Delivery
 
-Production build/TypeScript and changed-file formatting pass. Pending deployment together with ticket 164.
+Production build/TypeScript and changed-file formatting pass. Account-menu implementation `0e28aae` delivered with ticket 164 in [PR 109](https://github.com/narniagplus961127/our-memory-garden/pull/109), production merge `c8c5e52b096569860258dc9e0bf5eec7e79db602`. Vercel deployment `dpl_GQZMeYHmEkVyaQnDxGFXgStcTcfZ` is READY. Live visitor menu shows `Admin Sign In`; Dashboard/Sign Out styling and successful logout were verified with isolated local sessions.
