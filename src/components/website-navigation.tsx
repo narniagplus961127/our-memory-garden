@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { PublicMenuItem } from "@/lib/destinations";
+import { PublicSignOut } from "./public-sign-out";
 
 function isCurrentLink(href: string, pathname: string) {
   return (
@@ -56,6 +57,7 @@ function NavigationItem({
       }}
     >
       <a
+        className="public-menu-action"
         href={item.href}
         aria-current={current ? "page" : undefined}
         target={item.openInNewTab ? "_blank" : undefined}
@@ -134,9 +136,11 @@ function NavigationItem({
 export function WebsiteNavigation({
   items,
   administrator = false,
+  accountId,
 }: {
   items: PublicMenuItem[];
   administrator?: boolean;
+  accountId?: string;
 }) {
   const pathname = usePathname();
   const list = useRef<HTMLUListElement>(null);
@@ -161,7 +165,7 @@ export function WebsiteNavigation({
         .filter((item) => !item.parentId)
         .concat({
           id: "garden-account",
-          label: administrator ? "Garden dashboard" : "Administrator sign in",
+          label: administrator ? "Dashboard" : "Admin Sign In",
           parentId: null,
           href: administrator ? "/admin" : "/login",
         })
@@ -174,6 +178,7 @@ export function WebsiteNavigation({
             currentAncestors={currentAncestors}
           />
         ))}
+      {administrator && accountId && <PublicSignOut accountId={accountId} />}
     </ul>
   );
 }

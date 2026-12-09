@@ -56,7 +56,12 @@ export function EditorFrame({
       }
       update();
     }
-    mutations.observe(frameDocument.body, { childList: true, subtree: true });
+    // An iframe can have its html root before its body is created. Observe the
+    // root so initialization is safe and late body/content insertion is seen.
+    mutations.observe(frameDocument.documentElement, {
+      childList: true,
+      subtree: true,
+    });
     observe();
     return () => {
       resize.disconnect();

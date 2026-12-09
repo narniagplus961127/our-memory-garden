@@ -2,6 +2,7 @@ import type { Config } from "@puckeditor/core";
 import type { GardenBlocks } from "./garden-block-types";
 import { createGardenRenderers } from "./garden-renderers";
 import { renderedRichField } from "./garden-rich-options";
+import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
 
 // Public rendering needs slot and rich-text semantics, never editor field controls.
 export function gardenPublicConfig(
@@ -9,7 +10,7 @@ export function gardenPublicConfig(
   leadingSectionIds: readonly string[] = [],
 ): Config<GardenBlocks, { showTitle?: boolean }> {
   const renderers = createGardenRenderers(
-    {},
+    { GridCanvas: PublicGrid, PhotoSwiperCanvas: PublicPhotoSwiper },
     leadingImageId,
     leadingSectionIds,
   );

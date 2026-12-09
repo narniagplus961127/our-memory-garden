@@ -1,0 +1,150 @@
+import "../helpers/source-modules.mjs";
+import { registerHooks } from "node:module";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Window } from "happy-dom";
+import { act, createElement as h } from "react";
+import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const queue = {
+  unfinished: 0,
+  stops: [],
+  getSnapshot() {
+    return this;
+  },
+  stop(id) {
+    this.stops.push(id);
+  },
+};
+const music = {
+  busy: false,
+  canRetry: false,
+  stops: [],
+  getSnapshot() {
+    return this;
+  },
+  stop(id) {
+    this.stops.push(id);
+  },
+};
+const cleanup = [];
+globalThis.__signOutFixture = { queue, music, cleanup };
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "next/navigation")
+      return { url: "test:pathname", shortCircuit: true };
+    return next(specifier, context);
+  },
+  load(url, context, next) {
+    const stubs = {
+      "test:pathname": 'export const usePathname = () => "/";',
+      "/src/components/photo-uploads.tsx":
+        "export const usePhotoUploadQueue = () => globalThis.__signOutFixture.queue;",
+      "/src/components/music-uploads.tsx":
+        "export const useMusicUploader = () => globalThis.__signOutFixture.music;",
+      "/src/lib/editor-recovery.ts":
+        "export const signOutEditors = id => globalThis.__signOutFixture.cleanup.push(id);",
+    };
+    for (const [suffix, source] of Object.entries(stubs))
+      if (url.endsWith(suffix))
+        return { format: "module", source, shortCircuit: true };
+    return next(url, context);
+  },
+});
+const { WebsiteNavigation } =
+  await import("../../src/components/website-navigation.tsx");
+const { useAdministratorSignOut } =
+  await import("../../src/components/use-administrator-sign-out.ts");
+
+test("front menu has title-case account destinations and sign out only for administrators", () => {
+  const visitor = renderToStaticMarkup(h(WebsiteNavigation, { items: [] }));
+  assert.match(visitor, /Admin Sign In/);
+  assert.match(visitor, /href="\/login"/);
+  assert.doesNotMatch(visitor, /Sign Out/);
+  const administrator = renderToStaticMarkup(
+    h(WebsiteNavigation, {
+      items: [],
+      administrator: true,
+      accountId: "owner",
+    }),
+  );
+  assert.match(administrator, /Dashboard/);
+  assert.match(administrator, /href="\/admin"/);
+  assert.match(
+    administrator,
+    /<button[^>]*public-menu-sign-out[^>]*>.*Sign Out/,
+  );
+});
+
+test("shared sign out confirms unfinished uploads, cancels safely, and retries failures", async () => {
+  const dom = new Window({ url: "https://garden.test/" });
+  const previous = new Map(
+    ["window", "document", "IS_REACT_ACT_ENVIRONMENT", "fetch"].map((key) => [
+      key,
+      Object.getOwnPropertyDescriptor(globalThis, key),
+    ]),
+  );
+  let destination,
+    requests = 0,
+    succeeds = false;
+  Object.defineProperty(dom.location, "assign", {
+    value: (value) => (destination = value),
+    configurable: true,
+  });
+  for (const [key, value] of Object.entries({
+    window: dom,
+    document: dom.document,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    fetch: async () => {
+      requests++;
+      return { ok: succeeds };
+    },
+  }))
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  let action;
+  function Harness() {
+    action = useAdministratorSignOut("owner");
+    return null;
+  }
+  try {
+    await act(() => root.render(h(Harness)));
+    queue.unfinished = 2;
+    await act(() => action.request());
+    assert.equal(action.confirming, true);
+    assert.equal(requests, 0);
+    await act(() => action.cancel());
+    assert.equal(action.confirming, false);
+    assert.equal(queue.stops.length, 0);
+    queue.unfinished = 0;
+    music.canRetry = true;
+    await act(() => action.request());
+    assert.equal(action.confirming, true);
+    await act(() => action.confirm());
+    assert.equal(action.busy, false);
+    assert.match(action.error, /Could not sign out/);
+    assert.equal(cleanup.length, 0);
+    assert.equal(destination, undefined);
+    music.canRetry = false;
+    succeeds = true;
+    await act(async () => {
+      action.request();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    assert.deepEqual(cleanup, ["owner"]);
+    assert.equal(destination, "/login");
+    assert.equal(requests, 2);
+    assert.deepEqual(queue.stops, ["owner", "owner"]);
+    assert.deepEqual(music.stops, ["owner", "owner"]);
+  } finally {
+    await act(() => root.unmount());
+    await dom.happyDOM.close();
+    for (const [key, value] of previous) {
+      if (value) Object.defineProperty(globalThis, key, value);
+      else delete globalThis[key];
+    }
+  }
+});

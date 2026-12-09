@@ -4,6 +4,15 @@ const config: NextConfig = {
   async headers() {
     return [
       {
+        source: "/fonts/garden-pixel/:file",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/brand/footer-fence-v1.svg",
         headers: [
           {

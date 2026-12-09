@@ -39,6 +39,21 @@ export const displayPhotoUrl = (id: string) =>
 
 export const photoVariantWidths = [320, 640, 1280] as const;
 export type PhotoVariantWidth = (typeof photoVariantWidths)[number];
+export const photoCardWidths = [320, 480, 640] as const;
+export type PhotoCardKind = `card-${(typeof photoCardWidths)[number]}`;
+export function cardPhotoSources(
+  id: string,
+  sizes = "(max-width: 760px) calc(100vw - 64px), (max-width: 1023px) 45vw, 340px",
+) {
+  const prefix = "/api/media/" + encodeURIComponent(id) + "/card-";
+  return {
+    src: prefix + "320",
+    srcSet: photoCardWidths
+      .map((width) => prefix + width + " " + width + "w")
+      .join(", "),
+    sizes: "auto, " + sizes,
+  };
+}
 
 export const photoThumbnailKind = (width: PhotoVariantWidth) =>
   "thumb-" + width;

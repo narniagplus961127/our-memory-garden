@@ -2,14 +2,11 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Brand } from "./brand";
-import { signOutEditors } from "@/lib/editor-recovery";
 import { UsageWarning } from "./usage-settings";
-import { usePhotoUploadQueue } from "./photo-uploads";
-import { useMusicUploader } from "./music-uploads";
-import { ConfirmationDialog } from "./confirmation-dialog";
 import { AdminMobileMenu } from "./admin-mobile-menu";
+import { useAdministratorSignOut } from "./use-administrator-sign-out";
+import { SignOutConfirmation } from "./sign-out-confirmation";
 const navigation = [
   ["Overview", "/admin"],
   ["Pages", "/admin/pages"],
@@ -27,33 +24,7 @@ export function AdminShell({
   accountId: string;
 }) {
   const pathname = usePathname();
-  const uploads = usePhotoUploadQueue();
-  const musicUpload = useMusicUploader();
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const [signingOut, setSigningOut] = useState(false),
-    [signOutError, setSignOutError] = useState("");
-  async function signOut() {
-    setConfirmSignOut(false);
-    setSigningOut(true);
-    setSignOutError("");
-    uploads.stop(accountId);
-    musicUpload.stop(accountId);
-    try {
-      const response = await fetch("/api/auth/sign-out", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      });
-      if (!response.ok) throw new Error();
-      signOutEditors(accountId);
-      window.location.assign("/login");
-    } catch {
-      setSigningOut(false);
-      setSignOutError("Could not sign out. Check your connection and retry.");
-    }
-  }
+  const signOut = useAdministratorSignOut(accountId);
   if (/^\/admin\/(pages|templates)\/[0-9a-f-]{36}$/i.test(pathname))
     return (
       <main id="main-content" tabIndex={-1} className="editor-admin-main">
@@ -80,38 +51,24 @@ export function AdminShell({
         method="post"
         onSubmit={(event) => {
           event.preventDefault();
-          const music = musicUpload.getSnapshot();
-          if (uploads.getSnapshot().unfinished || music.busy || music.canRetry)
-            setConfirmSignOut(true);
-          else void signOut();
+          signOut.request();
         }}
       >
         <Button
           type="submit"
           variant="ghost"
           className="admin-sign-out"
-          disabled={!ready || signingOut}
+          disabled={!signOut.ready || signOut.busy}
         >
-          {signingOut ? "Signing out…" : "Sign out"}
+          {signOut.busy ? "Signing out…" : "Sign out"}
         </Button>
-        {signOutError && <p role="alert">{signOutError}</p>}
+        {signOut.error && <p role="alert">{signOut.error}</p>}
       </form>
     </>
   );
   return (
     <div className="admin-shell">
-      {confirmSignOut && (
-        <ConfirmationDialog
-          title="Stop uploads and sign out?"
-          description="Unfinished photo and song uploads in this tab will stop. Photos already uploaded stay in the library. Items already being finalized may still finish."
-          busy={signingOut}
-          error=""
-          confirmLabel="Stop uploads and sign out"
-          retryLabel="Try again"
-          onConfirm={() => void signOut()}
-          onCancel={() => setConfirmSignOut(false)}
-        />
-      )}
+      <SignOutConfirmation action={signOut} />
       <aside className="admin-sidebar">
         <div
           className="sidebar-scroll"

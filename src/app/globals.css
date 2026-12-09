@@ -1780,6 +1780,20 @@ button.primary {
   display: block;
   min-height: 32px;
 }
+.website-menu .public-menu-sign-out {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+.website-menu .public-menu-sign-out:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
 .public-menu-items > li {
   position: relative;
   min-width: 0;
@@ -1905,7 +1919,7 @@ button.primary {
 .website-menu .has-submenu {
   grid-template-columns: minmax(0, 1fr) 44px;
 }
-.website-menu .public-menu-items > li > a {
+.website-menu .public-menu-items > li > .public-menu-action {
   display: flex;
   align-items: center;
   min-height: 52px;

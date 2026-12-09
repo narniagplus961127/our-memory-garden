@@ -20,7 +20,15 @@ test("image permission outages fail closed even when new CDN writes are disabled
   try {
     delete process.env.DATABASE_URL;
     process.env.GARDEN_MEDIA_CDN_CACHE = "0";
-    for (const kind of ["display", "%64isplay", "thumb-320", "%74humb-320"]) {
+    for (const kind of [
+      "display",
+      "%64isplay",
+      "thumb-320",
+      "%74humb-320",
+      "card-320",
+      "card-480",
+      "%63ard-640",
+    ]) {
       const response = await proxy(
         new NextRequest(
           "http://127.0.0.1/api/media/11111111-1111-4111-8111-111111111111/" +

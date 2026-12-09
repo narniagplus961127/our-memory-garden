@@ -20,12 +20,14 @@ import {
   type PhotoLibraryPage,
   type PhotoListItem,
   type PhotoVariantWidth,
+  type PhotoCardKind,
 } from "../media";
 import {
   photoVariantKey,
   writePhotoVariants,
   photoDisplayEdge,
   photoDisplayQuality,
+  makeCardPreview,
 } from "./photo-variants";
 import type { Administrator } from "./pages";
 import { PhotoByteCache } from "./photo-byte-cache";
@@ -450,7 +452,7 @@ export async function completePhoto(id: string): Promise<Photo> {
 const optimizedPhotoBytes = new PhotoByteCache();
 export async function photoResponse(
   id: string,
-  kind: "display" | "original" | PhotoVariantWidth,
+  kind: "display" | "original" | PhotoVariantWidth | PhotoCardKind,
   administrator: () => Promise<Administrator | null>,
   ifNoneMatch: string | null,
   headOnly = false,
@@ -484,9 +486,21 @@ export async function photoResponse(
   if (!photo.publicly_accessible && !originalAdmin && !(await administrator()))
     throw new RequestError(404, "Photo not found.");
 
+  const cardWidth =
+    kind === "card-320"
+      ? 320
+      : kind === "card-480"
+        ? 480
+        : kind === "card-640"
+          ? 640
+          : null;
+  const requestedWidth =
+    (cardWidth
+      ? photoVariantWidths.find((width) => width >= cardWidth)
+      : null) ?? (typeof kind === "number" ? kind : null);
   const variantWidth =
-    typeof kind === "number" && photo.thumbnails_ready && photo.width > kind
-      ? kind
+    requestedWidth && photo.thumbnails_ready && photo.width > requestedWidth
+      ? requestedWidth
       : null;
   const headers = new Headers({
     "Content-Type": kind === "original" ? photo.original_type : "image/webp",
@@ -497,7 +511,7 @@ export async function photoResponse(
   if (kind !== "original") {
     // Display bytes are immutable for a ready photo. Check live access
     // before validating the browser copy, including administrator-only thumbnails.
-    const etag = `"garden-display-v1-${photo.id}${variantWidth ? "-w" + variantWidth : ""}"`;
+    const etag = `"garden-display-v1-${photo.id}${cardWidth ? "-card-" + cardWidth + "-v1" : variantWidth ? "-w" + variantWidth : ""}"`;
     headers.set("ETag", etag);
     headers.set("Cache-Control", "private, no-cache");
     if (!photo.publicly_accessible) headers.set("Vary", "Cookie");
@@ -564,7 +578,8 @@ export async function photoResponse(
       });
     }
   }
-  const cacheKey = bucket + "/" + key;
+  const sourceKey = bucket + "/" + key;
+  const cacheKey = sourceKey + (cardWidth ? ".card-" + cardWidth + ".v1" : "");
   const cached =
     kind !== "original" ? optimizedPhotoBytes.get(cacheKey) : undefined;
   if (cached) {
@@ -572,6 +587,8 @@ export async function photoResponse(
     return new Response(headOnly ? null : new Uint8Array(cached), { headers });
   }
   if (headOnly) {
+    // A crop's size is unknown until requested; HEAD must not transform/read it.
+    if (cardWidth) return new Response(null, { headers });
     try {
       const object = await storage().send(
         new HeadObjectCommand({ Bucket: bucket, Key: key }),
@@ -589,6 +606,25 @@ export async function photoResponse(
         throw new RequestError(404, "Photo not found.");
       throw error;
     }
+  }
+  if (cardWidth) {
+    const bytes = await optimizedPhotoBytes.getOrLoad(cacheKey, async () => {
+      const source = await optimizedPhotoBytes.getOrLoad(
+        sourceKey,
+        async () => {
+          const object = await storage().send(
+            new GetObjectCommand({ Bucket: bucket, Key: key }),
+          );
+          if (!object.Body) throw new RequestError(404, "Photo not found.");
+          return object.Body.transformToByteArray();
+        },
+      );
+      if (!source) throw new RequestError(502, "Could not load photo preview.");
+      return makeCardPreview(source, cardWidth);
+    });
+    if (!bytes) throw new RequestError(502, "Could not load photo preview.");
+    headers.set("Content-Length", String(bytes.byteLength));
+    return new Response(new Uint8Array(bytes), { headers });
   }
   let object: GetObjectCommandOutput | undefined;
   if (kind !== "original") {

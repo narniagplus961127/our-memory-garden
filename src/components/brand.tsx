@@ -22,10 +22,12 @@ export function PublicHeader({
   items = [],
   editPageId,
   administrator = false,
+  accountId,
 }: {
   items?: import("@/lib/destinations").PublicMenuItem[];
   editPageId?: string;
   administrator?: boolean;
+  accountId?: string;
 }) {
   return (
     <>
@@ -35,7 +37,11 @@ export function PublicHeader({
           <MusicSlot />
           {administrator && <AdminShortcuts editPageId={editPageId} />}
           <PublicMenu>
-            <WebsiteNavigation items={items} administrator={administrator} />
+            <WebsiteNavigation
+              items={items}
+              administrator={administrator}
+              accountId={accountId}
+            />
           </PublicMenu>
         </div>
       </header>

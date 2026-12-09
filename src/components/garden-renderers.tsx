@@ -14,8 +14,6 @@ import { SwiperViewport } from "./swiper-viewport";
 import { LiveCountUp } from "./live-count-up";
 import { validCountUpDate } from "@/lib/live-count-up";
 import { CustomEmbed } from "./custom-embed";
-import { PhotoGridBlock } from "./photo-grid-block";
-import { PhotoSwiperBlock } from "./photo-swiper-block";
 import type { CSSProperties, ReactNode, ComponentType } from "react";
 import type { Config, PuckContext } from "@puckeditor/core";
 import type { GardenBlocks, Appearance } from "./garden-block-types";
@@ -31,10 +29,10 @@ type RichContentProps = {
 export type GardenRenderAdapters = {
   RichContent?: ComponentType<RichContentProps>;
   ImageControls?: ComponentType<{ id: string; hasPhoto: boolean }>;
-  GridCanvas?: ComponentType<
+  GridCanvas: ComponentType<
     GardenBlocks["PhotoGrid"] & { id: string; editing: boolean }
   >;
-  PhotoSwiperCanvas?: ComponentType<
+  PhotoSwiperCanvas: ComponentType<
     GardenBlocks["PhotoSwiper"] & { id: string; editing: boolean }
   >;
 };
@@ -43,48 +41,6 @@ function PlainContent({ children }: RichContentProps) {
 }
 function NoImageControls() {
   return null;
-}
-function PublicGrid({
-  id,
-  initialPhotos,
-  photosUrl,
-  maxColumns,
-  photoGap,
-  photoRadius,
-  photoAnimation,
-}: GardenBlocks["PhotoGrid"] & { id: string; editing: boolean }) {
-  return (
-    <PhotoGridBlock
-      key={photosUrl ?? id}
-      initial={initialPhotos}
-      url={photosUrl}
-      maxColumns={maxColumns}
-      gap={photoGap}
-      radius={photoRadius}
-      photoAnimation={photoAnimation}
-    />
-  );
-}
-function PublicPhotoSwiper({
-  id,
-  initialPhotos,
-  photosUrl,
-  photoGap,
-  photoRadius,
-  photoAnimation,
-  ...options
-}: GardenBlocks["PhotoSwiper"] & { id: string; editing: boolean }) {
-  return (
-    <PhotoSwiperBlock
-      key={photosUrl ?? id}
-      initial={initialPhotos}
-      url={photosUrl}
-      gap={photoGap}
-      radius={photoRadius}
-      photoAnimation={photoAnimation}
-      {...options}
-    />
-  );
 }
 function blockStyle(value: Appearance): CSSProperties {
   return {
@@ -142,15 +98,15 @@ function ImageLink({
 
 // Shared markup; editor-only controls are supplied by the editor configuration.
 export function createGardenRenderers(
-  adapters: GardenRenderAdapters = {},
+  adapters: GardenRenderAdapters,
   leadingImageId?: string,
   leadingSectionIds: readonly string[] = [],
 ): Renderers {
   const {
     RichContent = PlainContent,
     ImageControls = NoImageControls,
-    GridCanvas = PublicGrid,
-    PhotoSwiperCanvas = PublicPhotoSwiper,
+    GridCanvas,
+    PhotoSwiperCanvas,
   } = adapters;
   return {
     Divider: ({ puck, dividerIcon, dividerEmoji, ...surface }) => (

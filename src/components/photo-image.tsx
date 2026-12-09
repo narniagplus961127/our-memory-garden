@@ -33,7 +33,7 @@ export function PhotoImage({
     const url = new URL(failure.url, window.location.origin);
     const check =
       url.origin === window.location.origin &&
-      /^\/api\/media\/[\da-f-]{36}\/(?:display|original|thumb-(?:320|640|1280))$/.test(
+      /^\/api\/media\/[\da-f-]{36}\/(?:display|original|thumb-(?:320|640|1280)|card-(?:320|480|640))$/.test(
         url.pathname,
       );
     const finish = (missing: boolean) => {

@@ -14,6 +14,7 @@ export async function GardenHeader({ pageId }: { pageId?: string } = {}) {
     <PublicHeader
       items={items}
       administrator={Boolean(admin)}
+      accountId={admin?.id}
       editPageId={admin ? pageId : undefined}
     />
   );
