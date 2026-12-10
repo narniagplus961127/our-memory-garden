@@ -87,9 +87,10 @@ export function PhotoGridBlock({
   );
   const heights = Array<number>(columns).fill(0);
   const columnWidth = (width - gap * (columns - 1)) / columns;
-  const mountSide = 12,
-    mountTop = 20,
-    mountBottom = 18;
+  // The thin photo mount must match the measured tile padding in the theme.
+  const mountSide = 4,
+    mountTop = 4,
+    mountBottom = 4;
   const scale = Math.max(1, columnWidth - mountSide * 2);
   const placements = photos.map((photo) => {
     const column = heights.indexOf(Math.min(...heights));

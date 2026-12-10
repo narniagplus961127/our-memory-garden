@@ -136,8 +136,8 @@ body
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-pixel), sans-serif;
-  --font-serif: var(--font-pixel), sans-serif;
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
@@ -163,7 +163,7 @@ body
   --border: var(--garden-border);
   --input: var(--garden-input);
   --ring: var(--garden-focus);
-  --radius: 2px;
+  --radius: 10px;
 }
 
 [data-slot="dialog-overlay"] {
@@ -396,7 +396,7 @@ body
   --clay: #a76b50;
   --gutter: 64px;
   --control-height: 44px;
-  --control-radius: 2px;
+  --control-radius: 8px;
   --body-font-size: 16px;
   --control-font-size: var(--body-font-size);
   font-size: var(--body-font-size);
@@ -409,7 +409,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-pixel), sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -417,7 +417,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-pixel), sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-weight: 400;
   line-height: 1.15;
   margin: 0 0 24px;
@@ -485,7 +485,7 @@ input[type="radio"] {
 }
 .brand {
   font:
-    22px var(--font-pixel),
+    22px var(--font-body),
     sans-serif;
   text-decoration: none;
   display: flex;
@@ -525,20 +525,12 @@ body:has(> .garden-footer) > main {
   flex: 1 0 auto;
 }
 .garden-footer {
-  --fence-height: clamp(40px, 3.6vw, 96px);
   position: relative;
-  margin-top: var(--fence-height);
+  margin-top: 0;
   padding: 0;
   background: var(--ink);
   color: #fff;
   text-align: center;
-}
-.garden-footer-fence {
-  position: absolute;
-  inset: auto 0 calc(100% + var(--fence-edge, 0px));
-  height: var(--fence-height);
-  background: url("/brand/footer-fence-v1.svg") center bottom / cover no-repeat;
-  pointer-events: none;
 }
 .garden-footer > small {
   display: block;
@@ -1166,7 +1158,7 @@ button.primary {
 .editor-page-identity input {
   border-color: transparent;
   background: transparent;
-  font-family: var(--font-pixel), sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: var(--control-font-size);
 }
 .garden-workspace-bar select {
@@ -1227,7 +1219,7 @@ button.primary {
   margin-top: 16px;
 }
 .garden-editor-panel h3 {
-  font-family: var(--font-pixel), sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 14px;
   margin: 28px 0 12px;
 }
@@ -1250,7 +1242,7 @@ button.primary {
 }
 .garden-palette-row span {
   font:
-    14px var(--font-pixel),
+    14px var(--font-body),
     sans-serif;
 }
 .garden-block-list {
@@ -1286,7 +1278,7 @@ button.primary {
 .garden-editor-panel textarea,
 .garden-editor-panel select {
   font:
-    14px var(--font-pixel),
+    14px var(--font-body),
     sans-serif;
   min-height: 44px;
 }
@@ -1724,7 +1716,7 @@ button.primary {
   border: 1px solid var(--line);
 }
 .editor-conflicts legend {
-  font-family: var(--font-pixel), sans-serif;
+  font-family: var(--font-body), sans-serif;
   padding: 0 8px;
 }
 .conflict-comparison {
@@ -1890,7 +1882,7 @@ button.primary {
 .website-menu-header h2 {
   margin: 0;
   font:
-    400 26px/1.2 var(--font-pixel),
+    400 26px/1.2 var(--font-body),
     sans-serif;
 }
 .website-menu-close {
@@ -2949,7 +2941,7 @@ button.primary {
 }
 .admin-list-copy strong {
   font:
-    18px var(--font-pixel),
+    18px var(--font-body),
     sans-serif;
 }
 .admin-list-copy small {
@@ -3008,7 +3000,7 @@ button.primary {
 }
 .template-blank-mark {
   font:
-    44px var(--font-pixel),
+    44px var(--font-body),
     sans-serif;
   color: var(--garden-muted);
   text-align: center;
@@ -3054,7 +3046,7 @@ button.primary {
   display: block;
   margin: 18px 12px 8px;
   font:
-    21px var(--font-pixel),
+    21px var(--font-body),
     sans-serif;
 }
 .template-description {
@@ -3526,7 +3518,7 @@ button.primary {
 }
 
 .media-card[data-selected="true"] {
-  outline: 2px solid var(--pixel-edge, var(--ring));
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 .media-card .media-selection-image {

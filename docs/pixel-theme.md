@@ -1,5 +1,7 @@
 # Pixel garden theme
 
+Historical design. Superseded by [Modern Garden](modern-garden-theme.md) on 10 December 2026. The active application no longer imports the pixel stylesheet or font subsets.
+
 Requested by the owner on 2026-11-22 for both the public website and administration. This replaces the Sunlit Garden visual direction; existing content, section arrangements, images and explicit authored text styles remain unchanged.
 
 ## Shared design

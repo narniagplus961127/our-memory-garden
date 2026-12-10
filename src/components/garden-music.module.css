@@ -9,16 +9,18 @@
   position: relative;
   width: 48px;
   height: 48px;
-  border: 2px solid var(--garden-forest);
-  box-shadow: 3px 3px 0 var(--garden-shadow);
+  border: 1px solid var(--garden-border);
+  border-radius: 50%;
+  box-shadow: 0 4px 18px #304c4014;
 }
 .trigger[data-playing="true"]::after {
   content: "";
   position: absolute;
   right: 5px;
   bottom: 5px;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--garden-surface);
 }
 .details {
@@ -30,8 +32,9 @@
   padding: 16px;
   color: var(--garden-text);
   background: var(--garden-panel);
-  border: 2px solid var(--garden-forest);
-  box-shadow: 3px 3px 0 var(--garden-shadow);
+  border: 1px solid var(--garden-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #304c4014;
   overflow-wrap: anywhere;
 }
 .heading {
@@ -67,14 +70,12 @@
     height: var(--control-height);
     padding: 10px;
     border-width: 1px;
-    border-color: color-mix(
-      in srgb,
-      var(--garden-surface) 45%,
-      var(--garden-forest)
-    );
+    border-color: var(--garden-border);
+    background: var(--garden-surface);
+    color: var(--garden-forest);
     box-shadow: none;
   }
   .trigger:focus-visible {
-    outline-color: var(--garden-surface);
+    outline-color: var(--garden-forest);
   }
 }
