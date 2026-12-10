@@ -3,6 +3,7 @@
 :root {
   --font-body: "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   --font-heading: Georgia, "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --puck-font-family: var(--font-body);
   --radius: 10px;
   --control-radius: 8px;
   --garden-elevation: 0 6px 24px #304c400a;
@@ -20,6 +21,8 @@ h1,
 h2,
 h3,
 h4,
+h5,
+h6,
 .brand,
 .template-name {
   font-family: var(--font-heading);
@@ -345,29 +348,58 @@ h2 {
 .website-menu a[aria-current="page"] {
   background: var(--garden-sage);
 }
-.website-menu .public-menu-items > .public-menu-sign-out-item {
+.website-menu nav > .public-menu-items > li:last-child {
+  border-bottom: 0;
+}
+.website-menu .public-menu-account {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px 24px;
+  width: min(100%, 520px);
+  list-style: none;
+  margin: 12px auto 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--garden-border);
+}
+.website-menu .public-menu-account > li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 16px;
-  padding-top: 0;
-  border: 0;
+  min-width: 0;
 }
-.website-menu
-  .public-menu-items
-  > .public-menu-sign-out-item
-  > .public-menu-action {
+.website-menu .public-menu-account .public-menu-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: auto;
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 10px 12px;
   gap: 8px;
   font-family: var(--font-body);
   font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--garden-forest);
+  text-decoration: none;
+  border-radius: 8px;
+}
+.website-menu .public-menu-account .public-menu-sign-out {
   color: var(--garden-muted);
 }
-.website-menu .public-menu-sign-out > svg {
+.website-menu .public-menu-account .public-menu-action > svg {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
+}
+@media (max-width: 600px) {
+  .website-menu .public-menu-account {
+    column-gap: 8px;
+  }
+  .website-menu .public-menu-account .public-menu-action {
+    padding-inline: 8px;
+  }
 }
 
 /* Photo-led cards; the inner wrapper remains for shared loading dimensions. */
