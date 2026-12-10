@@ -1,7 +1,12 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  LayoutDashboard,
+  LogIn,
+} from "lucide-react";
 import type { PublicMenuItem } from "@/lib/destinations";
 import { PublicSignOut } from "./public-sign-out";
 
@@ -160,25 +165,36 @@ export function WebsiteNavigation({
       ?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
   return (
-    <ul key={pathname} ref={list} className="public-menu-items">
-      {items
-        .filter((item) => !item.parentId)
-        .concat({
-          id: "garden-account",
-          label: administrator ? "Dashboard" : "Admin Sign In",
-          parentId: null,
-          href: administrator ? "/admin" : "/login",
-        })
-        .map((item) => (
-          <NavigationItem
-            key={item.id}
-            item={item}
-            items={items}
-            pathname={pathname}
-            currentAncestors={currentAncestors}
-          />
-        ))}
-      {administrator && accountId && <PublicSignOut accountId={accountId} />}
-    </ul>
+    <>
+      <ul key={pathname} ref={list} className="public-menu-items">
+        {items
+          .filter((item) => !item.parentId)
+          .map((item) => (
+            <NavigationItem
+              key={item.id}
+              item={item}
+              items={items}
+              pathname={pathname}
+              currentAncestors={currentAncestors}
+            />
+          ))}
+      </ul>
+      <ul className="public-menu-account" aria-label="Account">
+        <li>
+          <a
+            className="public-menu-action"
+            href={administrator ? "/admin" : "/login"}
+          >
+            {administrator ? (
+              <LayoutDashboard aria-hidden="true" />
+            ) : (
+              <LogIn aria-hidden="true" />
+            )}
+            <span>{administrator ? "Dashboard" : "Admin Sign In"}</span>
+          </a>
+        </li>
+        {administrator && accountId && <PublicSignOut accountId={accountId} />}
+      </ul>
+    </>
   );
 }

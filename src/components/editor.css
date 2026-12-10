@@ -1,4 +1,5 @@
 .garden-editor.editor-inline {
+  --puck-font-family: var(--font-body);
   height: 100dvh;
   min-height: 0;
   display: flex;
