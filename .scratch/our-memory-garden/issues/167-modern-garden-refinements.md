@@ -1,6 +1,6 @@
 # Refine Modern Garden spacing and protect sign-out
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Request
@@ -24,4 +24,6 @@ Review the Modern Garden release, reduce the oversized footer and separate Sign 
 
 ## Delivery
 
-Verification complete; publishing the release next.
+- Merged [PR 111](https://github.com/narniagplus961127/our-memory-garden/pull/111); implementation `148a2152ffa699bab3757e680c252acba7418769`, production merge `063735590c1ea2a6f67dce04a975aa23a3a89100`.
+- Vercel deployment `dpl_291TKxnatU1D7pYnhRCeRv4NYaPD` is READY and assigned to `our-memory-garden.vercel.app`.
+- Live browser review confirms a 49.8 px footer, 50% music-button radius, no horizontal overflow and no captured errors on Garden. Local preview and test database stopped; production accounts/content remain untouched by verification.
