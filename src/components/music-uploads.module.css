@@ -13,7 +13,8 @@
   color: var(--foreground);
   background: var(--background);
   border: 1px solid var(--border);
-  box-shadow: 3px 3px 0 var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #304c4014;
   font-size: 14px;
 }
 .heading {

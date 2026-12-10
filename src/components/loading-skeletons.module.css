@@ -10,7 +10,7 @@
     var(--garden-forest) 12%,
     var(--garden-surface)
   );
-  border-radius: 2px;
+  border-radius: 8px;
   animation: breathe 1.8s ease-in-out infinite;
 }
 .lines,

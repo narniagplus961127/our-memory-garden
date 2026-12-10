@@ -24,7 +24,7 @@
 .editor-inline .editor-back {
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
 }
 .editor-inline .editor-page-identity input {
   padding: 8px;
@@ -37,7 +37,7 @@
 }
 .editor-visibility-badge {
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   padding: 7px 10px;
   font-size: 14px;
 }
@@ -121,7 +121,7 @@
   gap: 0;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   background: var(--sage);
 }
 .button-width-control button {
@@ -142,7 +142,7 @@
   height: auto;
   min-height: 0;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   background: var(--cream);
   overflow: auto;
   scroll-padding-top: 90px;
@@ -159,7 +159,7 @@
 }
 .editor-inline .garden-editor-panel > .panel-heading h2 {
   font:
-    600 16px var(--font-pixel),
+    600 16px var(--font-body),
     sans-serif;
   flex: 1;
 }
@@ -198,7 +198,7 @@
   min-width: 0;
   height: 56px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   background: var(--cream);
   overflow: hidden;
   user-select: none;
@@ -242,7 +242,7 @@
   align-items: center;
   padding: 10px 44px 10px 10px;
   font:
-    13px var(--font-pixel),
+    13px var(--font-body),
     sans-serif;
   background: transparent;
   border: 0;
@@ -254,7 +254,7 @@
   border: 0;
   background: transparent;
   font:
-    13px var(--font-pixel),
+    13px var(--font-body),
     sans-serif;
   text-align: left;
   padding: 10px 42px 10px 10px;
@@ -297,7 +297,7 @@
 .section-segments {
   display: flex;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   background: var(--paper);
   padding: 3px;
   gap: 3px;
@@ -306,7 +306,7 @@
   flex: 1;
   min-width: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: 8px;
   background: transparent;
   padding: 8px;
   font-size: 14px;
@@ -330,7 +330,7 @@
   background: var(--sage);
   margin: 0 12px 12px 0;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   overflow: hidden;
 }
 .editor-canvas-top {
@@ -356,7 +356,7 @@
   gap: 4px;
   background: var(--cream);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   box-shadow: 0 2px 6px #30433710;
 }
 .editor-canvas-top .device-controls button {
@@ -399,7 +399,7 @@
 }
 #garden-inline-format .inline-format-bar {
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   box-shadow: 0 4px 14px #30433718;
 }
 .editor-inline .garden-canvas-frame {
@@ -471,7 +471,7 @@
   background: var(--cream);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   padding: 16px;
   box-shadow: 0 10px 32px #30433725;
 }
@@ -544,7 +544,7 @@
   flex: 0 0 100px;
   height: 44px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   background: var(--cream);
   gap: 0;
   overflow: hidden;
@@ -626,7 +626,7 @@
 .inspector-section > summary:focus-visible {
   outline: 2px solid var(--garden-muted);
   outline-offset: -4px;
-  border-radius: 2px;
+  border-radius: 8px;
 }
 .inspector-section-body {
   display: grid;
@@ -795,7 +795,7 @@
   border-top: 1px solid var(--line);
   margin: 0;
   font:
-    600 16px/24px var(--font-pixel),
+    600 16px/24px var(--font-body),
     sans-serif;
 }
 .editor-page-settings .recovery-action button {
@@ -833,7 +833,7 @@
     textarea
   ) {
   font:
-    400 var(--control-font-size)/20px var(--font-pixel),
+    400 var(--control-font-size)/20px var(--font-body),
     sans-serif;
   border-radius: var(--control-radius);
   min-height: var(--control-height);
@@ -875,7 +875,7 @@
   display: flex;
   gap: 0;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   background: var(--cream);
   overflow: hidden;
 }
@@ -977,7 +977,7 @@
 }
 .column-diagram i {
   border: 1px solid currentColor;
-  border-radius: 2px;
+  border-radius: 8px;
 }
 .garden-rich-text .tiptap {
   min-height: 1.5em;
@@ -1040,7 +1040,7 @@
   background: var(--cream);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 8px;
   padding: 4px;
   box-shadow: 0 3px 12px #30433720;
 }
@@ -1212,9 +1212,9 @@
     height: 52dvh;
     max-height: calc(100% - 64px);
     border: 1px solid var(--line);
-    border-radius: 2px 2px 0 0;
+    border-radius: 12px 12px 0 0;
     z-index: 20;
-    box-shadow: 0 -4px 0 var(--pixel-shadow);
+    box-shadow: 0 -4px 20px #304c4014;
   }
   .editor-inline.panel-page .garden-editor-panel {
     height: calc(100dvh - 198px);
