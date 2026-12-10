@@ -97,13 +97,21 @@ export function LiveCountUp({
   );
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
-    function update() {
+    function update(reset = false) {
       const now = Date.now();
-      setTick((last) => ({ now, previous: last?.now ?? now }));
-      timeout = setTimeout(update, 1000 - (now % 1000));
+      setTick((last) => ({ now, previous: reset ? now : (last?.now ?? now) }));
+      timeout = setTimeout(() => update(), 1000 - (now % 1000));
     }
-    update();
-    return () => clearTimeout(timeout);
+    function visibilityChanged() {
+      clearTimeout(timeout);
+      if (!document.hidden) update(true);
+    }
+    visibilityChanged();
+    document.addEventListener("visibilitychange", visibilityChanged);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", visibilityChanged);
+    };
   }, []);
 
   const parts = tick && countUpParts(startDate, startTime || "00:00", tick.now);
