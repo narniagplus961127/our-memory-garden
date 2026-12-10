@@ -12,6 +12,14 @@ The full-screen menu retains scrolling, nested navigation, keyboard dismissal, f
 
 Cards, administration lists, dialogs and form controls use shared rounded corners and forest/sage states. Existing minimum touch targets and focus indicators remain available. Hover lifts apply only to fine pointers with reduced motion disabled. No route transition animation is added.
 
+## Motion and performance
+
+Photo and block reveals share one IntersectionObserver per browser document. They begin just before entering the viewport, use opacity only and leave initial in-view content visible immediately. Keyboard focus reveals pending content immediately; switching to reduced motion clears pending fades. Observers and listeners are released after reveal or unmount.
+
+Cards use a 240 ms eased lift; shadow changes are not interpolated every frame. The full-screen menu uses a short 220 ms fade/8 px shift and a 160 ms close instead of travelling across the viewport. Native scrolling, photo swiping and pinch/zoom remain unchanged. These effects respect reduced motion.
+
+The live together timer clears its scheduled tick when the document is hidden and resumes from the current time without replaying missed ticks. This adds no polling, animation dependency or data request.
+
 ## Implementation
 
 - Tokens: `src/lib/garden-colours.ts`.
