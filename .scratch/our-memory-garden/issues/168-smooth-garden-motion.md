@@ -1,6 +1,6 @@
 # Smooth animations and reduce background work
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Request
@@ -24,4 +24,7 @@ Make animations smoother and optimise performance while keeping Modern Garden, e
 
 ## Delivery
 
-Publishing after final build/format checks. Local preview, photo fixture and database stopped.
+- Merged [PR 112](https://github.com/narniagplus961127/our-memory-garden/pull/112); implementation `bda603f2b6bddc581356fde933fe375696e97b4d`, production merge `46eab73889b679df6e3f05ae3053a9c1d40655b6`.
+- Vercel deployment `dpl_5AxpfEh6SMHm7TYsTnDhp6Fgx697` is READY and assigned to `our-memory-garden.vercel.app`.
+- Live homepage/menu review confirms `garden-menu-open` at 220 ms, revealed cards after scrolling, translate-only tile transitions, no horizontal overflow and no captured browser errors. The compact footer remains 49.8 px.
+- Local preview, photo fixture and database stopped. No Lighthouse/field-score uplift is claimed; measured performance evidence is the observer and hidden-timer regressions above.
