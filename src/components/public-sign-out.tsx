@@ -6,7 +6,7 @@ import { SignOutConfirmation } from "./sign-out-confirmation";
 export function PublicSignOut({ accountId }: { accountId: string }) {
   const action = useAdministratorSignOut(accountId);
   return (
-    <li>
+    <li className="public-menu-sign-out-item">
       <button
         type="button"
         className="public-menu-action public-menu-sign-out"

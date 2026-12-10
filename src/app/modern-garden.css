@@ -194,12 +194,13 @@ h2 {
 }
 .garden-footer {
   margin-top: 0;
-  padding: 24px 0;
+  padding: 0;
   border-top: 1px solid var(--line);
   background: var(--garden-forest);
   color: #fff;
 }
 .garden-footer > small {
+  padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
   font-size: 14px;
   letter-spacing: 0.04em;
 }
@@ -343,6 +344,12 @@ h2 {
 }
 .website-menu .public-menu-sign-out {
   font-family: var(--font-heading);
+}
+.website-menu .public-menu-items > .public-menu-sign-out-item {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--garden-border);
+  border-bottom: 0;
 }
 
 /* Photo-led cards; the inner wrapper remains for shared loading dimensions. */
@@ -576,12 +583,18 @@ h2 {
   background: transparent;
   box-shadow: none;
 }
+.admin-sign-out-form {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
 .admin-sidebar nav a[aria-current="page"],
 .admin-mobile-bar nav > a[aria-current="page"] {
   background: var(--garden-surface);
   border-color: var(--line);
   color: var(--garden-forest);
   box-shadow: 0 2px 8px #304c4005;
+  text-decoration: none;
 }
 .admin-main {
   padding: 48px clamp(28px, 4vw, 64px);

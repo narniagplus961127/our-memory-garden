@@ -10,6 +10,7 @@ export function useAdministratorSignOut(accountId: string) {
   const pending = useRef(false);
   const [ready, setReady] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [hasUnfinishedUploads, setHasUnfinishedUploads] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => setReady(true), []);
@@ -42,13 +43,16 @@ export function useAdministratorSignOut(accountId: string) {
   function request() {
     if (!ready || pending.current) return;
     const music = musicUpload.getSnapshot();
-    if (uploads.getSnapshot().unfinished || music.busy || music.canRetry)
-      setConfirming(true);
-    else void confirm();
+    setHasUnfinishedUploads(
+      Boolean(uploads.getSnapshot().unfinished || music.busy || music.canRetry),
+    );
+    setError("");
+    setConfirming(true);
   }
   return {
     ready,
     confirming,
+    hasUnfinishedUploads,
     busy,
     error,
     request,

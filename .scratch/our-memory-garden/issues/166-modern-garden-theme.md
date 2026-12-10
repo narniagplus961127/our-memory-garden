@@ -1,6 +1,6 @@
 # Apply Modern Garden consistently
 
-Status: claimed
+Status: resolved
 Type: task
 
 ## Request
@@ -29,4 +29,7 @@ Replace the pixel theme with the approved Modern Garden direction across the pub
 
 ## Delivery
 
-Local verification complete. Publishing the working branch and production release next.
+- Merged [PR 110](https://github.com/narniagplus961127/our-memory-garden/pull/110), implementation `06453ffc45060ad0b8052a5d6df6b94daaa803a6`, production merge `fd8c0208ef3615c9a8f1acaadb7bad386f891a71`.
+- Vercel production deployment `dpl_DSCHGGFwYZ6TLRAH6hqhaexqEnJk` is READY and assigned to `our-memory-garden.vercel.app`.
+- Live desktop homepage/menu and mobile Garden verified. Root uses `modern-garden`, native body font and Georgia/Chinese serif headings; cream header/background and rounded 14 px cards render correctly. Menu link to Garden navigates successfully; 390 px document has no horizontal overflow and no captured browser errors in this public flow.
+- All local preview, database and photo-storage helpers stopped. Existing production content was not edited during verification.

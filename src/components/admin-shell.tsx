@@ -47,6 +47,7 @@ export function AdminShell({
   const signOutAction = (
     <>
       <form
+        className="admin-sign-out-form"
         action="/api/auth/logout"
         method="post"
         onSubmit={(event) => {

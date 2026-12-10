@@ -5,7 +5,7 @@
   z-index: 35;
   max-width: calc(100vw - 100px);
 }
-.trigger {
+.player .trigger[data-size] {
   position: relative;
   width: 48px;
   height: 48px;
@@ -65,7 +65,7 @@
   .player:not([data-docked="true"]) {
     visibility: hidden;
   }
-  .trigger {
+  .player .trigger[data-size] {
     width: var(--control-height);
     height: var(--control-height);
     padding: 10px;
