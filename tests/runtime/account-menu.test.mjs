@@ -77,7 +77,7 @@ test("front menu has title-case account destinations and sign out only for admin
   );
 });
 
-test("shared sign out confirms unfinished uploads, cancels safely, and retries failures", async () => {
+test("shared sign out always confirms, cancels safely, and retries failures", async () => {
   const dom = new Window({ url: "https://garden.test/" });
   const previous = new Map(
     ["window", "document", "IS_REACT_ACT_ENVIRONMENT", "fetch"].map((key) => [
@@ -112,9 +112,18 @@ test("shared sign out confirms unfinished uploads, cancels safely, and retries f
   }
   try {
     await act(() => root.render(h(Harness)));
+    await act(() => action.request());
+    assert.equal(action.confirming, true);
+    assert.equal(action.hasUnfinishedUploads, false);
+    assert.equal(requests, 0);
+    await act(() => action.cancel());
+    assert.equal(action.confirming, false);
+    assert.equal(queue.stops.length, 0);
+    assert.equal(music.stops.length, 0);
     queue.unfinished = 2;
     await act(() => action.request());
     assert.equal(action.confirming, true);
+    assert.equal(action.hasUnfinishedUploads, true);
     assert.equal(requests, 0);
     await act(() => action.cancel());
     assert.equal(action.confirming, false);
@@ -123,6 +132,7 @@ test("shared sign out confirms unfinished uploads, cancels safely, and retries f
     music.canRetry = true;
     await act(() => action.request());
     assert.equal(action.confirming, true);
+    assert.equal(action.hasUnfinishedUploads, true);
     await act(() => action.confirm());
     assert.equal(action.busy, false);
     assert.match(action.error, /Could not sign out/);
@@ -130,10 +140,11 @@ test("shared sign out confirms unfinished uploads, cancels safely, and retries f
     assert.equal(destination, undefined);
     music.canRetry = false;
     succeeds = true;
-    await act(async () => {
-      action.request();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
+    await act(() => action.request());
+    assert.equal(action.confirming, true);
+    assert.equal(action.hasUnfinishedUploads, false);
+    assert.equal(requests, 1);
+    await act(() => action.confirm());
     assert.deepEqual(cleanup, ["owner"]);
     assert.equal(destination, "/login");
     assert.equal(requests, 2);
