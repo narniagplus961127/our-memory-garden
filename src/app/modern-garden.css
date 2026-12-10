@@ -345,14 +345,29 @@ h2 {
 .website-menu a[aria-current="page"] {
   background: var(--garden-sage);
 }
-.website-menu .public-menu-sign-out {
-  font-family: var(--font-heading);
-}
 .website-menu .public-menu-items > .public-menu-sign-out-item {
-  margin-top: 24px;
-  padding-top: 12px;
-  border-top: 1px solid var(--garden-border);
-  border-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 0;
+  border: 0;
+}
+.website-menu
+  .public-menu-items
+  > .public-menu-sign-out-item
+  > .public-menu-action {
+  width: auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--garden-muted);
+}
+.website-menu .public-menu-sign-out > svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* Photo-led cards; the inner wrapper remains for shared loading dimensions. */
