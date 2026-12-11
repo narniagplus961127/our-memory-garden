@@ -46,6 +46,7 @@ function ZoomablePhoto({
     height: number;
   } | null>(null);
   const [zoomRequested, setZoomRequested] = useState(false);
+  const [interacting, setInteracting] = useState(false);
 
   useEffect(() => {
     const element = stage.current;
@@ -104,6 +105,7 @@ function ZoomablePhoto({
     if (event.button !== 0) return;
     const point = { x: event.clientX, y: event.clientY };
     pointers.current.set(event.pointerId, point);
+    setInteracting(true);
     swipeStart.current =
       event.pointerType !== "mouse" &&
       pointers.current.size === 1 &&
@@ -144,6 +146,7 @@ function ZoomablePhoto({
   function release(event: PointerEvent<HTMLDivElement>, cancelled = false) {
     const start = swipeStart.current;
     pointers.current.delete(event.pointerId);
+    if (pointers.current.size === 0) setInteracting(false);
     swipeStart.current = null;
     if (cancelled || !start || frame.zoom !== 1) return;
     const dx = event.clientX - start.x;
@@ -158,10 +161,13 @@ function ZoomablePhoto({
         ref={stage}
         className="photo-lightbox-pan"
         data-zoom={frame.zoom > 1}
+        data-loaded={dimensions !== null}
+        data-interacting={interacting}
         onPointerDown={hold}
         onPointerMove={track}
         onPointerUp={release}
         onPointerCancel={(event) => release(event, true)}
+        onLostPointerCapture={(event) => release(event, true)}
         onDoubleClick={() =>
           setFrame((current) =>
             current.zoom > 1 ? fitted : constrain(2, 0, 0),
