@@ -38,3 +38,20 @@ The reviewed [media monitoring rule](../scripts/ops/media-read-monitoring-rule.j
 The connector's update endpoint applies directly to the active configuration rather than creating a draft. A temporary log-only media rule was therefore removed immediately after readback. Production retains the original authentication monitor; no new media blocking or rate-limit billing is enabled. The JSON is a reviewable proposal, not a live protection. Stage it with the Vercel CLI (`firewall rules add --json`, passing the file contents) or dashboard, inspect the diff and projected usage, then have the owner publish the log-only draft. On Pro, allowed rate-limit requests are metered; Hobby includes one million per month. Rehearse and review legitimate browsing before changing Log to 429 enforcement. Logging is not a transfer cap.
 
 References: [Vercel client headers](https://vercel.com/docs/headers/request-headers), [WAF rate limiting and plan allowances](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
+
+### Public-delivery rollout (2026-12-12)
+
+Public document reads now have a 180/minute warm-instance limit before database
+work, including filtered requests. Existing media access checks and 1,200/minute
+instance limits remain. The platform media rule `rule_garden_media_read_rate_limit_o3dYZy`
+is active in **Log** mode at 2,400 GET/HEAD reads per minute per IP. It covers
+display/original/thumbnail/card paths under media and media-access; uploads,
+authentication and maintenance do not match. The original auth monitor remains.
+
+A temporary preview-only blocking rehearsal was configured and then restored to
+Log. The preview-fetch tool was rejected by automatic approval review because it
+would create a shareable protected-preview link. No production WAF blocking was
+enabled without completing that rehearsal. Specific approval for temporary
+preview sharing is pending. This rule consumes one rate-limit slot and allowed
+requests may be metered under the project's existing Vercel plan; no plan upgrade
+or new service was added. Logging is not enforcement or a spending cap.

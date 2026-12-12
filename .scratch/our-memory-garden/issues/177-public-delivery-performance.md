@@ -1,6 +1,6 @@
 # Public delivery performance and origin-transfer savings
 
-Status: claimed
+Status: needs-info
 Type: task
 
 ## Request
@@ -38,3 +38,16 @@ defer optional public controls, and enforce conservative media abuse limits.
   never read/changed. Untouched photo ETags are preserved.
 - Per-instance public document reads are limited to 180/minute before database
   work. Platform media enforcement is still pending its rollout check.
+
+## Platform rollout
+
+- Additive migration 0029 applied to the confirmed hosted garden database.
+- Reviewable implementation `3c3172dbfd09e634519e262ed1fe8ae31d8ab184`, draft PR #119.
+  Manual preview `dpl_5G5vcoxNdSA56P8oKD7cVfCLu5GY` is READY at the same SHA.
+- Media rule `rule_garden_media_read_rate_limit_o3dYZy` is valid, active and
+  log-only at 2400/minute/IP. A preview-only 5/minute rehearsal was staged, then
+  restored to the non-blocking rule after preview fetch was rejected.
+- Automatic approval review rejected protected-preview fetching because the tool
+  may create a temporary share link and expand access. No alternative grant or
+  bypass was attempted. Explicit permission for that share link is needed before
+  the WAF blocking rehearsal and production enforcement can be completed.
