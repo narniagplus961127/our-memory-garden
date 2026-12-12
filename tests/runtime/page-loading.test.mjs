@@ -37,7 +37,7 @@ test("page loading follows leading cover width, crop height and title visibility
     cover: { fullWidth: true, maxHeight: 640 },
   });
   const html = renderToStaticMarkup(h(PublicPageSkeleton, { shape }));
-  assert.ok(html.includes("max-height:640px"));
+  assert.ok(html.includes("--cover-max-height:640px"));
   assert.ok(html.includes('id="main-content" tabindex="-1"'));
   data.content[0].props.width = "container";
   assert.equal(pageLoadingShape(data).cover.fullWidth, false);

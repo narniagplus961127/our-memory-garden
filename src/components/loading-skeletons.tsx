@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./loading-skeletons.module.css";
 import type { PageLoadingShape } from "@/lib/page-loading";
 
@@ -254,7 +254,11 @@ export function PublicPageSkeleton({
         {variant === "page" && shape?.cover && (
           <div
             className={`${styles.cover} ${shape.cover.fullWidth ? "" : styles.insetCover}`}
-            style={{ maxHeight: shape.cover.maxHeight }}
+            style={
+              {
+                "--cover-max-height": `${shape.cover.maxHeight}px`,
+              } as CSSProperties
+            }
           >
             <Bone />
           </div>

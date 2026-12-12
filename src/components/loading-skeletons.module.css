@@ -60,7 +60,13 @@
 .cover {
   width: 100%;
   aspect-ratio: 3 / 2;
+  max-height: var(--cover-max-height, 800px);
   overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .cover:not(.insetCover) {
+    aspect-ratio: 16 / 9;
+  }
 }
 .cover > span {
   width: 100%;
@@ -86,7 +92,7 @@
 }
 .cardTitle {
   width: 80%;
-  height: 64px;
+  height: calc(var(--card-title-size, 26px) * 2.6);
 }
 .mediaTitle {
   width: 80%;

@@ -38,7 +38,8 @@ registerHooks({
   },
   load(url, context, next) {
     const stubs = {
-      "test:pathname": 'export const usePathname = () => "/";',
+      "test:pathname":
+        'export const usePathname = () => globalThis.__signOutFixture.pathname ?? "/";',
       "/src/components/photo-uploads.tsx":
         "export const usePhotoUploadQueue = () => globalThis.__signOutFixture.queue;",
       "/src/components/music-uploads.tsx":
@@ -75,6 +76,81 @@ test("front menu has title-case account destinations and sign out only for admin
     administrator,
     /<button[^>]*public-menu-sign-out[^>]*>.*Sign Out/,
   );
+});
+
+test("menu marks an enclosing section without claiming it is the current page", () => {
+  globalThis.__signOutFixture.pathname = "/garden/our-memory";
+  const window = new Window();
+  try {
+    window.document.body.innerHTML = renderToStaticMarkup(
+      h(WebsiteNavigation, {
+        items: [
+          { id: "home", parentId: null, label: "Home", href: "/" },
+          { id: "garden", parentId: null, label: "Garden", href: "/garden" },
+          {
+            id: "other",
+            parentId: null,
+            label: "External",
+            href: "https://example.com/garden",
+          },
+        ],
+      }),
+    );
+    assert.equal(
+      window.document
+        .querySelector('[data-active-section="true"]')
+        ?.getAttribute("href"),
+      "/garden",
+    );
+    assert.equal(
+      window.document.querySelectorAll('[data-active-section="true"]').length,
+      1,
+    );
+    assert.equal(window.document.querySelector('[aria-current="page"]'), null);
+  } finally {
+    delete globalThis.__signOutFixture.pathname;
+    window.happyDOM.abort();
+  }
+});
+
+test("nested current destination highlights its ancestor and keeps exact current-page semantics", () => {
+  globalThis.__signOutFixture.pathname = "/category/anniversary";
+  const window = new Window();
+  try {
+    window.document.body.innerHTML = renderToStaticMarkup(
+      h(WebsiteNavigation, {
+        items: [
+          {
+            id: "events",
+            parentId: null,
+            label: "Events",
+            href: "/category/events",
+          },
+          {
+            id: "anniversary",
+            parentId: "events",
+            label: "Anniversary",
+            href: "/category/anniversary",
+          },
+        ],
+      }),
+    );
+    assert.equal(
+      window.document
+        .querySelector('[data-current-ancestor="true"] > a')
+        ?.getAttribute("href"),
+      "/category/events",
+    );
+    assert.equal(
+      window.document
+        .querySelector('[aria-current="page"]')
+        ?.getAttribute("href"),
+      "/category/anniversary",
+    );
+  } finally {
+    delete globalThis.__signOutFixture.pathname;
+    window.happyDOM.abort();
+  }
 });
 
 test("shared sign out always confirms, cancels safely, and retries failures", async () => {
