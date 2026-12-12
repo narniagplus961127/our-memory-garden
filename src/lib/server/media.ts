@@ -511,7 +511,17 @@ export async function photoResponse(
   if (kind !== "original") {
     // Display bytes are immutable for a ready photo. Check live access
     // before validating the browser copy, including administrator-only thumbnails.
-    const etag = `"garden-display-v1-${photo.id}${cardWidth ? "-card-" + cardWidth + "-v1" : variantWidth ? "-w" + variantWidth : ""}"`;
+    // Preserve existing browser tags for untouched copies. Only replacement
+    // display keys get a revision, avoiding a library-wide re-download.
+    const revision =
+      photo.display_key === photo.id + "/display.webp"
+        ? ""
+        : "-" +
+          createHash("sha256")
+            .update(photo.display_key)
+            .digest("hex")
+            .slice(0, 12);
+    const etag = `"garden-display-v1-${photo.id}${revision}${cardWidth ? "-card-" + cardWidth + "-v1" : variantWidth ? "-w" + variantWidth : ""}"`;
     headers.set("ETag", etag);
     headers.set("Cache-Control", "private, no-cache");
     if (!photo.publicly_accessible) headers.set("Vary", "Cookie");

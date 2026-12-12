@@ -1,10 +1,16 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { Music2, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import { Music2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   isPublicMusicPath,
   prepareMusicTrack,
@@ -16,6 +22,12 @@ import {
   startMusicAutoplay,
   type MusicPlaybackResult,
 } from "@/lib/music-autoplay";
+
+const MusicControls = lazy(() =>
+  import("./garden-music-controls").then(({ GardenMusicControls }) => ({
+    default: GardenMusicControls,
+  })),
+);
 
 type Preferences = { paused?: boolean; volume?: number };
 const preferenceKey = "garden-music-v1";
@@ -48,6 +60,7 @@ export function GardenMusic() {
   const [settings, setSettings] = useState<MusicSettings | null>(null);
   const [playing, setPlaying] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [controlsLoaded, setControlsLoaded] = useState(false);
   const [volume, setVolume] = useState(0.2);
   const [failure, setFailure] = useState("");
   const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
@@ -182,98 +195,61 @@ export function GardenMusic() {
   }, [ready, pathname]);
 
   if (!ready) return null;
+  const musicTrigger = (
+    <Button
+      type="button"
+      variant="primary"
+      size="icon"
+      className={styles.trigger}
+      aria-label="Music controls"
+      title={failure || (playing ? "Music is playing" : "Music controls")}
+      data-playing={playing}
+      data-error={Boolean(failure)}
+      aria-expanded={expanded}
+      aria-haspopup="dialog"
+      onClick={() => {
+        setControlsLoaded(true);
+        setExpanded(true);
+      }}
+    >
+      <Music2 aria-hidden="true" />
+    </Button>
+  );
   const controls = (
     <aside
       className={styles.player}
       data-docked={Boolean(controlsHost)}
       aria-label="Garden music"
     >
-      <Popover open={expanded} onOpenChange={setExpanded}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="primary"
-            size="icon"
-            className={styles.trigger}
-            aria-label="Music controls"
-            title={failure || (playing ? "Music is playing" : "Music controls")}
-            data-playing={playing}
-            data-error={Boolean(failure)}
-          >
-            <Music2 aria-hidden="true" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          side="top"
-          align="start"
-          sideOffset={10}
-          collisionPadding={14}
-          className={styles.details}
-          aria-label="Music controls"
-        >
-          <div className={styles.heading}>
-            <strong>{settings.title}</strong>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Close music controls"
-              onClick={() => setExpanded(false)}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          </div>
-          <Button
-            type="button"
-            variant="primary"
-            aria-label={playing ? "Pause music" : "Play music"}
-            onClick={() => {
-              if (playing) {
-                audio.current?.pause();
-                remember({ paused: true });
-              } else {
-                if (audio.current?.error) {
-                  audio.current.removeAttribute("src");
-                  audio.current.load();
-                }
-                void play(true);
+      <Suspense fallback={musicTrigger}>
+        {controlsLoaded ? (
+          <MusicControls
+            expanded={expanded}
+            setExpanded={setExpanded}
+            playing={playing}
+            failure={failure}
+            title={settings.title}
+            volume={volume}
+            onPlay={() => {
+              if (audio.current?.error) {
+                audio.current.removeAttribute("src");
+                audio.current.load();
               }
+              void play(true);
             }}
-          >
-            {playing ? (
-              <Pause aria-hidden="true" />
-            ) : (
-              <Play aria-hidden="true" />
-            )}
-            {playing ? "Pause music" : "Play music"}
-          </Button>
-          <div className={styles.volume}>
-            {volume === 0 ? (
-              <VolumeX aria-hidden="true" size={18} />
-            ) : (
-              <Volume2 aria-hidden="true" size={18} />
-            )}
-            <label htmlFor="garden-music-volume" className="sr-only">
-              Music volume
-            </label>
-            <input
-              id="garden-music-volume"
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={volume}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setVolume(next);
-                remember({ volume: next });
-              }}
-            />
-          </div>
-          {!playing && <small>Tap play to listen.</small>}
-          {failure && <small role="status">{failure}</small>}
-        </PopoverContent>
-      </Popover>
+            onPause={() => {
+              audio.current?.pause();
+              remember({ paused: true });
+            }}
+            onVolume={(next) => {
+              setVolume(next);
+              remember({ volume: next });
+            }}
+          />
+        ) : (
+          musicTrigger
+        )}
+      </Suspense>
     </aside>
   );
   return (

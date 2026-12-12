@@ -14,6 +14,47 @@ registerHooks({
 });
 const { proxy } = await import("../../src/proxy.ts");
 
+test("internal rendered cache URLs cannot be requested directly, even encoded or disabled", async () => {
+  for (const path of [
+    "/public-cache/1",
+    "/public%2Dcache/1/garden",
+    "/%70ublic-cache/1/category/anniversary",
+    "/public-cache",
+  ]) {
+    const response = await proxy(new NextRequest("https://garden.test" + path));
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+  }
+});
+
+test("public revision outages fail closed and authenticated requests bypass rendered cache", async () => {
+  const before = {
+    database: process.env.DATABASE_URL,
+    enabled: process.env.GARDEN_PUBLIC_CACHE,
+  };
+  try {
+    process.env.DATABASE_URL = "postgres://invalid:invalid@127.0.0.1:1/invalid";
+    process.env.GARDEN_PUBLIC_CACHE = "1";
+    const authed = await proxy(
+      new NextRequest("https://garden.test/garden", {
+        headers: { cookie: "session=secret" },
+      }),
+    );
+    assert.equal(authed.headers.get("x-middleware-next"), "1");
+    // Missing configuration disables writes and takes the original dynamic path.
+    delete process.env.DATABASE_URL;
+    const disabled = await proxy(new NextRequest("https://garden.test/garden"));
+    assert.equal(disabled.headers.get("x-middleware-next"), "1");
+  } finally {
+    for (const [name, value] of [
+      ["DATABASE_URL", before.database],
+      ["GARDEN_PUBLIC_CACHE", before.enabled],
+    ])
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+  }
+});
+
 test("image permission outages fail closed even when new CDN writes are disabled", async () => {
   const previousDatabase = process.env.DATABASE_URL;
   const previousCache = process.env.GARDEN_MEDIA_CDN_CACHE;
