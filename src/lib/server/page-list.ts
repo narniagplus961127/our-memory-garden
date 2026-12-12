@@ -4,6 +4,7 @@ import type { PageCardData } from "../pages";
 import type { PageCard } from "../organization";
 import { pageListSize, type PageListQuery } from "../page-list";
 import type { Category } from "../organization";
+import { publicRead, publicRevision, publicCacheEnabled } from "./public-cache";
 
 export async function adminPageBatch(query: PageListQuery) {
   const sql = database();
@@ -59,6 +60,12 @@ export async function publicPageBatch(
 }
 
 export async function publicGardenFacets() {
+  return publicCacheEnabled()
+    ? cachedGardenFacets(await publicRevision())
+    : readPublicGardenFacets();
+}
+const cachedGardenFacets = publicRead("garden-facets", readPublicGardenFacets);
+async function readPublicGardenFacets() {
   const sql = database();
   const [years, categories] = await Promise.all([
     sql<

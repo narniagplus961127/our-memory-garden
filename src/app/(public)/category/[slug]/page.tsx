@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { categories, categoryBySlug } from "@/lib/server/categories";
+import { publicCategories, categoryBySlug } from "@/lib/server/categories";
 import { publicPageBatch } from "@/lib/server/page-list";
 import { ListPagination } from "@/components/list-pagination";
 import { readPageListQuery, type PageSearchParams } from "@/lib/page-list";
@@ -50,7 +50,7 @@ async function CategoryContent({
   // Category listings are public even when an administrator is signed in.
   const [{ cards, more }, list] = await Promise.all([
     publicPageBatch(page, category.id),
-    categories(),
+    publicCategories(),
   ]);
   const ancestors = categoryPath(category, list).slice(0, -1);
   return (

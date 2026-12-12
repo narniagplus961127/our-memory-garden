@@ -10,6 +10,7 @@ await swc.loadBindings();
 const sourceRoot = new URL("../../src/", import.meta.url);
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "next/cache") return next("next/cache.js", context);
     let url;
     if (specifier.startsWith("@/"))
       url = new URL(specifier.slice(2), sourceRoot);

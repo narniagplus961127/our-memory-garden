@@ -21,11 +21,13 @@ export async function GardenContent({
   pageId,
   history,
   pageDate,
+  anonymous = false,
 }: {
   data: PageData;
   pageId: string;
   history?: number;
   pageDate?: string | null;
+  anonymous?: boolean;
 }) {
   const leading = leadingPagePhoto(data);
   if (leading) {
@@ -37,7 +39,7 @@ export async function GardenContent({
       fetchPriority: "high",
     });
   }
-  const administrator = await currentAdministrator();
+  const administrator = anonymous ? null : await currentAdministrator();
   async function resolve(blocks: PageBlock[]): Promise<PageBlock[]> {
     return Promise.all(
       blocks.map(async (block) => {

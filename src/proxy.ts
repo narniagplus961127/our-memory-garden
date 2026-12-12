@@ -6,10 +6,97 @@ import {
   mediaGateProof,
 } from "@/lib/server/media-cdn";
 import { limitRequest } from "@/lib/server/request-rate-limit";
+import {
+  canCachePublicRequest,
+  cacheablePublicPath,
+  publicCachePath,
+  publicCachePrefix,
+} from "@/lib/public-cache-path";
+import {
+  publicCacheEnabled,
+  publicRevision,
+  publicCacheHeader,
+  publicCacheProof,
+  validPublicCacheProof,
+} from "@/lib/server/public-cache";
 
 // This must remain in front of the CDN even when new cache writes are disabled.
 // Revoked public copies may still be cached, but must never bypass this check.
 export async function proxy(request: NextRequest) {
+  let decodedPath = request.nextUrl.pathname;
+  try {
+    decodedPath = decodeURIComponent(decodedPath);
+  } catch {
+    /* Invalid URLs cannot reach the internal cache route. */
+  }
+  if (
+    decodedPath === "/public-cache" ||
+    decodedPath.startsWith(publicCachePrefix)
+  ) {
+    const [, , revision, ...segments] = decodedPath.split("/");
+    const path = "/" + segments.join("/");
+    if (
+      publicCacheEnabled() &&
+      cacheablePublicPath(path) &&
+      !request.headers.get("cookie") &&
+      !request.headers.has("authorization") &&
+      validPublicCacheProof(
+        request.headers.get(publicCacheHeader),
+        revision,
+        path,
+      )
+    ) {
+      try {
+        if (revision === (await publicRevision())) {
+          const clean = new Headers(request.headers);
+          clean.delete(publicCacheHeader);
+          return NextResponse.next({ request: { headers: clean } });
+        }
+      } catch {
+        /* Fail closed rather than serve an old render. */
+      }
+    }
+    return NextResponse.json(
+      { error: "Page not found." },
+      {
+        status: 404,
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
+  }
+  if (!decodedPath.startsWith("/api/media/")) {
+    if (cacheablePublicPath(request.nextUrl.pathname)) {
+      const limited = limitRequest(request, "public-page", 180);
+      if (limited) return limited;
+    }
+    if (!publicCacheEnabled() || !canCachePublicRequest(request))
+      return NextResponse.next();
+    try {
+      const destination = request.nextUrl.clone();
+      const revision = await publicRevision();
+      const incoming = new Headers(request.headers);
+      incoming.set(
+        publicCacheHeader,
+        publicCacheProof(revision, destination.pathname),
+      );
+      destination.pathname = publicCachePath(revision, destination.pathname);
+      return NextResponse.rewrite(destination, {
+        request: { headers: incoming },
+      });
+    } catch {
+      // No old public response may escape if its live revision cannot be read.
+      return NextResponse.json(
+        { error: "The garden is temporarily unavailable. Try again." },
+        {
+          status: 503,
+          headers: {
+            "Cache-Control": "private, no-store",
+            "Vercel-CDN-Cache-Control": "no-store",
+          },
+        },
+      );
+    }
+  }
   const incoming = new Headers(request.headers);
   incoming.delete(mediaGateHeader);
   let id: string, kind: string;
@@ -67,4 +154,11 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ["/api/media/:id/:kind"] };
+export const config = {
+  matcher: [
+    "/api/media/:id/:kind",
+    // Include encoded spellings of the internal route, too. Public assets and
+    // APIs outside the existing photo gate do not need this extra invocation.
+    "/((?!api/|_next/|brand/|fonts/|icon|apple-icon|robots.txt|sitemap.xml).*)",
+  ],
+};

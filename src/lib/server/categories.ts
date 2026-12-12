@@ -7,6 +7,7 @@ import { addressFromTitle, validSlug } from "../page-address";
 import { cloneName, cloneSlug } from "./clone-name";
 import type postgres from "postgres";
 import { readAdminListOrder, saveAdminListOrder } from "./admin-list-order";
+import { publicRead, publicRevision, publicCacheEnabled } from "./public-cache";
 
 // Serialize changes to the tree so concurrent moves cannot create a cycle.
 async function lockCategories(sql: postgres.TransactionSql) {
@@ -21,6 +22,13 @@ export async function categories(
   return sql<
     Category[]
   >`select id,name,slug,parent_id from page_categories order by lower(name),id`;
+}
+
+const cachedPublicCategories = publicRead("categories", () => categories());
+export async function publicCategories() {
+  return publicCacheEnabled()
+    ? cachedPublicCategories(await publicRevision())
+    : categories();
 }
 
 async function categoryTree(sql: postgres.TransactionSql) {
@@ -121,6 +129,11 @@ export async function categoryById(
 }
 export async function categoryBySlug(slug: string) {
   if (!validSlug(slug)) return null;
+  if (publicCacheEnabled())
+    return (
+      (await publicCategories()).find((category) => category.slug === slug) ??
+      null
+    );
   const [category] = await database()<
     Category[]
   >`select id,name,slug,parent_id from page_categories where slug=${slug}`;
