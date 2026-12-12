@@ -10,8 +10,9 @@ import {
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { displayPhotoUrl, responsivePhotoSources } from "@/lib/media";
 import { photoDescription } from "@/lib/photo-description";
+import { maxPhotoZoom, zoomPhotoAt } from "@/lib/photo-viewer-zoom";
 import { Modal } from "./modal";
-import { PhotoImage } from "./photo-image";
+import { PhotoViewerImage } from "./photo-viewer-image";
 import { Button } from "./ui/button";
 
 export type ViewerPhoto = {
@@ -24,16 +25,18 @@ export type ViewerPhoto = {
 type Point = { x: number; y: number };
 type Frame = Point & { zoom: number };
 const fitted: Frame = { x: 0, y: 0, zoom: 1 };
-const maxZoom = 4;
+const maxZoom = maxPhotoZoom;
 
 function ZoomablePhoto({
   photo,
   alt,
   move,
+  loadingNext,
 }: {
   photo: ViewerPhoto;
   alt: string;
   move: (direction: -1 | 1) => void;
+  loadingNext?: boolean;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
@@ -71,14 +74,11 @@ function ZoomablePhoto({
     width && height
       ? Math.min(viewport.width, (viewport.height * width) / height)
       : viewport.width;
-  const imageSource =
-    frame.zoom > 1 || zoomRequested
-      ? { src: displayPhotoUrl(photo.photoId) }
-      : responsivePhotoSources(
-          photo.photoId,
-          Math.ceil(fittedWidth) + "px",
-          photo.width,
-        );
+  const imageSource = responsivePhotoSources(
+    photo.photoId,
+    Math.ceil(fittedWidth) + "px",
+    photo.width,
+  );
 
   function constrain(zoom: number, x: number, y: number) {
     zoom = Math.max(1, Math.min(maxZoom, zoom));
@@ -97,10 +97,62 @@ function ZoomablePhoto({
     };
   }
   function changeZoom(delta: number) {
-    setFrame((current) =>
-      constrain(current.zoom + delta, current.x, current.y),
-    );
+    setFrame((current) => fitFrame(zoomPhotoAt(current, current.zoom + delta)));
   }
+  function fitFrame(next: Frame) {
+    return constrain(next.zoom, next.x, next.y);
+  }
+  function relativePoint(point: Point) {
+    const box = stage.current!.getBoundingClientRect();
+    return {
+      x: point.x - box.left - box.width / 2,
+      y: point.y - box.top - box.height / 2,
+    };
+  }
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const dialog = element.closest('[role="dialog"]');
+    function wheel(event: WheelEvent) {
+      if (!event.deltaY || pointers.current.size) return;
+      event.preventDefault();
+      const unit =
+        event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? element!.clientHeight
+            : 1;
+      const delta = Math.max(-100, Math.min(100, event.deltaY * unit));
+      const point = relativePoint({ x: event.clientX, y: event.clientY });
+      setFrame((current) =>
+        fitFrame(
+          zoomPhotoAt(current, current.zoom * Math.exp(-delta * 0.002), point),
+        ),
+      );
+    }
+    function key(event: Event) {
+      const keyboard = event as KeyboardEvent;
+      const target = keyboard.target as Element | null;
+      if (
+        keyboard.defaultPrevented ||
+        keyboard.ctrlKey ||
+        keyboard.metaKey ||
+        keyboard.altKey ||
+        target?.closest('input, textarea, select, [contenteditable="true"]')
+      )
+        return;
+      if (!["+", "=", "-", "0"].includes(keyboard.key)) return;
+      keyboard.preventDefault();
+      if (keyboard.key === "0") setFrame(fitted);
+      else changeZoom(keyboard.key === "-" ? -0.5 : 0.5);
+    }
+    element.addEventListener("wheel", wheel, { passive: false });
+    dialog?.addEventListener("keydown", key);
+    return () => {
+      element.removeEventListener("wheel", wheel);
+      dialog?.removeEventListener("keydown", key);
+    };
+  }, [photo.width, photo.height]);
   function hold(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     const point = { x: event.clientX, y: event.clientY };
@@ -129,10 +181,19 @@ function ZoomablePhoto({
       const after = Math.hypot(next.x - other.x, next.y - other.y);
       if (before > 0)
         setFrame((current) =>
-          constrain(
-            (current.zoom * after) / before,
-            current.x + dx / 2,
-            current.y + dy / 2,
+          fitFrame(
+            zoomPhotoAt(
+              current,
+              (current.zoom * after) / before,
+              relativePoint({
+                x: (previous.x + other.x) / 2,
+                y: (previous.y + other.y) / 2,
+              }),
+              relativePoint({
+                x: (next.x + other.x) / 2,
+                y: (next.y + other.y) / 2,
+              }),
+            ),
           ),
         );
     } else {
@@ -168,22 +229,23 @@ function ZoomablePhoto({
         onPointerUp={release}
         onPointerCancel={(event) => release(event, true)}
         onLostPointerCapture={(event) => release(event, true)}
-        onDoubleClick={() =>
+        onDoubleClick={(event) => {
+          const point = relativePoint({ x: event.clientX, y: event.clientY });
           setFrame((current) =>
-            current.zoom > 1 ? fitted : constrain(2, 0, 0),
-          )
-        }
+            current.zoom > 1
+              ? fitted
+              : fitFrame(zoomPhotoAt(current, 2, point)),
+          );
+        }}
       >
         {viewport.width > 0 && (
-          <PhotoImage
-            {...imageSource}
+          <PhotoViewerImage
+            source={imageSource}
+            detailSrc={displayPhotoUrl(photo.photoId)}
+            detailRequested={zoomRequested || frame.zoom > 1}
+            loadingNext={loadingNext}
             alt={alt}
-            draggable={false}
-            onLoad={(event) => {
-              const size = {
-                width: event.currentTarget.naturalWidth,
-                height: event.currentTarget.naturalHeight,
-              };
+            onDimensions={(size) => {
               imageSize.current = size;
               setDimensions((current) =>
                 current?.width === size.width && current?.height === size.height
@@ -203,6 +265,8 @@ function ZoomablePhoto({
           variant="outline"
           size="icon"
           aria-label="Zoom out"
+          aria-keyshortcuts="-"
+          title="Zoom out (−)"
           disabled={frame.zoom <= 1}
           onClick={() => changeZoom(-0.5)}
         >
@@ -213,6 +277,8 @@ function ZoomablePhoto({
           variant="outline"
           size="icon"
           aria-label="Reset zoom"
+          aria-keyshortcuts="0"
+          title="Reset zoom (0)"
           className="photo-lightbox-zoom-value"
           disabled={frame.zoom <= 1}
           onClick={() => setFrame(fitted)}
@@ -224,6 +290,8 @@ function ZoomablePhoto({
           variant="outline"
           size="icon"
           aria-label="Zoom in"
+          aria-keyshortcuts="= Shift+="
+          title="Zoom in (+) · Scroll or pinch over the photo"
           disabled={frame.zoom >= maxZoom}
           onClick={() => changeZoom(0.5)}
         >
@@ -286,10 +354,11 @@ export function PhotoViewer({
     >
       <div className="photo-lightbox-stage">
         <ZoomablePhoto
-          key={navigation?.index ?? photo.photoId}
+          key={`${navigation?.index ?? ""}:${photo.photoId}`}
           photo={photo}
           alt={alt}
           move={move}
+          loadingNext={navigation?.loading}
         />
         {navigation && (
           <>

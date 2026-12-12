@@ -20,6 +20,8 @@ Cards use a 240 ms eased lift; shadow changes are not interpolated every frame. 
 
 The live together timer clears its scheduled tick when the document is hidden and resumes from the current time without replaying missed ticks. This adds no polling, animation dependency or data request.
 
+The photo viewer keeps its fitted preview visible beneath a sharper image, requested only after zooming. A small loading badge covers initial, sharper-image and next-photo waits; failed sharper images leave the preview usable and offer an explicit retry. Wheel zoom, double-click and touch pinch use a shared anchor calculation, bounded to 100–400%. The +/− and 0 shortcuts zoom/reset within the dialog; browser modifier shortcuts and editable fields are left alone. Wheel handling is non-passive only on the photo surface and is removed when the viewer closes. Direct pan/pinch avoids transition lag, while discrete controls and image detail fades respect reduced motion.
+
 ## Implementation
 
 - Tokens: `src/lib/garden-colours.ts`.
