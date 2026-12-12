@@ -39,3 +39,16 @@ font sizes across desktop, tablet and mobile, including administration.
   authorize it or change the firewall.
 - No new critical functional issue is established by this scoped review; private
   administrator workflows were not exercised using production credentials.
+- Anonymous live checks confirm Home/Garden cache HIT, pages/media APIs 401 with
+  private/no-store and `/admin` 307 to `/login`.
+
+## Delivery
+
+- PR #120 merged implementation `db446cd1c8863af2fc06cc55e3055d5e47292f59`
+  as `1093145c705aaccd80eaba52825cdb9050285483`. Vercel deployment
+  `dpl_HpLSwsP4iyPcSqSou4dQEANXkaJJ` is READY on the canonical domain.
+- Live Garden measurements match the intended desktop/tablet/mobile sizes.
+  Mobile menu labels are 22px; sign-in fields remain enabled and 16px after
+  hydration, with 44px buttons and no overflow. Public menu/sign-in navigation
+  works and the browser recorded no console errors.
+- Temporary fixture stopped/removed, review tabs closed and viewport reset.
