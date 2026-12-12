@@ -766,6 +766,49 @@ h2 {
 .photo-lightbox .photo-lightbox-zoom-value {
   border-radius: 8px;
 }
+.photo-lightbox-pan > :is(img, .photo-unavailable) {
+  grid-area: 1 / 1;
+}
+.photo-lightbox-detail {
+  pointer-events: none;
+}
+.photo-lightbox-loading,
+.photo-lightbox-detail-error {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--garden-forest);
+  color: var(--garden-surface);
+  font: 14px/1.4 var(--font-body);
+  text-align: center;
+  pointer-events: none;
+}
+.photo-lightbox-loading::before {
+  content: "";
+  flex: 0 0 14px;
+  height: 14px;
+  border: 2px solid #ffffff50;
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+.photo-lightbox-detail-error {
+  flex-direction: column;
+  pointer-events: auto;
+}
+.photo-lightbox .photo-lightbox-detail-error button[data-slot="button"] {
+  border-radius: 8px;
+  padding-inline: 12px;
+}
 
 @media (hover: hover) and (pointer: fine) {
   .photo-lightbox button[data-slot="button"]:hover:not(:disabled) {
@@ -833,7 +876,12 @@ h2 {
     animation: garden-photo-reveal 240ms var(--garden-motion-ease);
   }
   .photo-lightbox-pan[data-interacting="false"] > img {
-    transition: transform 220ms var(--garden-motion-ease);
+    transition:
+      transform 220ms var(--garden-motion-ease),
+      opacity 160ms ease-out;
+  }
+  .photo-lightbox-loading::before {
+    animation: garden-photo-loading 800ms linear infinite;
   }
   :is(.garden-page-card, .template-card, .photo-grid-tile) {
     /* Shadows change once on hover; only the composited lift is interpolated. */
@@ -866,6 +914,11 @@ h2 {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+@keyframes garden-photo-loading {
+  to {
+    rotate: 360deg;
   }
 }
 @keyframes garden-menu-open {

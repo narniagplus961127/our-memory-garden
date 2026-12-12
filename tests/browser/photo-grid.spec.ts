@@ -470,13 +470,21 @@ test("add a Photo grid, select photos, reorder and open the website viewer", asy
       path: info.outputPath("photo-grid-fullscreen.png"),
     });
     await viewer.getByRole("button", { name: "Zoom in" }).click();
-    await expect(viewer.locator("img")).toHaveAttribute("src", /\/display$/);
-    await expect(viewer.locator("img")).not.toHaveAttribute("srcset");
+    await expect(viewer.locator(".photo-lightbox-detail")).toHaveAttribute(
+      "src",
+      /\/display$/,
+    );
+    await expect(viewer.locator(".photo-lightbox-detail")).not.toHaveAttribute(
+      "srcset",
+    );
     await expect(viewer.getByRole("button", { name: "Reset zoom" })).toHaveText(
       "150%",
     );
     await viewer.getByRole("button", { name: "Reset zoom" }).click();
-    await expect(viewer.locator("img")).toHaveAttribute("src", /\/display$/);
+    await expect(viewer.locator(".photo-lightbox-detail")).toHaveAttribute(
+      "src",
+      /\/display$/,
+    );
     const next = viewer.getByRole("button", { name: "Next photo" });
     const pan = (await viewer.locator(".photo-lightbox-pan").boundingBox())!;
     const nextBox = (await next.boundingBox())!;

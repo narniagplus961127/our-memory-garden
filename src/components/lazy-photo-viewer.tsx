@@ -23,8 +23,10 @@ export function PhotoViewer(props: ComponentProps<typeof Viewer>) {
           returnFocus={props.trigger}
           className="photo-lightbox"
         >
-          <div className="photo-lightbox-stage" role="status">
-            Loading photo…
+          <div className="photo-lightbox-stage">
+            <div className="photo-lightbox-loading" role="status">
+              Loading photo…
+            </div>
           </div>
         </Modal>
       }
