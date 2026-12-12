@@ -12,6 +12,10 @@ import {
 } from "@/lib/music";
 import styles from "./garden-music.module.css";
 import { musicControlsHost } from "./music-slot";
+import {
+  startMusicAutoplay,
+  type MusicPlaybackResult,
+} from "@/lib/music-autoplay";
 
 type Preferences = { paused?: boolean; volume?: number };
 const preferenceKey = "garden-music-v1";
@@ -90,25 +94,26 @@ export function GardenMusic() {
   }, [publicPage]);
 
   const play = useCallback(
-    async (manual = false) => {
+    async (manual = false): Promise<MusicPlaybackResult> => {
       const element = audio.current;
-      if (!element) return;
+      if (!element) return "failed";
       setFailure("");
       // Keep preload="none" until playback is actually requested.
       if (settings?.trackId) prepareMusicTrack(element, settings.trackId);
       if (manual) remember({ paused: false });
       try {
         await element.play();
+        return "playing";
       } catch (error) {
         if (
           element !== audio.current ||
           (error instanceof DOMException && error.name === "AbortError")
         )
-          return;
-        if (!(
-          error instanceof DOMException && error.name === "NotAllowedError"
-        ))
-          setFailure("Music is unavailable. Tap play to retry.");
+          return "failed";
+        if (error instanceof DOMException && error.name === "NotAllowedError")
+          return "blocked";
+        setFailure("Music is unavailable. Tap play to retry.");
+        return "failed";
       }
     },
     [settings?.trackId],
@@ -123,8 +128,16 @@ export function GardenMusic() {
   useEffect(() => {
     const element = audio.current;
     if (!ready || !element) return;
-    if (preferences().paused !== true) void play();
-    return () => element.pause();
+    const stopAutoplay = startMusicAutoplay({
+      target: document,
+      play,
+      isPaused: () => preferences().paused === true,
+      isPlaying: () => !element.paused,
+    });
+    return () => {
+      stopAutoplay();
+      element.pause();
+    };
   }, [ready, play]);
 
   useEffect(() => {
