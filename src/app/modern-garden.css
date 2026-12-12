@@ -10,9 +10,20 @@
   --garden-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --garden-copy-gap: 16px;
   --garden-section-gap: 48px;
+  --body-font-size: 15px;
+  --control-font-size: 15px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 19px;
+  --text-2xl: 23px;
+  --text-3xl: 28px;
+  --text-4xl: 34px;
+  /* Keep rem-based control sizes/spacing stable while refining typography. */
+  font-size: 16px;
 }
 body {
   background: var(--garden-page);
+  font-size: var(--body-font-size);
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
@@ -34,6 +45,21 @@ h1,
 h2 {
   letter-spacing: -0.025em;
   text-wrap: balance;
+}
+h1 {
+  font-size: 42px;
+}
+h2 {
+  font-size: 28px;
+}
+h3 {
+  font-size: 23px;
+}
+h4 {
+  font-size: 19px;
+}
+.garden-document h1 {
+  font-size: clamp(30px, 3.8vw, 52px);
 }
 .public-page,
 .garden-document {
@@ -170,7 +196,7 @@ h2 {
   box-shadow: 0 3px 16px #304c4006;
 }
 .brand {
-  font-size: 24px;
+  font-size: 23px;
   line-height: 1.25;
   min-width: 0;
 }
@@ -231,7 +257,7 @@ h2 {
 }
 .garden-footer > small {
   padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
 }
 .garden-dashboard-fab[data-slot="button"] {
@@ -300,7 +326,7 @@ h2 {
 }
 .website-menu .website-menu-header h2 {
   font-family: var(--font-heading);
-  font-size: clamp(32px, 3.5vw, 46px);
+  font-size: clamp(30px, 3.3vw, 44px);
   color: var(--garden-forest);
 }
 .website-menu-divider {
@@ -333,7 +359,7 @@ h2 {
   min-height: 68px;
   padding: 16px 36px;
   font-family: var(--font-heading);
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.35;
   color: var(--garden-forest);
   text-align: center;
@@ -357,7 +383,7 @@ h2 {
 }
 .website-menu .public-submenu .public-menu-action {
   min-height: 52px;
-  font-size: 21px;
+  font-size: 20px;
 }
 .website-menu .public-submenu a {
   color: var(--garden-muted);
@@ -423,7 +449,7 @@ h2 {
   padding: 10px 12px;
   gap: 8px;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.5;
   color: var(--garden-forest);
@@ -449,7 +475,7 @@ h2 {
 
 /* Photo-led cards; the inner wrapper remains for shared loading dimensions. */
 .garden-page-card {
-  --card-title-size: 26px;
+  --card-title-size: 24px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -520,7 +546,7 @@ h2 {
   -webkit-line-clamp: 3;
   overflow: hidden;
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.6;
 }
 @media (min-width: 761px) and (max-width: 1023px) {
@@ -645,7 +671,7 @@ h2 {
 }
 .admin-sidebar .brand {
   padding-inline: 12px;
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.25;
 }
 .admin-sidebar .brand img {
@@ -671,7 +697,7 @@ h2 {
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
   text-decoration: none;
 }
 .admin-sidebar nav .admin-sign-out,
@@ -709,7 +735,7 @@ h2 {
   box-shadow: var(--garden-elevation);
 }
 .garden-welcome h1 {
-  font-size: clamp(30px, 3vw, 42px);
+  font-size: clamp(28px, 2.8vw, 40px);
   margin-bottom: 16px;
 }
 .garden-welcome + .overview-pages {
@@ -723,7 +749,7 @@ h2 {
 }
 .admin-list-copy strong {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -1014,6 +1040,12 @@ h2 {
   }
 }
 @media (max-width: 760px) {
+  h1 {
+    font-size: 30px;
+  }
+  h2 {
+    font-size: 24px;
+  }
   .public-header {
     padding-block: 12px;
     padding-inline: max(16px, env(safe-area-inset-left))
@@ -1023,7 +1055,7 @@ h2 {
   }
   .public-header .brand {
     flex: 1;
-    font-size: 19px;
+    font-size: 18px;
     line-height: 1.2;
     gap: 8px;
   }
@@ -1043,7 +1075,7 @@ h2 {
     padding: 18px;
   }
   .garden-page-card {
-    --card-title-size: 24px;
+    --card-title-size: 22px;
   }
   .admin-main {
     padding: 32px 20px;
@@ -1071,7 +1103,7 @@ h2 {
     right: max(16px, env(safe-area-inset-right));
   }
   .website-menu .public-menu-items > li > .public-menu-action {
-    font-size: 24px;
+    font-size: 22px;
     min-height: 60px;
   }
   .media-search {
@@ -1080,6 +1112,10 @@ h2 {
   }
 }
 @media (max-width: 1023px) {
+  :root {
+    /* Preserve readable fields and avoid focus-induced zoom on phones. */
+    --control-font-size: 16px;
+  }
   .public-header .garden-dashboard-fab {
     position: static;
     width: 44px;

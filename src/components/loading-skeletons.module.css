@@ -92,7 +92,7 @@
 }
 .cardTitle {
   width: 80%;
-  height: calc(var(--card-title-size, 26px) * 2.6);
+  height: calc(var(--card-title-size, 24px) * 2.6);
 }
 .mediaTitle {
   width: 80%;
@@ -242,10 +242,5 @@
   }
   .editorBar > .title {
     flex: 1;
-  }
-}
-@media (max-width: 760px) {
-  .cardTitle {
-    height: 32px;
   }
 }

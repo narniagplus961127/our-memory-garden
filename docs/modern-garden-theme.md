@@ -16,6 +16,14 @@ Full-width cover images in containers at least 1000 px wide use a 16:9 banner pr
 
 The menu highlights exact current links, enclosing path sections and ancestors of nested current links in sage. Enclosing sections do not claim `aria-current="page"`. Photo zoom actions share one translucent toolbar with 44 px minimum controls; its taller frame is included in the reserved image/action spacing. These refinements add no animation library, image fetch or layout-observing JavaScript.
 
+Default typography was refined on 12 December 2026: body copy is 15 px, general
+headings and menu text are approximately 5–8% smaller, and card titles are 24 px
+on desktop/tablet and 22 px on mobile. Root rem remains 16 px so control sizes,
+spacing and icons are not scaled down. Form fields remain 16 px below 1024 px.
+Small metadata stays readable; explicitly authored editor sizes retain their
+values. Mobile card skeletons now reserve the same two-line title height as the
+finished cards.
+
 ## Motion and performance
 
 Photo and block reveals share one IntersectionObserver per browser document. They begin just before entering the viewport, use opacity only and leave initial in-view content visible immediately. Keyboard focus reveals pending content immediately; switching to reduced motion clears pending fades. Observers and listeners are released after reveal or unmount.
