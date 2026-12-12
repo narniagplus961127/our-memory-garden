@@ -51,3 +51,23 @@ defer optional public controls, and enforce conservative media abuse limits.
   may create a temporary share link and expand access. No alternative grant or
   bypass was attempted. Explicit permission for that share link is needed before
   the WAF blocking rehearsal and production enforcement can be completed.
+
+## Delivered
+
+- PR #119 merged as `d92a6b2a6d9b403e1af4adf0c155c36d30a9d802`.
+  Production `dpl_rzvyhp7uPh4Aj7NAG6snWAAqoose` is READY at that SHA on the
+  canonical domain. Hosted Home and Garden both return MISS→HIT; a cookie-bearing
+  request stays private/no-store. Normal and encoded direct cache URLs return
+  404, and admission headers are absent from responses.
+- All three measured display-copy replacements applied successfully, reducing
+  their combined display size from 6,087,980 to 3,477,232 bytes (about 43%). Their
+  public HEAD requests return 200 with replacement-key ETags. Originals and old
+  copies are unchanged. Existing cached bytes can persist until normal expiry.
+- Browser checks cover cached Garden→event navigation locally and live
+  Home→menu→Garden→His Birthday 2025. The deferred music panel opens, retained
+  volume/pause settings are correct, and no console errors occurred. Local
+  playback also continued during cached navigation. Temporary tabs closed.
+- Local database was stopped gracefully and both application/storage helpers
+  stopped. No physical-phone performance benchmark or new Lighthouse score is
+  claimed. The preview remains available for the pending WAF rehearsal; no
+  share link was created and production media WAF remains in Log mode.
