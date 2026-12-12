@@ -12,6 +12,10 @@ The full-screen menu retains scrolling, nested navigation, keyboard dismissal, f
 
 Cards, administration lists, dialogs and form controls use shared rounded corners and forest/sage states. Existing minimum touch targets and focus indicators remain available. Hover lifts apply only to fine pointers with reduced motion disabled. No route transition animation is added.
 
+Full-width cover images in containers at least 1000 px wide use a 16:9 banner proportion, retaining saved height ceilings and desktop/mobile focal points. Narrow images, contain mode and mobile crops retain their existing framing. Cover skeletons follow the widescreen proportion. Page cards reserve two title lines, align dates and use 14 px metadata; their placeholders follow the same responsive title height. Default text/heading/section spacing uses a quieter shared rhythm while inline authored spacing takes precedence.
+
+The menu highlights exact current links, enclosing path sections and ancestors of nested current links in sage. Enclosing sections do not claim `aria-current="page"`. Photo zoom actions share one translucent toolbar with 44 px minimum controls; its taller frame is included in the reserved image/action spacing. These refinements add no animation library, image fetch or layout-observing JavaScript.
+
 ## Motion and performance
 
 Photo and block reveals share one IntersectionObserver per browser document. They begin just before entering the viewport, use opacity only and leave initial in-view content visible immediately. Keyboard focus reveals pending content immediately; switching to reduced motion clears pending fades. Observers and listeners are released after reveal or unmount.

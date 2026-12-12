@@ -36,6 +36,13 @@ function NavigationItem({
     toggle = useRef<HTMLButtonElement>(null);
   const children = items.filter((child) => child.parentId === item.id);
   const current = isCurrentLink(item.href, pathname);
+  const sectionPath = item.href.split(/[?#]/, 1)[0].replace(/\/+$/, "");
+  const inSection =
+    !current &&
+    sectionPath.startsWith("/") &&
+    !sectionPath.startsWith("//") &&
+    sectionPath.length > 0 &&
+    pathname.startsWith(sectionPath + "/");
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) {
@@ -48,6 +55,7 @@ function NavigationItem({
     <li
       ref={row}
       className={children.length ? "has-submenu" : undefined}
+      data-current-ancestor={currentAncestors.has(item.id) || undefined}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -65,6 +73,7 @@ function NavigationItem({
         className="public-menu-action"
         href={item.href}
         aria-current={current ? "page" : undefined}
+        data-active-section={inSection || undefined}
         target={item.openInNewTab ? "_blank" : undefined}
         rel={item.openInNewTab ? "noopener" : undefined}
         aria-description={item.openInNewTab ? "Opens in a new tab" : undefined}
