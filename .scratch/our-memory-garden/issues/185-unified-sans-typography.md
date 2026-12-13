@@ -31,3 +31,12 @@ to 36,932 bytes. Existing authored styles retain precedence; no content is rewri
 Admin/editor responsive visuals used a local style fixture rather than an
 authenticated production editing session. Chinese glyphs use native fallbacks.
 Cursive remains an optional authored accent; no new text or accent font is added.
+
+## Production delivery
+
+PR #123 merged as `83517514d531c4c121b4a9d95cad4772a8709418`.
+Deployment `dpl_7DtqqE6kjHTZiSkk8nHofwSeBAed` is READY at the canonical website.
+Live Home, mobile menu and Garden confirmed DM Sans / weight 500 on headings,
+navigation and cards, no horizontal overflow and no console warnings/errors.
+Only the DM Sans font URL is preloaded; Lora is absent. Menu navigation to Garden
+worked. Temporary tabs, viewport overrides and local fixture server were cleaned up.
