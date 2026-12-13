@@ -24,3 +24,7 @@ Validated with stalled fetch/body responses, parser/account isolation, and the
 real TemplateEditor mounted in a DOM fixture: recover, reload unresolved conflict,
 choose a draft, save, clear recovery and sign out. Production build/TypeScript
 and existing concurrent save/import checks are included in release validation.
+
+Released in PR #121 / production `dpl_6dWyMDS7qdzv6FgesaooV65ioEZb` on
+2026-12-13. Authenticated production content was not used as a test fixture;
+recovery and conflict behavior were exercised locally.

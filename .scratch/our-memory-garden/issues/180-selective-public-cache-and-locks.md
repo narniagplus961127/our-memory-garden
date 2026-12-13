@@ -37,6 +37,19 @@ scan or production fixture edits are needed.
 
 Production migration/release evidence is appended after deployment.
 
+## Production delivery — 2026-12-13
+
+Migration 0030 applied transactionally to the confirmed hosted garden after
+checking the exact legacy trigger/function baseline. No page content, account,
+original photo or display object was changed. PR #121 merged at
+`4bc2c403ae914af4483135255a39f576f161d007`; production deployment
+`dpl_6dWyMDS7qdzv6FgesaooV65ioEZb` is READY at that exact SHA and canonical alias.
+Anonymous public pages return 200, administrative/library/template reads remain
+protected, internal cache URLs remain 404, and report-only CSP/framing headers
+are present. A five-minute production error/fatal-log query returned no records.
+Firewall version 6 remains Log-only; ticket 183 records the separate access
+approval needed for its preview rehearsal.
+
 ## Verification notes
 
 Final production build/TypeScript passed. Nine cache/gate/read-limit runtime

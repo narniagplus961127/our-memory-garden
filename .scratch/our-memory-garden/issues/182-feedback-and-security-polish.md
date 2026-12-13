@@ -25,3 +25,9 @@ Browser-checked local desktop/mobile automatic filters, empty results and clear,
 no overflow at 390px, descriptive authentication titles and working forms. No
 captured browser errors/warnings in that sample. No paid service, automatic
 alerting or deployment gate was added.
+
+Released in PR #121 on 2026-12-13. Production mobile check confirms 14 memories,
+automatic empty results, clear filters, no horizontal overflow and the Sign In
+tab title. The sampled browser produced no captured errors/warnings; public,
+private and error HTTP responses include the report-only policy. Temporary tabs
+and viewport overrides were closed/reset, and local helpers shut down cleanly.
