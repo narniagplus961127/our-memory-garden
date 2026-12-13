@@ -42,4 +42,13 @@ Card title/skeleton reservations, explicit inline styles, mobile 16 px fields an
 
 Responsive admin/editor checks used a local style fixture, not an authenticated
 production editor session. Native Chinese glyph appearance depends on the device.
-Production delivery verification follows the merge.
+
+## Production delivery
+
+PR #122 merged as `c5ce3c269d97b5365d95bee6edff7900d7e57395`.
+Vercel deployment `dpl_JAUH9nxRDaKtVArQMgwkZ6qSYWmg` is READY at the canonical
+website. Both regular fonts returned 200 / font/woff2, matched their local hashes,
+and received `public, max-age=31536000, immutable`; homepage HTML preloads both.
+Live Home/menu and mobile Garden checked: correct font families, no horizontal
+overflow, 16 px filter fields, working menu navigation and no console warnings or
+errors. No authenticated production admin/editor visual session was performed.
