@@ -2,6 +2,7 @@ import { validatePhotoReferences } from "@/lib/server/media";
 import { validatePageReferences } from "@/lib/server/page-references";
 import { validPageData } from "@/lib/blocks";
 import { currentAdministrator } from "@/lib/server/auth";
+import { limitPublicRead } from "@/lib/server/public-read-limit";
 import { getVisiblePage, savePage } from "@/lib/server/pages";
 import {
   RequestError,
@@ -13,6 +14,8 @@ import {
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string }> };
 export async function GET(request: Request, { params }: Context) {
+  const limited = limitPublicRead(request);
+  if (limited) return limited;
   try {
     const page = await getVisiblePage(
       (await params).id,

@@ -2,7 +2,11 @@ import "server-only";
 import { database } from "./db";
 import type { Administrator } from "./pages";
 import { RequestError } from "./http";
-import { publicRead, publicRevision, publicCacheEnabled } from "./public-cache";
+import {
+  publicRead,
+  publicDataRevision,
+  publicCacheEnabled,
+} from "./public-cache";
 import {
   destinationHref,
   validDestination,
@@ -15,11 +19,9 @@ export async function readNavigation() {
   >`select items,version from garden_navigation where singleton=true`;
   return rows[0];
 }
-export async function publicNavigation(
-  revision?: string,
-): Promise<PublicMenuItem[]> {
+export async function publicNavigation(): Promise<PublicMenuItem[]> {
   if (!publicCacheEnabled()) return readPublicNavigation();
-  return cachedNavigation(revision ?? (await publicRevision()));
+  return cachedNavigation(await publicDataRevision("navigation"));
 }
 const cachedNavigation = publicRead("navigation", readPublicNavigation);
 async function readPublicNavigation(): Promise<PublicMenuItem[]> {

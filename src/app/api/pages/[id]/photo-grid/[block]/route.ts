@@ -1,6 +1,7 @@
 import { findPhotoGrid, photoGridRef } from "@/lib/photo-grid";
 import { uuid } from "@/lib/organization";
 import { currentAdministrator } from "@/lib/server/auth";
+import { limitPublicRead } from "@/lib/server/public-read-limit";
 import {
   assertSameOrigin,
   bodyJson,
@@ -21,14 +22,16 @@ const noStore = { "Cache-Control": "private, no-store" };
 const missing = () => new RequestError(404, "Photo grid not found.");
 
 export async function GET(request: Request, { params }: Context) {
+  const limited = limitPublicRead(request);
+  if (limited) return limited;
   try {
     const { id, block } = await params;
-    const admin = await currentAdministrator(request.headers);
     const query = new URL(request.url).searchParams;
     const offset = Number(query.get("offset") ?? "0");
     const history = query.get("history");
-    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 2147483647)
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000)
       throw new RequestError(400, "Invalid photo offset.");
+    const admin = await currentAdministrator(request.headers);
     if (history !== null && !admin) throw missing();
     const page =
       history === null
