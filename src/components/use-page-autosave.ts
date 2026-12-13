@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { GardenPage } from "@/lib/pages";
+import { saveRequest } from "@/lib/save-request";
 import { slotNames, slotContent, type PageBlock } from "@/lib/blocks";
 import { plainHtml } from "@/lib/rich-text";
 import { isWebUrl } from "@/lib/destinations";
@@ -192,7 +193,7 @@ export function usePageAutosave(page: GardenPage, accountId: string) {
     setError("");
     let again = false;
     try {
-      const response = await fetch("/api/pages/" + page.id, {
+      const { response, result } = await saveRequest("/api/pages/" + page.id, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -207,11 +208,6 @@ export function usePageAutosave(page: GardenPage, accountId: string) {
         throw Error(
           "The garden is temporarily unavailable. Please try saving again.",
         );
-      const result = await response.json().catch(() => {
-        throw Error(
-          "Could not confirm the save. Keep this editor open and try again.",
-        );
-      });
       if (!s.active) return;
       if (response.status === 401 || response.status === 403) {
         stop();

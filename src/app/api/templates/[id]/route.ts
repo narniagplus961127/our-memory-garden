@@ -1,6 +1,7 @@
 import { currentAdministrator } from "@/lib/server/auth";
 import {
   deletePageTemplate,
+  getPageTemplate,
   savePageTemplate,
 } from "@/lib/server/page-templates";
 import {
@@ -9,6 +10,23 @@ import {
   errorResponse,
   RequestError,
 } from "@/lib/server/http";
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    if (!(await currentAdministrator(request.headers)))
+      throw new RequestError(401, "Sign in to manage templates.");
+    const template = await getPageTemplate((await params).id);
+    if (!template) throw new RequestError(404, "Template not found.");
+    return Response.json(template, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
 
 export async function PATCH(
   request: Request,
