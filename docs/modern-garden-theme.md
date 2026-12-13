@@ -6,7 +6,7 @@ Approved on 10 December 2026. Replaces the pixel garden theme across public page
 
 Warm cream `#faf9f3`, white surfaces, pale sage `#e8ede3`, forest green `#304c40`, and muted green text. Thin borders and soft shadows frame photos; no wooden boards, torn paper, pins, fence or repeating pot artwork. A restrained botanical line drawing appears at an outer corner without reserving content space.
 
-Headings H1–H6 use Georgia and native Chinese serif fallbacks across public, account and admin pages. Body text, controls and the editor interface use the same native sans-serif stack with Chinese coverage; Puck's font token follows the shared body font. These system stacks require no font downloads, external connections or font initialization. Existing explicitly authored fonts, colours and spacing retain precedence. The root stylesheet supplies the same variables inside the editor iframe.
+Headings H1–H6, the brand and romantic titles use Lora, with Georgia and native Chinese serif fallbacks. Body text, controls and the editor interface use DM Sans with native Chinese sans-serif fallbacks; Puck's font token follows the shared body font. Both fonts are self-hosted Latin variable-weight subsets with normal and italic faces. The two regular faces total 74,720 bytes, preload in the document head and use `font-display: swap`; italics load only when used. Versioned URLs receive immutable one-year caching. No browser request goes to Google. Sources and SIL Open Font Licenses accompany the files in `public/fonts/modern-garden/`. Existing explicitly authored fonts, colours and spacing retain precedence. Shared stylesheet declarations also apply inside the editor iframe.
 
 The full-screen menu retains scrolling, nested navigation, keyboard dismissal, focus trapping and account actions. Photo Grid retains its measured masonry layout; the 4 px mount is included in the tile measurements. Photo Swiper, image zoom, counters, uploads and library selection retain their existing settings and behavior. The six-part counter remains three columns and two rows.
 
@@ -23,6 +23,15 @@ spacing and icons are not scaled down. Form fields remain 16 px below 1024 px.
 Small metadata stays readable; explicitly authored editor sizes retain their
 values. Mobile card skeletons now reserve the same two-line title height as the
 finished cards.
+
+On 13 December 2026, the smoother DM Sans/Lora pairing replaces the system-only
+fonts. Default body copy remains 15 px with a 1.65 line height, while headings use
+1.25 and gentler -0.02 em tracking. General H1 scales from 30–40 px and page-content
+H1 from 30–48 px. Card titles retain 1.3 line height and their matching two-line
+skeleton reservation. UI navigation uses 1.5 line height; controls retain their
+44 px targets and 16 px mobile/tablet field text. Rich-text paragraphs inherit
+their wrapper's line height unless explicitly authored, keeping default copy
+and editor previews in agreement. These defaults do not rewrite saved content.
 
 ## Motion and performance
 

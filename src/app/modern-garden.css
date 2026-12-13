@@ -1,8 +1,40 @@
 /* Modern Garden: one visual language for public pages, administration and Puck.
    Authored inline colours, spacing and image radii retain precedence. */
+/* Shared CSS also reaches the editor iframe. Versioned, self-hosted Latin
+   subsets keep Chinese on native fallbacks and avoid third-party font requests. */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/modern-garden/dm-sans-latin-normal-v1.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/modern-garden/dm-sans-latin-italic-v1.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/modern-garden/lora-latin-normal-v1.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/modern-garden/lora-latin-italic-v1.woff2") format("woff2");
+}
 :root {
-  --font-body: "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
-  --font-heading: Georgia, "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-body:
+    "DM Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-heading:
+    "Lora", Georgia, "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
   --puck-font-family: var(--font-body);
   --radius: 10px;
   --control-radius: 8px;
@@ -11,6 +43,7 @@
   --garden-copy-gap: 16px;
   --garden-section-gap: 48px;
   --body-font-size: 15px;
+  --body-line-height: 1.65;
   --control-font-size: 15px;
   --text-base: 15px;
   --text-lg: 17px;
@@ -23,7 +56,9 @@
 }
 body {
   background: var(--garden-page);
+  font-family: var(--font-body);
   font-size: var(--body-font-size);
+  line-height: var(--body-line-height);
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
@@ -40,14 +75,15 @@ h6,
 .template-name {
   font-family: var(--font-heading);
   font-weight: 400;
+  line-height: 1.25;
 }
 h1,
 h2 {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h1 {
-  font-size: 42px;
+  font-size: clamp(30px, 3.2vw, 40px);
 }
 h2 {
   font-size: 28px;
@@ -59,12 +95,12 @@ h4 {
   font-size: 19px;
 }
 .garden-document h1 {
-  font-size: clamp(30px, 3.8vw, 52px);
+  font-size: clamp(30px, 3.8vw, 48px);
 }
 .public-page,
 .garden-document {
   font-family: var(--font-body);
-  line-height: 1.65;
+  line-height: var(--body-line-height);
 }
 .public-page,
 .garden-document-editing {
@@ -86,7 +122,7 @@ h4 {
 }
 .garden-rich-text > p {
   max-width: 68ch;
-  line-height: 1.65;
+  line-height: inherit;
 }
 .garden-rich-text > :last-child {
   margin-bottom: 0;
@@ -698,6 +734,7 @@ h4 {
   border: 1px solid transparent;
   border-radius: 8px;
   font-size: 14px;
+  line-height: 1.5;
   text-decoration: none;
 }
 .admin-sidebar nav .admin-sign-out,
