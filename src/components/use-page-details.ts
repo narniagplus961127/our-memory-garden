@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { GardenPage } from "@/lib/pages";
+import { saveRequest } from "@/lib/save-request";
 import {
   pageCategoryIds,
   sortedCategoryIds,
@@ -226,20 +227,18 @@ export function usePageDetails(
     setError("");
     let again = false;
     try {
-      const r = await fetch("/api/pages/" + page.id + "/details", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...submitted, metadataVersion: s.version }),
-      });
+      const { response: r, result } = await saveRequest(
+        "/api/pages/" + page.id + "/details",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...submitted, metadataVersion: s.version }),
+        },
+      );
       if (r.status >= 500)
         throw Error(
           "The garden is temporarily unavailable. Your page settings are still in this editor. Please try saving again.",
         );
-      const result = await r.json().catch(() => {
-        throw Error(
-          "Could not confirm the save. Keep this editor open and try again.",
-        );
-      });
       if (!s.active || epoch !== s.epoch) return;
       if (r.status === 401 || r.status === 403) {
         stop();
@@ -247,8 +246,9 @@ export function usePageDetails(
         return;
       }
       if (r.status === 409) {
-        const response = await fetch("/api/pages/" + page.id);
-        const saved: GardenPage = await response.json();
+        const { response, result: saved } = await saveRequest(
+          "/api/pages/" + page.id,
+        );
         if (!s.active || epoch !== s.epoch) return;
         if (!response.ok)
           throw Error(

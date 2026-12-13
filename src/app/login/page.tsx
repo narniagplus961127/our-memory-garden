@@ -5,6 +5,10 @@ import { currentAdministrator } from "@/lib/server/auth";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
+export const metadata = {
+  title: "Sign In",
+  robots: { index: false, follow: false },
+};
 export default async function LoginPage() {
   await connection();
   if (await currentAdministrator()) redirect("/admin");

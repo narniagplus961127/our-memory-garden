@@ -20,6 +20,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TemplateEditorRoute({ params }: Props) {
+  const administrator = await requireAdministrator();
   const template = await loadTemplate((await params).id);
-  return <TemplateEditor key={template.id} template={template} />;
+  return (
+    <TemplateEditor
+      key={template.id}
+      template={template}
+      accountId={administrator.id}
+    />
+  );
 }

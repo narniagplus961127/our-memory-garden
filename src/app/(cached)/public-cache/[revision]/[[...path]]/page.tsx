@@ -10,7 +10,6 @@ import CategoryPage, {
   generateMetadata as categoryMetadata,
 } from "@/app/(public)/category/[slug]/page";
 import { cacheablePublicPath } from "@/lib/public-cache-path";
-import { publicRevision } from "@/lib/server/public-cache";
 
 export const revalidate = 3600;
 export async function generateStaticParams() {
@@ -21,8 +20,10 @@ type Params = { revision: string; path?: string[] };
 async function route(params: Promise<Params>) {
   const value = await params;
   const path = "/" + (value.path ?? []).join("/");
-  if (!cacheablePublicPath(path) || value.revision !== (await publicRevision()))
-    notFound();
+  // Proxy verifies the live revision before both cached hits and fresh renders.
+  // Every reader below separately filters public, non-deleted content. Repeating
+  // revision equality during a render can race with a harmless concurrent edit.
+  if (!cacheablePublicPath(path)) notFound();
   return { path, slug: Promise.resolve({ slug: value.path?.[1] ?? "" }) };
 }
 

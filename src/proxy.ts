@@ -19,6 +19,7 @@ import {
   publicCacheProof,
   validPublicCacheProof,
 } from "@/lib/server/public-cache";
+const cacheRetryHeader = "x-garden-public-cache-retry";
 
 // This must remain in front of the CDN even when new cache writes are disabled.
 // Revoked public copies may still be cached, but must never bypass this check.
@@ -47,11 +48,36 @@ export async function proxy(request: NextRequest) {
       )
     ) {
       try {
-        if (revision === (await publicRevision())) {
+        const latest = await publicRevision(path);
+        if (revision === latest) {
           const clean = new Headers(request.headers);
           clean.delete(publicCacheHeader);
+          clean.delete(cacheRetryHeader);
           return NextResponse.next({ request: { headers: clean } });
         }
+        // An edit may commit between the outer rewrite and this live gate.
+        // Follow the new revision instead of caching/showing a false 404.
+        const retries = Number(request.headers.get(cacheRetryHeader) ?? "0");
+        if (Number.isInteger(retries) && retries >= 0 && retries < 2) {
+          const destination = request.nextUrl.clone();
+          destination.pathname = publicCachePath(latest, path);
+          const incoming = new Headers(request.headers);
+          incoming.set(publicCacheHeader, publicCacheProof(latest, path));
+          incoming.set(cacheRetryHeader, String(retries + 1));
+          return NextResponse.rewrite(destination, {
+            request: { headers: incoming },
+          });
+        }
+        return NextResponse.json(
+          { error: "The garden changed while loading. Please try again." },
+          {
+            status: 503,
+            headers: {
+              "Cache-Control": "private, no-store",
+              "Vercel-CDN-Cache-Control": "no-store",
+            },
+          },
+        );
       } catch {
         /* Fail closed rather than serve an old render. */
       }
@@ -73,8 +99,9 @@ export async function proxy(request: NextRequest) {
       return NextResponse.next();
     try {
       const destination = request.nextUrl.clone();
-      const revision = await publicRevision();
+      const revision = await publicRevision(destination.pathname);
       const incoming = new Headers(request.headers);
+      incoming.delete(cacheRetryHeader);
       incoming.set(
         publicCacheHeader,
         publicCacheProof(revision, destination.pathname),

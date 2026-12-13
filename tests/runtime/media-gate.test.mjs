@@ -5,6 +5,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server.js";
 registerHooks({
+  load(url, context, next) {
+    if (url.endsWith("/src/lib/server/db.ts"))
+      return {
+        format: "module",
+        shortCircuit: true,
+        source: `export function database(){ throw new Error("fixture database outage"); }`,
+      };
+    return next(url, context);
+  },
   resolve(specifier, context, next) {
     return next(
       specifier === "next/server" ? "next/server.js" : specifier,
@@ -31,10 +40,20 @@ test("public revision outages fail closed and authenticated requests bypass rend
   const before = {
     database: process.env.DATABASE_URL,
     enabled: process.env.GARDEN_PUBLIC_CACHE,
+    secret: process.env.NEON_AUTH_COOKIE_SECRET,
   };
   try {
     process.env.DATABASE_URL = "postgres://invalid:invalid@127.0.0.1:1/invalid";
     process.env.GARDEN_PUBLIC_CACHE = "1";
+    process.env.NEON_AUTH_COOKIE_SECRET =
+      "local-cache-gate-fixture-secret-only";
+    const anonymous = await proxy(
+      new NextRequest("https://garden.test/garden"),
+    );
+    assert.equal(anonymous.status, 503);
+    assert.equal(anonymous.headers.get("cache-control"), "private, no-store");
+    assert.equal(anonymous.headers.get("vercel-cdn-cache-control"), "no-store");
+    assert.equal(anonymous.headers.get("x-middleware-next"), null);
     const authed = await proxy(
       new NextRequest("https://garden.test/garden", {
         headers: { cookie: "session=secret" },
@@ -49,6 +68,7 @@ test("public revision outages fail closed and authenticated requests bypass rend
     for (const [name, value] of [
       ["DATABASE_URL", before.database],
       ["GARDEN_PUBLIC_CACHE", before.enabled],
+      ["NEON_AUTH_COOKIE_SECRET", before.secret],
     ])
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;

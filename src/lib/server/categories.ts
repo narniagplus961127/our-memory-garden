@@ -7,7 +7,11 @@ import { addressFromTitle, validSlug } from "../page-address";
 import { cloneName, cloneSlug } from "./clone-name";
 import type postgres from "postgres";
 import { readAdminListOrder, saveAdminListOrder } from "./admin-list-order";
-import { publicRead, publicRevision, publicCacheEnabled } from "./public-cache";
+import {
+  publicRead,
+  publicDataRevision,
+  publicCacheEnabled,
+} from "./public-cache";
 
 // Serialize changes to the tree so concurrent moves cannot create a cycle.
 async function lockCategories(sql: postgres.TransactionSql) {
@@ -27,7 +31,7 @@ export async function categories(
 const cachedPublicCategories = publicRead("categories", () => categories());
 export async function publicCategories() {
   return publicCacheEnabled()
-    ? cachedPublicCategories(await publicRevision())
+    ? cachedPublicCategories(await publicDataRevision("categories"))
     : categories();
 }
 

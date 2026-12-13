@@ -36,13 +36,39 @@ export function publicCacheEnabled() {
 }
 
 // Never persist this check: it is the live revocation boundary before ISR.
-export const publicRevision = cache(async () => {
+export const publicRevision = cache(async (path = "/") => {
   const [row] = await database()<{ revision: string }[]>`
-    select revision::text from garden_public_revision where singleton`;
-  if (!row || !/^[1-9][0-9]{0,18}$/.test(row.revision))
+    select 'v2-' || md5(jsonb_build_array(
+      r.catalog_revision,r.navigation_revision,r.categories_revision,
+      p.id,p.version,p.slug,p.page_date,p.category_ids,p.cover_photo_id,
+      p.sharing_title,p.sharing_description,p.sharing_cover_photo_id,p.allow_indexing
+    )::text) as revision
+    from garden_public_revision r left join pages p on
+      p.visibility='public' and p.deleted_at is null and
+      ((${path}='/' and p.id=(select homepage_id from garden_settings where singleton))
+        or (${path} like '/garden/%' and p.slug=substring(${path} from 9)))
+    where r.singleton`;
+  if (!row || !/^v2-[a-f0-9]{32}$/.test(row.revision))
     throw new Error("Public cache revision unavailable.");
   return row.revision;
 });
+
+export const publicDataRevision = cache(
+  async (scope: "navigation" | "categories" | "catalog") => {
+    const [row] = await database()<
+      {
+        navigation_revision: string;
+        categories_revision: string;
+        catalog_revision: string;
+      }[]
+    >`select navigation_revision::text,categories_revision::text,catalog_revision::text
+    from garden_public_revision where singleton`;
+    const revision = row?.[`${scope}_revision`];
+    if (!revision || !/^[1-9][0-9]{0,18}$/.test(revision))
+      throw new Error("Public cache revision unavailable.");
+    return revision;
+  },
+);
 
 export function publicRead<Args extends unknown[], Result>(
   name: string,
@@ -50,7 +76,7 @@ export function publicRead<Args extends unknown[], Result>(
 ) {
   const cached = unstable_cache(
     async (_revision: string, ...args: Args) => read(...args),
-    ["garden-public-v1", name],
+    ["garden-public-v2", name],
     { revalidate: 3600 },
   );
   return async (revision: string, ...args: Args) =>

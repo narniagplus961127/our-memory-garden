@@ -7,15 +7,12 @@ import { publicNavigation } from "@/lib/server/navigation";
 
 export default async function CachedPublicLayout({
   children,
-  params,
 }: {
   children: ReactNode;
-  params: Promise<{ revision: string }>;
 }) {
-  const { revision } = await params;
   return (
     <PublicPageProvider>
-      <PublicHeader items={await publicNavigation(revision)} />
+      <PublicHeader items={await publicNavigation()} />
       <PublicContentFrame>{children}</PublicContentFrame>
       <GardenFooter />
     </PublicPageProvider>

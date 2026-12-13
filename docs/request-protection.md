@@ -6,14 +6,14 @@ Authentication bodies are limited to 8 KB before database/provider access. Invit
 
 Warm application instances apply fixed one-minute counters before protected route work:
 
-| Requests | Maximum per client per instance per minute |
-| --- | ---: |
-| Password recovery | 10 |
-| Other allowed authentication actions | 30 per action |
-| Session endpoint | 300 |
-| Invitation acceptance, all stages combined | 30 |
-| Photo display/thumbnail/original reads, combined | 1,200 |
-| Optimized photo checks before CDN access, separate Proxy instance | 1,200 |
+| Requests                                                          | Maximum per client per instance per minute |
+| ----------------------------------------------------------------- | -----------------------------------------: |
+| Password recovery                                                 |                                         10 |
+| Other allowed authentication actions                              |                              30 per action |
+| Session endpoint                                                  |                                        300 |
+| Invitation acceptance, all stages combined                        |                                         30 |
+| Photo display/thumbnail/original reads, combined                  |                                      1,200 |
+| Optimized photo checks before CDN access, separate Proxy instance |                                      1,200 |
 
 Rejections return 429 with a Retry-After value and private/no-store. Cross-origin mutations remain denied. Photo throttling returns before authorization, storage fetches and usage-sample writes. Oversized bodies return 413; invalid JSON returns 400. Authentication counters are checked before reading bodies or querying administrator membership.
 
@@ -55,3 +55,14 @@ enabled without completing that rehearsal. Specific approval for temporary
 preview sharing is pending. This rule consumes one rate-limit slot and allowed
 requests may be metered under the project's existing Vercel plan; no plan upgrade
 or new service was added. Logging is not enforcement or a spending cap.
+
+### Public JSON reads (2026-12-13)
+
+Page document, page-grid, photo-collection, homepage, public navigation and music
+settings JSON reads share a 180/minute warm-process limit before session/database
+work. Rejections return no-store 429 and Retry-After. Collection offsets are
+bounded to 100,000; page-grid JSON requests have a 12,000-character selection
+ceiling and return at most 1,000 cards. These limits do not change mutation
+authorization or make private responses cacheable. They are process-local,
+not distributed blocking or a billing cap. The separate WAF rehearsal/sharing
+approval remains outstanding; no protection bypass was created for this release.

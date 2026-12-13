@@ -1,4 +1,5 @@
 import { currentAdministrator } from "@/lib/server/auth";
+import { limitPublicRead } from "@/lib/server/public-read-limit";
 import {
   publicNavigation,
   readNavigation,
@@ -12,6 +13,8 @@ import {
 } from "@/lib/server/http";
 const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
+  const limited = limitPublicRead(request);
+  if (limited) return limited;
   try {
     const admin = await currentAdministrator(request.headers);
     return Response.json(

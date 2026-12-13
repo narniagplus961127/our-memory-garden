@@ -4,6 +4,9 @@ import postgres from "postgres";
 import { createHmac } from "node:crypto";
 import { call, login } from "../helpers/service.mjs";
 
+// Cache-hit assertions require an isolated catalogue. Run this suite separately
+// or with --test-concurrency=1 when other suites publish/edit public fixtures.
+
 test("anonymous render hits are invalidated by edits and privacy changes; administrator and filtered reads stay dynamic", async () => {
   assert.equal(new URL(process.env.TEST_BASE_URL).hostname, "127.0.0.1");
   assert.equal(new URL(process.env.DATABASE_URL).hostname, "127.0.0.1");
@@ -53,18 +56,35 @@ test("anonymous render hits are invalidated by edits and privacy changes; admini
     assert.equal(edited.r.status, 200);
     assert.ok(edited.body.includes("Public cached body two"));
     assert.ok(!edited.body.includes("Public cached body one"));
-    const [{ revision }] =
-      await sql`select revision::text from garden_public_revision where singleton`;
+    const revision = edited.body.match(/v2-[a-f0-9]{32}/)?.[0];
+    assert.ok(
+      revision,
+      "the rendered route identifies its actual scoped cache revision",
+    );
     for (const path of [
       "/public-cache/" + revision + "/garden/" + page.slug,
       "/%70ublic-cache/" + revision + "/garden/" + page.slug,
     ])
       assert.equal((await fetch(process.env.TEST_BASE_URL + path)).status, 404);
-    await update({ visibility: "private" });
-    assert.equal((await read()).r.status, 404);
     const proof = createHmac("sha256", process.env.NEON_AUTH_COOKIE_SECRET)
       .update(`garden-public-cache-v1:${revision}:/garden/${page.slug}`)
       .digest("hex");
+    assert.equal(
+      (
+        await fetch(
+          process.env.TEST_BASE_URL +
+            "/public-cache/" +
+            revision +
+            "/garden/" +
+            page.slug,
+          { headers: { "x-garden-public-cache": proof } },
+        )
+      ).status,
+      200,
+      "the proof is valid before revocation",
+    );
+    await update({ visibility: "private" });
+    assert.equal((await read()).r.status, 404);
     assert.equal(
       (
         await fetch(
@@ -89,7 +109,7 @@ test("anonymous render hits are invalidated by edits and privacy changes; admini
     )[0].revision;
     await assert.rejects(
       sql.begin(async (tx) => {
-        await tx`update pages set title=title where id=${page.id}`;
+        await tx`update pages set visibility='public',title=title||' rollback probe' where id=${page.id}`;
         const after = (
           await tx`select revision from garden_public_revision where singleton`
         )[0].revision;

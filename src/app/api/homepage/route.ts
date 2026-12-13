@@ -1,4 +1,5 @@
 import { currentAdministrator } from "@/lib/server/auth";
+import { limitPublicRead } from "@/lib/server/public-read-limit";
 import { getHomepage, selectHomepage } from "@/lib/server/homepage";
 import {
   RequestError,
@@ -7,7 +8,9 @@ import {
   errorResponse,
 } from "@/lib/server/http";
 export const dynamic = "force-dynamic";
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = limitPublicRead(request);
+  if (limited) return limited;
   try {
     const page = await getHomepage();
     if (!page) throw new RequestError(404, "Page not found.");
