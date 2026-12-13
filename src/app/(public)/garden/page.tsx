@@ -50,7 +50,12 @@ async function GardenIndexContent({
     <PublicPageMain className="public-page">
       <div className="page-content public-page-heading">
         <h1>Garden</h1>
-        <GardenFilters query={query} {...facets} />
+        <GardenFilters
+          query={query}
+          {...facets}
+          count={cards.length}
+          more={more}
+        />
         {cards.length === 0 && (
           <p className="muted">
             {query.search || query.year || query.categoryId

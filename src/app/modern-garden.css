@@ -1129,9 +1129,6 @@ h4 {
   }
 }
 @media (max-width: 380px) {
-  .garden-filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .public-header:has(.garden-dashboard-fab):has(
       .public-header-music-slot:not(:empty)
     )

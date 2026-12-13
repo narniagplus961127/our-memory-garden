@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { Input } from "./ui/input";
@@ -43,10 +43,14 @@ export function GardenFilters({
   query,
   years,
   categories,
+  count,
+  more,
 }: {
   query: ReturnType<typeof readGardenQuery>;
   years: string[];
   categories: Category[];
+  count: number;
+  more: boolean;
 }) {
   const labels = categoryLabels(categories);
   const form = useRef<HTMLFormElement>(null);
@@ -54,6 +58,7 @@ export function GardenFilters({
   const composing = useRef(false);
   const submitted = useRef(new Set<string>());
   const observedQuery = useRef<string | null>(null);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
   function cancelSearch() {
     clearTimeout(timer.current);
   }
@@ -76,12 +81,14 @@ export function GardenFilters({
     }
     if (submitted.current.size >= 50) submitted.current.clear();
     submitted.current.add(key);
+    setPendingKey(key);
   }
   useEffect(() => {
     const key = JSON.stringify([query.page, filterKey(query)]);
     if (observedQuery.current === key) return;
     const initial = observedQuery.current === null;
     observedQuery.current = key;
+    setPendingKey((current) => (current === filterKey(query) ? null : current));
     if (initial) {
       // Preserve and apply entries made before hydration attached the handlers.
       if (
@@ -100,6 +107,7 @@ export function GardenFilters({
     const restoreHistory = () => {
       clearTimeout(timer.current);
       submitted.current.clear();
+      setPendingKey(null);
       if (window.location.pathname === "/garden")
         restoreForm(
           form.current,
@@ -203,6 +211,7 @@ export function GardenFilters({
             onClick={() => {
               cancelSearch();
               submitted.current.clear();
+              setPendingKey(null);
             }}
             className={buttonVariants({ variant: "outline" })}
           >
@@ -210,6 +219,19 @@ export function GardenFilters({
           </Link>
         )}
       </div>
+      <p
+        className="garden-filter-feedback"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-busy={pendingKey !== null}
+      >
+        {pendingKey !== null
+          ? "Finding memories…"
+          : count === 0
+            ? "No memories found"
+            : `${count} ${count === 1 ? "memory" : "memories"} shown${more ? " · More available" : ""}`}
+      </p>
     </Form>
   );
 }
