@@ -6,6 +6,7 @@ import { Window } from "happy-dom";
 import { act, createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import { registerUploadActivity } from "../../src/lib/upload-activity.ts";
 
 const queue = {
   unfinished: 0,
@@ -40,10 +41,6 @@ registerHooks({
     const stubs = {
       "test:pathname":
         'export const usePathname = () => globalThis.__signOutFixture.pathname ?? "/";',
-      "/src/components/photo-uploads.tsx":
-        "export const usePhotoUploadQueue = () => globalThis.__signOutFixture.queue;",
-      "/src/components/music-uploads.tsx":
-        "export const useMusicUploader = () => globalThis.__signOutFixture.music;",
       "/src/lib/editor-recovery.ts":
         "export const signOutEditors = id => globalThis.__signOutFixture.cleanup.push(id);",
     };
@@ -181,6 +178,14 @@ test("shared sign out always confirms, cancels safely, and retries failures", as
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
+  registerUploadActivity("photo", {
+    hasUnfinished: () => Boolean(queue.unfinished),
+    stop: (id) => queue.stop(id),
+  });
+  registerUploadActivity("music", {
+    hasUnfinished: () => music.busy || music.canRetry,
+    stop: (id) => music.stop(id),
+  });
   let action;
   function Harness() {
     action = useAdministratorSignOut("owner");

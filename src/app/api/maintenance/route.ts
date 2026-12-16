@@ -2,7 +2,7 @@ import postgres from "postgres";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { maintenanceAuthorized } from "@/lib/maintenance-auth";
 import { cleanupTemporaryData } from "@/lib/temporary-cleanup";
-import { photoVariantWidths } from "@/lib/media";
+import { photoVariantWidths, storedPhotoCardKeys } from "@/lib/media";
 import { photoVariantKey } from "@/lib/server/photo-variants";
 import { storage, originalsBucket, displayBucket } from "@/lib/server/media";
 import { errorResponse } from "@/lib/server/http";
@@ -51,8 +51,10 @@ export async function GET(request: Request) {
         apply: dryRun !== "1",
         originalsBucket: originalsBucket(),
         displayBucket: displayBucket(),
-        variantKeys: (key) =>
-          photoVariantWidths.map((width) => photoVariantKey(key, width)),
+        variantKeys: (key) => [
+          ...photoVariantWidths.map((width) => photoVariantKey(key, width)),
+          ...storedPhotoCardKeys(key),
+        ],
       },
     );
     const summary = {

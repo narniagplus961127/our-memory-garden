@@ -1,6 +1,6 @@
 import postgres from "postgres";
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import { photoVariantWidths } from "../src/lib/media.ts";
+import { photoVariantWidths, storedPhotoCardKeys } from "../src/lib/media.ts";
 import { photoVariantKey } from "../src/lib/server/photo-variants.ts";
 import { cleanupTemporaryData } from "../src/lib/temporary-cleanup.ts";
 const args = process.argv.slice(2);
@@ -40,8 +40,10 @@ try {
         process.env.MEDIA_DISPLAY_BUCKET ||
         process.env.GARDEN_DISPLAY_BUCKET ||
         "garden-display",
-      variantKeys: (key) =>
-        photoVariantWidths.map((width) => photoVariantKey(key, width)),
+      variantKeys: (key) => [
+        ...photoVariantWidths.map((width) => photoVariantKey(key, width)),
+        ...storedPhotoCardKeys(key),
+      ],
     },
   );
   console.log(

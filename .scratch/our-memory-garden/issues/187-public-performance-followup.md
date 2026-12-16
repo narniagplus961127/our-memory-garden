@@ -1,0 +1,16 @@
+# Reduce public page assets and store card previews
+
+Type: task
+Status: resolved
+
+Load upload features after entering administration while preserving active queues across same-tab navigation. Move administration styles out of public entry assets. Generate card previews when finalizing new uploads and retain a path for existing photos.
+
+## Delivery
+
+The admin layout initializes photo and music uploads. A lazy host in the root layout keeps progress and sign-out safeguards available after client navigation. Public entries omit the upload implementation and the separate admin stylesheet.
+
+New uploads store 320, 480 and 640 px card crops. The existing card URLs and access checks serve them. Photos already in the library keep on-demand crops. Stored variants add up to three writes per new upload and are cleaned up with staging records or deleted media.
+
+## Verification
+
+The production build and TypeScript passed. Public entry assets from the local production server omitted upload code and admin layout CSS. Desktop browser tests covered same-tab admin and public navigation, editor photo selection, upload completion, and sign-out. Media checks confirmed that stored crops match the response bytes, require authorization for private photos, and are deleted with the photo. Existing focused runtime and protected-original checks passed.

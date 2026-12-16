@@ -71,8 +71,7 @@ h3,
 h4,
 h5,
 h6,
-.brand,
-.template-name {
+.brand {
   font-family: var(--font-heading);
   font-weight: 400;
   line-height: 1.25;
@@ -240,8 +239,7 @@ h4 {
   flex-shrink: 0;
 }
 .public-header .website-menu-trigger,
-.website-menu .website-menu-close,
-.admin-mobile-bar > details > summary {
+.website-menu .website-menu-close {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -689,116 +687,6 @@ h4 {
     border-top: 1px solid var(--garden-border);
   }
 }
-
-/* Administration uses the same palette with quieter, practical surfaces. */
-.admin-shell {
-  background: var(--garden-page);
-}
-.admin-sidebar {
-  border-right: 1px solid var(--line);
-  background: var(--garden-parchment);
-}
-.sidebar-scroll {
-  padding: 32px 20px 24px;
-  gap: 28px;
-  background: var(--garden-parchment);
-  scrollbar-width: thin;
-  scrollbar-color: var(--garden-input) transparent;
-}
-.admin-sidebar .brand {
-  padding-inline: 12px;
-  font-size: 24px;
-  line-height: 1.25;
-}
-.admin-sidebar .brand img {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 12px;
-}
-.admin-sidebar .eyebrow {
-  padding-inline: 12px;
-  margin-bottom: 12px;
-}
-.admin-sidebar nav {
-  gap: 6px;
-}
-.admin-sidebar nav a,
-.admin-sidebar nav .admin-sign-out,
-.admin-mobile-bar nav > a,
-.admin-mobile-bar .admin-sign-out {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  text-decoration: none;
-}
-.admin-sidebar nav .admin-sign-out,
-.admin-mobile-bar .admin-sign-out {
-  width: 100%;
-  background: transparent;
-  box-shadow: none;
-}
-.admin-sign-out-form {
-  margin-top: 24px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.admin-sidebar nav a[aria-current="page"],
-.admin-mobile-bar nav > a[aria-current="page"] {
-  background: var(--garden-surface);
-  border-color: var(--line);
-  color: var(--garden-forest);
-  box-shadow: 0 2px 8px #304c4005;
-  text-decoration: none;
-}
-.admin-main {
-  padding: 48px clamp(28px, 4vw, 64px);
-}
-.admin-mobile-bar {
-  background: var(--garden-page);
-  color: var(--garden-forest);
-}
-.garden-welcome {
-  margin-bottom: 40px;
-  padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--garden-surface);
-  box-shadow: var(--garden-elevation);
-}
-.garden-welcome h1 {
-  font-size: clamp(28px, 2.8vw, 40px);
-  margin-bottom: 16px;
-}
-.garden-welcome + .overview-pages {
-  margin-top: 0;
-}
-.admin-list .admin-list-row {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--garden-surface);
-  box-shadow: none;
-}
-.admin-list-copy strong {
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-.admin-list-row button {
-  border-color: var(--line);
-  background: var(--garden-parchment);
-  color: var(--garden-forest);
-}
-.settings-card,
-.basic-editor,
-.template-card,
-.media-card,
 .auth-main {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -808,19 +696,6 @@ h4 {
 .auth-main {
   border-top: 3px solid var(--primary);
 }
-.template-preview {
-  border-radius: 8px;
-}
-.media-card {
-  overflow: hidden;
-}
-.admin-list-copy small,
-.admin-list-copy .muted,
-.admin-list-copy .admin-list-meta,
-.editor-save-status,
-.canvas-size-label,
-.media-card small,
-.media-upload small,
 .garden-toast {
   font-size: 14px;
   line-height: 1.5;
@@ -980,10 +855,6 @@ h4 {
     filter: none;
     text-decoration: none;
   }
-  :is(.admin-list .admin-list-row, .media-card):hover {
-    border-color: var(--garden-input);
-    box-shadow: var(--garden-elevation);
-  }
   :is(.garden-page-card, .template-card):hover {
     box-shadow: 0 10px 30px #304c4014;
   }
@@ -1114,27 +985,6 @@ h4 {
   .garden-page-card {
     --card-title-size: 22px;
   }
-  .admin-main {
-    padding: 32px 20px;
-  }
-  .garden-welcome {
-    padding: 24px 20px;
-    margin-bottom: 32px;
-  }
-  .admin-mobile-bar {
-    position: sticky;
-    top: 0;
-    z-index: 35;
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 3px 16px #304c4008;
-  }
-  .admin-mobile-bar details nav {
-    top: 100%;
-    max-height: calc(100dvh - 80px);
-    overflow-y: auto;
-    gap: 6px;
-    border-bottom: 1px solid var(--line);
-  }
   .website-menu .website-menu-close {
     top: max(16px, env(safe-area-inset-top));
     right: max(16px, env(safe-area-inset-right));
@@ -1142,10 +992,6 @@ h4 {
   .website-menu .public-menu-items > li > .public-menu-action {
     font-size: 22px;
     min-height: 60px;
-  }
-  .media-search {
-    margin-block: 16px;
-    gap: 10px;
   }
 }
 @media (max-width: 1023px) {

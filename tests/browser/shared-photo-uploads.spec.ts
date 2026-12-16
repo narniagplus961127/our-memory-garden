@@ -148,6 +148,7 @@ test("uploads keep two shared slots across navigation and editor pickers and war
   await page.evaluate(() =>
     document.getElementById("upload-plain-return")?.remove(),
   );
+  await page.getByRole("searchbox", { name: "Search pages" }).fill(entry.title);
   await page
     .getByRole("link", { name: "Edit " + entry.title, exact: true })
     .click();

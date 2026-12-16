@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePhotoUploadQueue } from "./photo-uploads";
-import { useMusicUploader } from "./music-uploads";
+import {
+  hasUnfinishedUploads as checkUploads,
+  stopUploads,
+} from "@/lib/upload-activity";
 
 export function useAdministratorSignOut(accountId: string) {
-  const uploads = usePhotoUploadQueue();
-  const musicUpload = useMusicUploader();
   const pending = useRef(false);
   const [ready, setReady] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -21,8 +21,7 @@ export function useAdministratorSignOut(accountId: string) {
     setConfirming(false);
     setBusy(true);
     setError("");
-    uploads.stop(accountId);
-    musicUpload.stop(accountId);
+    stopUploads(accountId);
     try {
       // Recovery code is only needed when an administrator actually signs out.
       const { signOutEditors } = await import("@/lib/editor-recovery");
@@ -42,10 +41,7 @@ export function useAdministratorSignOut(accountId: string) {
   }
   function request() {
     if (!ready || pending.current) return;
-    const music = musicUpload.getSnapshot();
-    setHasUnfinishedUploads(
-      Boolean(uploads.getSnapshot().unfinished || music.busy || music.canRetry),
-    );
+    setHasUnfinishedUploads(checkUploads());
     setError("");
     setConfirming(true);
   }

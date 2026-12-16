@@ -1,6 +1,6 @@
 # Shared photo uploads and library selection
 
-Every photo upload uses the tab-scoped queue in the root layout. An administrator scope under the admin layout binds jobs to the signed-in administrator. The same Media Library supplies the normal image, page cover, sharing cover, section background, Photo Grid, legacy Gallery and template photo pickers. JSON imports are unrelated and keep their own file control.
+The admin layout initializes the tab's photo queue and binds jobs to the signed-in administrator. The root layout then mounts the upload controls so jobs and progress continue across routes in the same tab. A public visit does not initialize the queue or load its controls. The same Media Library supplies the normal image, page cover, sharing cover, section background, Photo Grid, legacy Gallery and template photo pickers. JSON imports have their own file control.
 
 The input stays disabled until the client upload handler is ready. New uploads check for identical originals before transferring bytes and can reuse a verified existing photo, explicitly upload another copy or skip it. Files selected together with identical contents wait for the first copy to finish verification. See [duplicate choices, privacy and the new-uploads-only indexing boundary](photo-duplicates.md).
 

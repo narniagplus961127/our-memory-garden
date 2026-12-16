@@ -17,6 +17,11 @@ import {
   MAX_PHOTO_BYTES,
   photoLibraryPageSize,
   photoVariantWidths,
+  photoCardWidths,
+  newPhotoDisplayKey,
+  hasStoredCardPreviews,
+  photoCardKey,
+  storedPhotoCardKeys,
   type PhotoLibraryPage,
   type PhotoListItem,
   type PhotoVariantWidth,
@@ -113,7 +118,7 @@ export async function initiatePhoto(
     }),
     { expiresIn: 900 },
   );
-  await database()`insert into media_photos(id,name,expected_bytes,staging_key,original_key,display_key,created_by) values(${id},${body.name.trim()},${Number(body.size)},${staging},${id + "/original"},${id + "/display.webp"},${admin.id})`;
+  await database()`insert into media_photos(id,name,expected_bytes,staging_key,original_key,display_key,created_by) values(${id},${body.name.trim()},${Number(body.size)},${staging},${id + "/original"},${newPhotoDisplayKey(id)},${admin.id})`;
   return { id, uploadUrl, expiresIn: 900 };
 }
 const validId = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
@@ -433,6 +438,20 @@ export async function completePhoto(id: string): Promise<Photo> {
       display.info.width,
       photoVariantWidths,
     );
+    if (hasStoredCardPreviews(photo.display_key)) {
+      for (const width of photoCardWidths) {
+        const preview = await makeCardPreview(display.data, width);
+        await storage().send(
+          new PutObjectCommand({
+            Bucket: displayBucket(),
+            Key: photoCardKey(photo.display_key, width),
+            Body: preview,
+            ContentType: "image/webp",
+            CacheControl: "private, no-store",
+          }),
+        );
+      }
+    }
     const fingerprint = createHash("sha256").update(bytes).digest("hex");
     await sql`update media_photos set status='ready',thumbnails_ready=true,original_sha256=${fingerprint},original_bytes=${bytes.length},display_bytes=${display.data.length},width=${display.info.width},height=${display.info.height},original_type=${"image/" + format} where id=${id}`;
   });
@@ -494,8 +513,12 @@ export async function photoResponse(
         : kind === "card-640"
           ? 640
           : null;
+  const storedCard =
+    cardWidth && hasStoredCardPreviews(photo.display_key)
+      ? photoCardKey(photo.display_key, cardWidth)
+      : undefined;
   const requestedWidth =
-    (cardWidth
+    (cardWidth && !storedCard
       ? photoVariantWidths.find((width) => width >= cardWidth)
       : null) ?? (typeof kind === "number" ? kind : null);
   const variantWidth =
@@ -521,7 +544,8 @@ export async function photoResponse(
             .update(photo.display_key)
             .digest("hex")
             .slice(0, 12);
-    const etag = `"garden-display-v1-${photo.id}${revision}${cardWidth ? "-card-" + cardWidth + "-v1" : variantWidth ? "-w" + variantWidth : ""}"`;
+    const cardVersion = storedCard ? "-v2" : "-v1";
+    const etag = `"garden-display-v1-${photo.id}${revision}${cardWidth ? "-card-" + cardWidth + cardVersion : variantWidth ? "-w" + variantWidth : ""}"`;
     headers.set("ETag", etag);
     headers.set("Cache-Control", "private, no-cache");
     if (!photo.publicly_accessible) headers.set("Vary", "Cookie");
@@ -619,6 +643,21 @@ export async function photoResponse(
   }
   if (cardWidth) {
     const bytes = await optimizedPhotoBytes.getOrLoad(cacheKey, async () => {
+      if (storedCard) {
+        try {
+          const object = await storage().send(
+            new GetObjectCommand({ Bucket: bucket, Key: storedCard }),
+          );
+          if (object.Body) return object.Body.transformToByteArray();
+        } catch (error) {
+          // An older deployment can finish a new staging record during a rollback.
+          if (
+            (error as { $metadata?: { httpStatusCode?: number } })?.$metadata
+              ?.httpStatusCode !== 404
+          )
+            throw error;
+        }
+      }
       const source = await optimizedPhotoBytes.getOrLoad(
         sourceKey,
         async () => {
@@ -711,6 +750,10 @@ export async function deletePhoto(id: string) {
           displayBucket(),
           photoVariantKey(photo.display_key, width),
         ]),
+      ...storedPhotoCardKeys(photo.display_key).map((key) => [
+        displayBucket(),
+        key,
+      ]),
       [originalsBucket(), photo.staging_key],
     ]) {
       await storage().send(new DeleteObjectCommand({ Bucket, Key }));
