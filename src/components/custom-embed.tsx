@@ -52,7 +52,10 @@ export function CustomEmbed({
   editing,
 }: CustomEmbedProps & { editing: boolean }) {
   const [previewCode, setPreviewCode] = useState<string>();
+  const [protectedDocument, setProtectedDocument] = useState(false);
   const interaction = useRef<HTMLDivElement>(null);
+  const previewForm = useRef<HTMLFormElement>(null);
+  const previewName = useId();
   useEffect(() => {
     if (!editing) return;
     let cancelled = false;
@@ -70,6 +73,14 @@ export function CustomEmbed({
   }, [editing]);
   const configured = Boolean(embedCode.trim());
   const previewing = configured && (!editing || previewCode === embedCode);
+  useEffect(() => {
+    // Uploads can keep the admin document alive across a visit to the garden.
+    setProtectedDocument(Boolean(document.querySelector("script[nonce]")));
+  }, []);
+  const needsPreviewDocument = editing || protectedDocument;
+  useEffect(() => {
+    if (previewing && needsPreviewDocument) previewForm.current?.submit();
+  }, [embedCode, needsPreviewDocument, previewing]);
   if (!editing && !configured) return null;
 
   return (
@@ -92,14 +103,30 @@ export function CustomEmbed({
         </div>
       )}
       {previewing && (
-        <iframe
-          title={embedTitle?.trim() || "Custom embed"}
-          sandbox="allow-scripts"
-          referrerPolicy="no-referrer"
-          srcDoc={customEmbedDocument(embedCode)}
-          loading={editing ? "eager" : "lazy"}
-          height={embedHeight}
-        />
+        <>
+          <iframe
+            title={embedTitle?.trim() || "Custom embed"}
+            sandbox="allow-scripts"
+            referrerPolicy="no-referrer"
+            name={needsPreviewDocument ? previewName : undefined}
+            srcDoc={
+              needsPreviewDocument ? undefined : customEmbedDocument(embedCode)
+            }
+            loading={needsPreviewDocument ? "eager" : "lazy"}
+            height={embedHeight}
+          />
+          {needsPreviewDocument && (
+            <form
+              hidden
+              ref={previewForm}
+              action="/api/embed-preview"
+              method="post"
+              target={previewName}
+            >
+              <input type="hidden" name="code" value={embedCode} />
+            </form>
+          )}
+        </>
       )}
     </div>
   );

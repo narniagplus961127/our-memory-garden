@@ -4,7 +4,7 @@ export const customEmbedMaxHeight = 1200;
 
 // This policy precedes all author HTML. The iframe sandbox is a separate
 // boundary and gives the document an opaque origin even when scripts run.
-const embedPolicy = [
+export const embedPolicy = [
   "default-src 'none'",
   "script-src 'unsafe-inline'",
   "style-src 'unsafe-inline'",

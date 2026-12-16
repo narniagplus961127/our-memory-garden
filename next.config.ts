@@ -123,6 +123,10 @@ const config: NextConfig = {
           },
         ],
       },
+      {
+        source: "/api/embed-preview",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      },
     ];
   },
 };
