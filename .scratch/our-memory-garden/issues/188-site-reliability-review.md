@@ -15,3 +15,5 @@ Review live public navigation, media delivery and recent changes to upload persi
 ## Verification
 
 The production build, type check, formatting checks, and 76 runtime checks passed, including isolated production outage recovery. Desktop and mobile browser upload continuity passed. The cleanup CLI, maintenance route and protected photo delivery passed against local database and object storage. The stylesheet review found the same selectors and declarations across the shared and admin files combined. Production checks use public reads. Cleanup and upload operations were exercised against local fixtures.
+
+PR #126 deployed at `901b58b258cbe046a3d5bd13463159d2409bb0a5`. Vercel deployment `dpl_G6m1Zm93yfeAAw2xXFekY1siHJCK` is ready on the canonical domain. Live smoke checks covered Home, Garden, an anniversary category and page, a WebP card, sign-in, and the music endpoint. Anonymous admin and maintenance requests remained gated.
