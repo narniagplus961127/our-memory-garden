@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./modern-garden.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { PhotoUploadProvider } from "@/components/photo-uploads";
+import { UploadActivityHost } from "@/components/upload-activity-host";
 import { gardenColourVariables } from "@/lib/garden-colours";
 import { GardenMusic } from "@/components/garden-music";
-import { MusicUploadProvider } from "@/components/music-uploads";
 export const metadata: Metadata = {
   title: { default: "Our Memory Garden", template: "%s · Our Memory Garden" },
   description: "A little place for the moments we share.",
@@ -38,9 +37,8 @@ export default function RootLayout({
           Skip to content
         </a>
         <TooltipProvider>
-          <MusicUploadProvider>
-            <PhotoUploadProvider>{children}</PhotoUploadProvider>
-          </MusicUploadProvider>
+          {children}
+          <UploadActivityHost />
           <GardenMusic />
         </TooltipProvider>
       </body>

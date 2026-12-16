@@ -41,6 +41,16 @@ export const photoVariantWidths = [320, 640, 1280] as const;
 export type PhotoVariantWidth = (typeof photoVariantWidths)[number];
 export const photoCardWidths = [320, 480, 640] as const;
 export type PhotoCardKind = `card-${(typeof photoCardWidths)[number]}`;
+const cardDisplaySuffix = "/display-cards-v1.webp";
+export const newPhotoDisplayKey = (id: string) => id + cardDisplaySuffix;
+export const hasStoredCardPreviews = (key: string) =>
+  key.endsWith(cardDisplaySuffix);
+export const photoCardKey = (key: string, width: number) =>
+  `${key}.card-${width}.v1.webp`;
+export const storedPhotoCardKeys = (key: string) =>
+  hasStoredCardPreviews(key)
+    ? photoCardWidths.map((width) => photoCardKey(key, width))
+    : [];
 export function cardPhotoSources(
   id: string,
   sizes = "(max-width: 760px) calc(100vw - 64px), (max-width: 1023px) 45vw, 340px",

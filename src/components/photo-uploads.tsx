@@ -3,13 +3,12 @@ import {
   createContext,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Check, ChevronDown, ChevronUp, Upload, X } from "lucide-react";
 import {
   PhotoUploadQueue,
@@ -18,6 +17,7 @@ import {
 } from "@/lib/photo-upload-queue";
 import { photoUploadTransport } from "@/lib/photo-upload-transport";
 import { logoutSignal } from "@/lib/session-events";
+import { registerUploadActivity } from "@/lib/upload-activity";
 import { Button } from "./ui/button";
 import { Modal } from "./modal";
 import { Toast } from "./toast";
@@ -29,6 +29,40 @@ const ControlsContext = createContext<{
   show: () => void;
   expand: () => void;
 } | null>(null);
+
+const initialPanel = { open: false, minimized: false };
+function createPhotoUploads() {
+  const queue = new PhotoUploadQueue(photoUploadTransport);
+  let panel = initialPanel;
+  const listeners = new Set<() => void>();
+  function update(next: Partial<typeof panel>) {
+    panel = { ...panel, ...next };
+    listeners.forEach((listener) => listener());
+  }
+  return {
+    queue,
+    getPanel: () => panel,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    setOpen: (open: boolean) => update({ open }),
+    setMinimized: (minimized: boolean) => update({ minimized }),
+    controls: {
+      show: () => update({ open: true }),
+      expand: () => update({ minimized: false }),
+    },
+  };
+}
+let browserUploads: ReturnType<typeof createPhotoUploads> | undefined;
+function photoUploads() {
+  return typeof window === "undefined"
+    ? createPhotoUploads()
+    : (browserUploads ??= createPhotoUploads());
+}
+
 export function usePhotoUploadQueue() {
   const queue = useContext(QueueContext);
   if (!queue) throw new Error("Photo upload provider is missing.");
@@ -69,12 +103,22 @@ export function PhotoUploadAccount({
   accountId: string;
   children: ReactNode;
 }) {
-  const queue = usePhotoUploadQueue();
-  useEffect(() => queue.bindAccount(accountId), [queue, accountId]);
+  const [{ queue, controls }] = useState(photoUploads);
+  useEffect(() => {
+    queue.bindAccount(accountId);
+    registerUploadActivity("photo", {
+      hasUnfinished: () => Boolean(queue.getSnapshot().unfinished),
+      stop: (id) => queue.stop(id),
+    });
+  }, [queue, accountId]);
   return (
-    <AccountContext.Provider value={accountId}>
-      {children}
-    </AccountContext.Provider>
+    <QueueContext.Provider value={queue}>
+      <ControlsContext.Provider value={controls}>
+        <AccountContext.Provider value={accountId}>
+          {children}
+        </AccountContext.Provider>
+      </ControlsContext.Provider>
+    </QueueContext.Provider>
   );
 }
 function useSnapshot(queue: PhotoUploadQueue) {
@@ -86,56 +130,17 @@ function useSnapshot(queue: PhotoUploadQueue) {
 }
 
 function UploadLifecycle({ queue }: { queue: PhotoUploadQueue }) {
-  const snapshot = useSnapshot(queue),
-    router = useRouter();
+  const { unfinished } = useSnapshot(queue);
   useEffect(() => {
-    if (!snapshot.unfinished) return;
-    const warn = (event: BeforeUnloadEvent) => {
+    if (!unfinished) return;
+    function warn(event: BeforeUnloadEvent) {
       if (!queue.getSnapshot().unfinished) return;
       event.preventDefault();
       event.returnValue = "";
-    };
-    // Plain links in rendered page content must also keep this tab's queue alive.
-    const navigate = (event: MouseEvent) => {
-      if (!queue.getSnapshot().unfinished) return;
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-      const anchor =
-        event.target instanceof Element
-          ? event.target.closest("a[href]")
-          : null;
-      if (
-        !(anchor instanceof HTMLAnchorElement) ||
-        anchor.hasAttribute("download") ||
-        (anchor.target && anchor.target !== "_self")
-      )
-        return;
-      const url = new URL(anchor.href);
-      if (
-        url.origin !== location.origin ||
-        url.pathname.startsWith("/api/") ||
-        (url.pathname === location.pathname &&
-          url.search === location.search &&
-          url.hash)
-      )
-        return;
-      event.preventDefault();
-      router.push(url.pathname + url.search + url.hash);
-    };
+    }
     window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", navigate);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", navigate);
-    };
-  }, [queue, router, snapshot.unfinished]);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [queue, unfinished]);
   useEffect(() => {
     const local = (event: Event) =>
       queue.stop((event as CustomEvent<string>).detail);
@@ -499,27 +504,24 @@ function UploadInterface({
     </>
   );
 }
-export function PhotoUploadProvider({ children }: { children: ReactNode }) {
-  const [queue] = useState(() => new PhotoUploadQueue(photoUploadTransport));
-  const [open, setOpen] = useState(false),
-    [minimized, setMinimized] = useState(false);
-  const controls = useMemo(
-    () => ({ show: () => setOpen(true), expand: () => setMinimized(false) }),
-    [],
+export function PhotoUploadActivity() {
+  const [{ queue, subscribe, getPanel, setOpen, setMinimized }] =
+    useState(photoUploads);
+  const { open, minimized } = useSyncExternalStore(
+    subscribe,
+    getPanel,
+    () => initialPanel,
   );
   return (
-    <QueueContext.Provider value={queue}>
-      <ControlsContext.Provider value={controls}>
-        {children}
-        <UploadLifecycle queue={queue} />
-        <UploadInterface
-          queue={queue}
-          open={open}
-          minimized={minimized}
-          setOpen={setOpen}
-          setMinimized={setMinimized}
-        />
-      </ControlsContext.Provider>
-    </QueueContext.Provider>
+    <>
+      <UploadLifecycle queue={queue} />
+      <UploadInterface
+        queue={queue}
+        open={open}
+        minimized={minimized}
+        setOpen={setOpen}
+        setMinimized={setMinimized}
+      />
+    </>
   );
 }

@@ -14,11 +14,19 @@ import { MusicUpload } from "@/lib/music-upload";
 import { musicUploadTransport } from "@/lib/music-upload-transport";
 import { MAX_MUSIC_BYTES } from "@/lib/music";
 import { logoutSignal } from "@/lib/session-events";
+import { registerUploadActivity } from "@/lib/upload-activity";
 import { Button } from "./ui/button";
 import styles from "./music-uploads.module.css";
 
 const UploadContext = createContext<MusicUpload | null>(null);
 const AccountContext = createContext<string | null>(null);
+let browserUpload: MusicUpload | undefined;
+function musicUpload() {
+  const create = () => new MusicUpload(musicUploadTransport, MAX_MUSIC_BYTES);
+  return typeof window === "undefined"
+    ? create()
+    : (browserUpload ??= create());
+}
 export function useMusicUploader() {
   const upload = useContext(UploadContext);
   if (!upload) throw new Error("Music upload provider is missing.");
@@ -47,12 +55,23 @@ export function MusicUploadAccount({
   accountId: string;
   children: ReactNode;
 }) {
-  const upload = useMusicUploader();
-  useEffect(() => upload.bindAccount(accountId), [upload, accountId]);
+  const [upload] = useState(musicUpload);
+  useEffect(() => {
+    upload.bindAccount(accountId);
+    registerUploadActivity("music", {
+      hasUnfinished: () => {
+        const { busy, canRetry } = upload.getSnapshot();
+        return busy || canRetry;
+      },
+      stop: (id) => upload.stop(id),
+    });
+  }, [upload, accountId]);
   return (
-    <AccountContext.Provider value={accountId}>
-      {children}
-    </AccountContext.Provider>
+    <UploadContext.Provider value={upload}>
+      <AccountContext.Provider value={accountId}>
+        {children}
+      </AccountContext.Provider>
+    </UploadContext.Provider>
   );
 }
 function UploadStatus() {
@@ -60,12 +79,12 @@ function UploadStatus() {
   const path = usePathname();
   useEffect(() => {
     if (!snapshot.busy && !snapshot.canRetry) return;
-    const warn = (event: BeforeUnloadEvent) => {
+    function warn(event: BeforeUnloadEvent) {
       const current = upload.getSnapshot();
       if (!current.busy && !current.canRetry) return;
       event.preventDefault();
       event.returnValue = "";
-    };
+    }
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [upload, snapshot.busy, snapshot.canRetry]);
@@ -158,13 +177,10 @@ function UploadStatus() {
     </section>
   );
 }
-export function MusicUploadProvider({ children }: { children: ReactNode }) {
-  const [upload] = useState(
-    () => new MusicUpload(musicUploadTransport, MAX_MUSIC_BYTES),
-  );
+export function MusicUploadActivity() {
+  const [upload] = useState(musicUpload);
   return (
     <UploadContext.Provider value={upload}>
-      {children}
       <UploadStatus />
     </UploadContext.Provider>
   );

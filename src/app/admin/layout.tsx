@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/admin-shell";
 import { ensureHomepage } from "@/lib/server/homepage";
 import { PhotoUploadAccount } from "@/components/photo-uploads";
 import { MusicUploadAccount } from "@/components/music-uploads";
+import "./admin.css";
 export const dynamic = "force-dynamic";
 export default async function AdminLayout({
   children,

@@ -47,6 +47,7 @@ try {
   const rows = await sql`
     select p.id,p.display_key,p.display_bytes,p.width,p.height from media_photos p
     where p.status='ready' and p.display_bytes>200000 and p.display_key not like '%lean-v2%'
+      and p.display_key not like '%/display-cards-v1.webp'
       and exists(select 1 from garden_media_usages u where u.photo_id=p.id and u.visibility='public' and not u.deleted and not u.history)
       ${ids.length ? sql`and p.id in ${sql(ids)}` : sql``}
     order by p.display_bytes desc,p.id limit 3`;
