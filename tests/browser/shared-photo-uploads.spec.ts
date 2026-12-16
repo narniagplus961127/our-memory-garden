@@ -130,24 +130,15 @@ test("uploads keep two shared slots across navigation and editor pickers and war
   await page.locator("#upload-plain-website").click();
   await expect(page).toHaveURL(new URL("/", headers.Origin).href);
   await expect(panel).toContainText("0 of 3 uploaded");
-  await page.evaluate(() => {
-    const link = document.createElement("a");
-    link.href = "/admin/pages";
-    link.id = "upload-plain-return";
-    link.textContent = "Return to pages";
-    link.style.cssText =
-      "position:fixed;top:120px;right:16px;z-index:1000;background:white;padding:12px";
-    document.body.append(link);
-  });
-  await page.locator("#upload-plain-return").click();
-  await expect(page).toHaveURL(/\/admin\/pages$/);
+  await page.getByRole("button", { name: "Open website menu" }).click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("html")).toHaveAttribute(
     "data-upload-document",
     "preserved",
   );
-  await page.evaluate(() =>
-    document.getElementById("upload-plain-return")?.remove(),
-  );
+  await expect(panel).toContainText("0 of 3 uploaded");
+  await navigate(page, "Pages", isMobile);
   await page.getByRole("searchbox", { name: "Search pages" }).fill(entry.title);
   await page
     .getByRole("link", { name: "Edit " + entry.title, exact: true })

@@ -355,12 +355,12 @@ async function boundedOriginal(key: string, expected: number) {
 }
 export async function completePhoto(id: string): Promise<Photo> {
   if (!validId.test(id)) throw new RequestError(404, "Photo not found.");
-  await database().begin(async (sql) => {
+  const stagingKey = await database().begin(async (sql) => {
     const rows =
       await sql`select * from media_photos where id=${id} for update`;
     const photo = rows[0];
     if (!photo) throw new RequestError(404, "Photo not found.");
-    if (photo.status === "ready") return;
+    if (photo.status === "ready") return String(photo.staging_key);
     if (photo.status === "deleting")
       throw new RequestError(
         409,
@@ -454,19 +454,20 @@ export async function completePhoto(id: string): Promise<Photo> {
     }
     const fingerprint = createHash("sha256").update(bytes).digest("hex");
     await sql`update media_photos set status='ready',thumbnails_ready=true,original_sha256=${fingerprint},original_bytes=${bytes.length},display_bytes=${display.data.length},width=${display.info.width},height=${display.info.height},original_type=${"image/" + format} where id=${id}`;
+    return String(photo.staging_key);
   });
   // A replay can only change the disposable staging key, never these server-written keys.
-  const pending =
-    await database()`select staging_key from media_photos where id=${id}`;
   await storage()
     .send(
       new DeleteObjectCommand({
         Bucket: originalsBucket(),
-        Key: pending[0].staging_key,
+        Key: stagingKey,
       }),
     )
     .catch(() => {});
-  return (await getPhoto(id))!;
+  const photo = await getPhoto(id);
+  if (!photo) throw new RequestError(404, "Photo not found.");
+  return photo;
 }
 const optimizedPhotoBytes = new PhotoByteCache();
 export async function photoResponse(

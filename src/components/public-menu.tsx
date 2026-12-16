@@ -2,6 +2,7 @@
 import { type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { isPublicMusicPath } from "@/lib/music";
+import { hasUnfinishedUploads } from "@/lib/upload-activity";
 import { X } from "lucide-react";
 import { Button } from "./ui/button";
 import { useMenuHistory } from "./use-menu-history";
@@ -97,7 +98,9 @@ export function PublicMenu({ children }: { children: ReactNode }) {
                   closeMenu(() => {
                     if (
                       destination.origin === location.origin &&
-                      isPublicMusicPath(destination.pathname)
+                      (isPublicMusicPath(destination.pathname) ||
+                        (destination.pathname === "/admin" &&
+                          hasUnfinishedUploads()))
                     )
                       router.push(
                         destination.pathname +
