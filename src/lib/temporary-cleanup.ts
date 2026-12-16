@@ -1,4 +1,5 @@
 import type { Sql } from "postgres";
+import { newPhotoDisplayKey } from "./media.ts";
 
 type RemoveObject = (
   bucket: string,
@@ -135,7 +136,8 @@ export async function cleanupTemporaryData(
         if (
           !/^staging\/[\da-f-]{36}$/i.test(row.staging_key) ||
           row.original_key !== row.id + "/original" ||
-          row.display_key !== row.id + "/display.webp"
+          (row.display_key !== row.id + "/display.webp" &&
+            row.display_key !== newPhotoDisplayKey(row.id))
         ) {
           result.staging.failed++;
           continue;

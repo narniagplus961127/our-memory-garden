@@ -4,7 +4,12 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import postgres from "postgres";
 import sharp from "sharp";
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  GetObjectCommand,
+  PutObjectCommand,
+} from "@aws-sdk/client-s3";
+import { newPhotoDisplayKey, photoCardKey } from "../../src/lib/media.ts";
 const base = process.env.TEST_BASE_URL;
 const execute = promisify(execFile);
 test("staging cleanup is dry-run by default, expires only old pending staging and preserves ready photos", async () => {
@@ -72,6 +77,15 @@ test("staging cleanup is dry-run by default, expires only old pending staging an
       200,
     );
     await sql`update media_photos set expires_at=now()-interval '2 hours' where id in (${expired.id},${ready.id})`;
+    const expiredCard = photoCardKey(newPhotoDisplayKey(expired.id), 320);
+    // A failed finalization can write a card before the record becomes ready.
+    await client.send(
+      new PutObjectCommand({
+        Bucket: "garden-display",
+        Key: expiredCard,
+        Body: bytes,
+      }),
+    );
     const dry = JSON.parse(
       (await execute(process.execPath, ["scripts/cleanup-media-staging.mjs"]))
         .stdout,
@@ -110,7 +124,13 @@ test("staging cleanup is dry-run by default, expires only old pending staging an
       ),
       (error) => error.$metadata.httpStatusCode === 404,
     );
-    for (const kind of ["original", "display"])
+    await assert.rejects(
+      client.send(
+        new GetObjectCommand({ Bucket: "garden-display", Key: expiredCard }),
+      ),
+      (error) => error.$metadata.httpStatusCode === 404,
+    );
+    for (const kind of ["original", "display", "card-320"])
       assert.equal(
         (
           await fetch(base + "/api/media/" + ready.id + "/" + kind, {

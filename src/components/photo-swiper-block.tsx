@@ -55,6 +55,7 @@ export function PhotoSwiperBlock({
   const viewport = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const viewerMove = useRef(0);
   const first = useRef(0);
   const id = useId();
   const [width, setWidth] = useState(0);
@@ -198,8 +199,13 @@ export function PhotoSwiperBlock({
   async function moveViewer(direction: number) {
     if (active === null) return;
     const target = Math.max(0, Math.min(total - 1, active + direction));
+    const request = ++viewerMove.current;
     const batch = await ensureRange(target, target);
-    if (batch?.photos[target % photoGridBatchSize]) setActive(target);
+    if (
+      request === viewerMove.current &&
+      batch?.photos[target % photoGridBatchSize]
+    )
+      setActive(target);
   }
   const aspect =
     swiperShape === "square"
@@ -448,6 +454,7 @@ export function PhotoSwiperBlock({
           label="Photo swiper viewer"
           trigger={trigger}
           onClose={() => {
+            viewerMove.current++;
             if (!trigger.current?.isConnected)
               trigger.current = viewport.current;
             setActive(null);
