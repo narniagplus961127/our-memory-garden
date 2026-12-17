@@ -10,7 +10,7 @@ export function Brand({ newTab = false }: { newTab?: boolean }) {
       href="/"
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
-      prefetch={newTab ? false : undefined}
+      prefetch={false}
       aria-label={newTab ? "Our Memory Garden (opens in a new tab)" : undefined}
     >
       <img src="/brand/seedlings.svg" alt="" width={36} height={36} />

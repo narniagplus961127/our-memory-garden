@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { storageOrigin } from "@/lib/storage-origin";
 import {
   isPublicPhoto,
   mediaCdnEnabled,
@@ -24,18 +25,15 @@ const cacheRetryHeader = "x-garden-public-cache-retry";
 function protectAdminDocument(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const development = process.env.NODE_ENV === "development";
-  const region = process.env.AWS_REGION || "ap-southeast-1";
-  const storageOrigin = process.env.AWS_ENDPOINT_URL_S3
-    ? new URL(process.env.AWS_ENDPOINT_URL_S3).origin
-    : `https://s3.${region}.amazonaws.com${region.startsWith("cn-") ? ".cn" : ""}`;
+  const origin = storageOrigin();
   const policy = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    `connect-src 'self' ${storageOrigin}`,
-    `media-src 'self' blob: ${storageOrigin}`,
+    `connect-src 'self' ${origin}`,
+    `media-src 'self' blob: ${origin}`,
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
