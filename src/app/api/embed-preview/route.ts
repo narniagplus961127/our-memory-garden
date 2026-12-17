@@ -21,7 +21,10 @@ export async function POST(request: Request) {
       request,
       customEmbedCodeLimit * 9 + 5,
     );
-    const code = new URLSearchParams(payload).get("code");
+    // Form submissions normalize newlines to CRLF. Restore the editor's text.
+    const code = new URLSearchParams(payload)
+      .get("code")
+      ?.replace(/\r\n/g, "\n");
     if (!code || code.length > customEmbedCodeLimit)
       throw new RequestError(400, "Invalid embed code.");
     return new Response(customEmbedDocument(code), {

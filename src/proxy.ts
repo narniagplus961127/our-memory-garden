@@ -35,7 +35,7 @@ function protectAdminDocument(request: NextRequest) {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     `connect-src 'self' ${storageOrigin}`,
-    "media-src 'self' blob:",
+    `media-src 'self' blob: ${storageOrigin}`,
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",

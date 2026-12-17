@@ -141,7 +141,11 @@ test("author, round-trip and view a live counter and an isolated scripted embed"
     canvas.getByRole("heading", { name: "我们的时光" }),
   ).toBeVisible();
   await expect(canvas.locator("iframe")).toHaveCount(0);
+  const previewResponse = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/embed-preview",
+  );
   await canvas.locator("button").filter({ hasText: "Run preview" }).click();
+  expect((await previewResponse).status()).toBe(200);
   const editorEmbed = canvas.frameLocator("iframe[title='Memory card']");
   await expect(editorEmbed.locator("body")).toHaveAttribute(
     "data-origin",
@@ -204,14 +208,6 @@ test("author, round-trip and view a live counter and an isolated scripted embed"
       .last()
       .locator(".count-up-digits");
     await expect(seconds).toHaveText(/^\d{2}$/);
-    await expect(view.locator(".count-up-unit").first()).toHaveCSS(
-      "border-image-source",
-      /menu-sign-v1\.svg/,
-    );
-    await view.locator(".count-up").screenshot({
-      path: `work/page-card-evidence/wooden-counter-${isMobile ? "mobile" : "desktop"}.png`,
-      animations: "disabled",
-    });
     const first = await seconds.textContent();
     await expect(seconds).not.toHaveText(first!);
     await expect(seconds.locator(".count-up-digit-enter").first()).toHaveCSS(

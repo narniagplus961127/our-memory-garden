@@ -25,7 +25,7 @@ import {
   type Data,
   type Overrides,
 } from "@puckeditor/core";
-import "@puckeditor/core/puck.css";
+import "@puckeditor/core/no-external.css";
 import "./editor.css";
 import { EditorFrame, EditorPageDate } from "./editor-frame";
 import { EditorIcon } from "./editor-icons";
