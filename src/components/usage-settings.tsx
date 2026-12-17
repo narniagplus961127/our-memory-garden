@@ -124,8 +124,7 @@ export function UsageSettings() {
   return (
     <section className={`${styles.root} grid max-w-6xl gap-6`}>
       <div>
-        <Link href="/admin/settings">← Back to settings</Link>
-        <h1 className="mt-4">Usage & alerts</h1>
+        <h1>Usage & alerts</h1>
         <p className="muted">
           Keep an eye on photo traffic and catch unusual growth.
         </p>

@@ -11,6 +11,7 @@ test("admin tabs identify their screen without exposing private page names", asy
   page,
   request,
 }) => {
+  test.setTimeout(120000);
   const signIn = await page.request.post("/api/auth/sign-in/email", {
     headers,
     data: {
@@ -45,4 +46,18 @@ test("admin tabs identify their screen without exposing private page names", asy
   const denied = await request.get(editor, { maxRedirects: 0 });
   expect(denied.headers().location).toBe("/login");
   expect(await denied.text()).not.toContain(title);
+
+  for (const section of ["homepage", "music", "usage", "storage", "account"]) {
+    await page.goto("/admin/settings/" + section);
+    const back = page.getByRole("link", {
+      name: "Back to Settings",
+      exact: true,
+    });
+    await expect(back).toHaveAttribute("href", "/admin/settings");
+    await back.press("Enter");
+    await expect(page).toHaveURL("/admin/settings");
+    await expect(
+      page.getByRole("heading", { name: "Settings", exact: true }),
+    ).toBeVisible();
+  }
 });
