@@ -482,6 +482,8 @@ function BlockRemovalDialog({
     />
   );
 }
+const compactEditor = "(max-width: 1024px)";
+
 type WorkspaceProps = {
   pagesHref?: string;
   pageSettings?: {
@@ -529,7 +531,7 @@ function Workspace({
   const requestRemoval = useContext(RequestBlockRemoval);
   const [panel, setPanel] = useState<
       "content" | "settings" | "outline" | "page" | null
-    >("content"),
+    >(null),
     [device, setDevice] = useState<"desktop" | "mobile">("desktop"),
     [explicitTarget, setExplicitTarget] = useState<string | null>(null),
     [columns, setColumns] = useState<{
@@ -553,10 +555,8 @@ function Workspace({
     ratio: ColumnRatio;
   } | null>(null);
   useEffect(() => {
-    if (window.matchMedia("(max-width:760px)").matches) {
-      setDevice("mobile");
-      setPanel(null);
-    }
+    if (!window.matchMedia(compactEditor).matches) setPanel("content");
+    if (window.matchMedia("(max-width: 760px)").matches) setDevice("mobile");
   }, []);
   const data = useGardenPuck((state) => state.appState.data),
     selected = useGardenPuck((state) => state.selectedItem),
@@ -640,7 +640,7 @@ function Workspace({
     if (selected?.props.id && lastSelected.current !== selected.props.id) {
       insertionCursor.current = null;
       setExplicitTarget(null);
-      if (!window.matchMedia("(max-width:760px)").matches) setPanel("settings");
+      if (!window.matchMedia(compactEditor).matches) setPanel("settings");
     }
     lastSelected.current = selected?.props.id ?? null;
   }, [data, selected?.props.id, getPuck, insertion]);
@@ -1318,14 +1318,14 @@ function Workspace({
           onClickCapture={(event) => {
             if (
               (event.target as HTMLElement).ownerDocument !== window.document &&
-              !window.matchMedia("(max-width:760px)").matches
+              !window.matchMedia(compactEditor).matches
             )
               setPanel("settings");
           }}
           onFocusCapture={(event) => {
             if (
               (event.target as HTMLElement).ownerDocument !== window.document &&
-              !window.matchMedia("(max-width:760px)").matches
+              !window.matchMedia(compactEditor).matches
             )
               setPanel("settings");
           }}
@@ -1347,11 +1347,8 @@ function Workspace({
                 <span className="visually-hidden">Mobile</span>
               </Button>
             </div>
-            <small>
-              <span className="desktop-canvas-hint">
-                Fit to workspace · live canvas
-              </span>
-              <span className="mobile-canvas-hint">Swipe tools for more →</span>
+            <small className="desktop-canvas-hint">
+              Fit to workspace · live canvas
             </small>
           </div>
           <div

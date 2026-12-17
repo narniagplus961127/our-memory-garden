@@ -348,9 +348,6 @@
   font-size: 12px;
   color: var(--garden-muted);
 }
-.mobile-canvas-hint {
-  display: none;
-}
 .editor-canvas-top .device-controls {
   margin-left: auto;
   padding: 4px;
@@ -1107,9 +1104,6 @@
   }
   .desktop-canvas-hint {
     display: none;
-  }
-  .mobile-canvas-hint {
-    display: inline;
   }
   .garden-canvas-actions > div {
     flex-direction: column;
