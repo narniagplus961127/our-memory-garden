@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { requireAdministrator } from "@/lib/server/auth";
 import { ensureHomepage, getHomepage } from "@/lib/server/homepage";
 import { listPageCards } from "@/lib/server/pages";
 import { HomepageSettings } from "@/components/homepage-settings";
+import { SettingsBackLink } from "../settings-back-link";
 
 export const metadata = { title: "Homepage settings" };
 
@@ -18,15 +18,12 @@ export default async function HomepageSettingsPage() {
       slug,
       visibility,
     }));
-  if (!homepage) return null;
   return (
     <>
-      <p className="eyebrow">
-        <Link href="/admin/settings">← Settings</Link>
-      </p>
+      <SettingsBackLink />
       <h1>Homepage</h1>
       <p className="muted">Choose which public page is your homepage.</p>
-      <HomepageSettings homepage={homepage} pages={pages} />
+      {homepage && <HomepageSettings homepage={homepage} pages={pages} />}
     </>
   );
 }
