@@ -23,13 +23,23 @@ export const pageSortOptions = [
   { value: "updated-asc", label: "Least recently updated" },
 ] as const;
 export type PageSort = (typeof pageSortOptions)[number]["value"];
-export type PageListQuery = { page: number; search: string; sort: PageSort };
+export type PageVisibilityFilter = "all" | "public" | "private";
+export type PageListQuery = {
+  page: number;
+  search: string;
+  sort: PageSort;
+  visibility: PageVisibilityFilter;
+};
 export type PageSearchParams = Record<string, string | string[] | undefined>;
 export function readPageListQuery(params: PageSearchParams): PageListQuery {
   const page = typeof params.page === "string" ? Number(params.page) : 1;
   return {
     page: Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10000) : 1,
     search: typeof params.q === "string" ? params.q.trim().slice(0, 200) : "",
+    visibility:
+      params.visibility === "public" || params.visibility === "private"
+        ? params.visibility
+        : "all",
     sort:
       pageSortOptions.find(({ value }) => value === params.sort)?.value ??
       "page-date-desc",
@@ -45,6 +55,8 @@ export function pageListHref(
   if (page > 1) params.set("page", String(page));
   if (query?.search) params.set("q", query.search);
   if (query && query.sort !== "page-date-desc") params.set("sort", query.sort);
+  if (query && query.visibility !== "all")
+    params.set("visibility", query.visibility);
   for (const [key, value] of Object.entries(extra ?? {}))
     if (value && key !== "page") params.set(key, value);
   return path + (params.size ? "?" + params : "");

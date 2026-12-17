@@ -4,7 +4,15 @@ import { notFound } from "next/navigation";
 import { requireAdministrator } from "@/lib/server/auth";
 import { getVisiblePage } from "@/lib/server/pages";
 import { PageEditor } from "@/components/page-editor";
-type Props = { params: Promise<{ id: string }> };
+import {
+  pageListHref,
+  readPageListQuery,
+  type PageSearchParams,
+} from "@/lib/page-list";
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<PageSearchParams>;
+};
 
 const loadPage = cache(async (id: string) => {
   const administrator = await requireAdministrator();
@@ -18,13 +26,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: page.title + " · Page editor" };
 }
 
-export default async function PageEditorRoute({ params }: Props) {
+export default async function PageEditorRoute({ params, searchParams }: Props) {
   const { page, administrator } = await loadPage((await params).id);
+  const list = readPageListQuery(await searchParams);
   return (
     <PageEditor
       key={administrator.id + ":" + page.id}
       page={page}
       accountId={administrator.id}
+      pagesHref={pageListHref("/admin/pages", list.page, list)}
     />
   );
 }

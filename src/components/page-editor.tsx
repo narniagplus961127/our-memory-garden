@@ -483,6 +483,7 @@ function BlockRemovalDialog({
   );
 }
 type WorkspaceProps = {
+  pagesHref?: string;
   pageSettings?: {
     page: GardenPage;
     accountId: string;
@@ -503,6 +504,7 @@ type WorkspaceProps = {
 };
 function Workspace({
   pageSettings,
+  pagesHref = "/admin/pages",
   canLeave,
   content,
   title,
@@ -851,7 +853,7 @@ function Workspace({
     >
       <header className="garden-workspace-bar">
         <Link
-          href={page ? "/admin/pages" : "/admin/templates"}
+          href={page ? pagesHref : "/admin/templates"}
           className="editor-back"
           onNavigate={
             canLeave
@@ -1399,9 +1401,11 @@ function Workspace({
 export function PageEditor({
   page,
   accountId,
+  pagesHref,
 }: {
   page: GardenPage;
   accountId: string;
+  pagesHref: string;
 }) {
   const save = usePageAutosave(page, accountId);
   const details = usePageDetails(page, accountId, save.detailsSaved);
@@ -1410,6 +1414,7 @@ export function PageEditor({
       initialContent={page.content}
       onContent={(content) => save.change({ content })}
       workspace={{
+        pagesHref,
         pageSettings: {
           page,
           accountId,

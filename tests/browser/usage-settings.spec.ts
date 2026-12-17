@@ -68,7 +68,18 @@ test("usage screen saves warning levels and shows actionable administrator warni
       path: testInfo.outputPath("usage-screen.png"),
       fullPage: true,
     });
+    const detailed = await (await page.request.get("/api/usage")).json();
+    const warningResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/usage" &&
+        url.searchParams.get("view") === "warnings"
+      );
+    });
     await page.goto("/admin");
+    expect(await (await warningResponse).json()).toEqual({
+      count: detailed.alerts.length,
+    });
     await expect(
       page.getByRole("link", { name: "A usage warning needs your attention" }),
     ).toBeVisible();
