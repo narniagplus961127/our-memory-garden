@@ -61,17 +61,18 @@ test("search and sort Pages without changing the saved drag order", async ({
   ).toBeTruthy();
 
   await page.goto("/admin/pages");
+  const search = page.getByRole("searchbox", { name: "Search pages" });
+  await search.fill(key);
   await page
     .getByRole("button", { name: "Actions for " + b, exact: true })
     .click();
   const view = page.getByRole("menuitem", { name: "View", exact: true });
-  await expect(view).toHaveAttribute("href", "/p/" + first.id);
+  await expect(view).toHaveAttribute("href", "/garden/" + first.slug);
   const opened = page.waitForEvent("popup");
   await view.click();
   const website = await opened;
   await expect(website).toHaveURL(new RegExp("/garden/find-"));
   await website.close();
-  const search = page.getByRole("searchbox", { name: "Search pages" });
   const sort = page.getByRole("combobox", { name: "Sort by" });
   const rows = page.locator(".admin-page-cards li strong");
   const grip = page.getByRole("group", { name: "Drag " + z, exact: true });
@@ -113,4 +114,19 @@ test("search and sort Pages without changing the saved drag order", async ({
   expect(
     (await rows.allTextContents()).filter((title) => title.startsWith(key)),
   ).toEqual(original);
+
+  await search.fill(key);
+  const visibility = page.getByRole("combobox", { name: "Page visibility" });
+  await visibility.selectOption("public");
+  await expect(rows).toHaveText([b]);
+  await visibility.selectOption("private");
+  await sort.selectOption("title-asc");
+  await expect(rows).toHaveText([a, z]);
+  const filteredUrl = page.url();
+  await page.getByRole("link", { name: "Edit " + a, exact: true }).click();
+  await page.getByRole("link", { name: /Pages$/ }).click();
+  await expect(page).toHaveURL(filteredUrl);
+  await expect(visibility).toHaveValue("private");
+  await expect(search).toHaveValue(key);
+  await expect(sort).toHaveValue("title-asc");
 });

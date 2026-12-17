@@ -5,13 +5,21 @@ import {
   errorResponse,
   RequestError,
 } from "@/lib/server/http";
-import { usageOverview, saveUsageSettings } from "@/lib/server/usage";
+import {
+  usageOverview,
+  usageWarningCount,
+  saveUsageSettings,
+} from "@/lib/server/usage";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     if (!(await currentAdministrator(request.headers)))
       throw new RequestError(401, "Sign in to view usage.");
-    return Response.json(await usageOverview(), {
+    const data =
+      new URL(request.url).searchParams.get("view") === "warnings"
+        ? { count: await usageWarningCount() }
+        : await usageOverview();
+    return Response.json(data, {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {

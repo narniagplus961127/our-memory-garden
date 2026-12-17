@@ -5,6 +5,7 @@ import {
   pageListHref,
   formatAdminDate,
   type PageListQuery,
+  type PageVisibilityFilter,
 } from "@/lib/page-list";
 import { ListPagination } from "./list-pagination";
 import { Input } from "./ui/input";
@@ -70,9 +71,11 @@ const names = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 function PageCardDate({
   page,
   field,
+  showTime,
 }: {
   page: PageCardData;
   field: "created_at" | "updated_at" | "page_date";
+  showTime: boolean;
 }) {
   const date = page[field];
   if (!date) return <span> · No page date</span>;
@@ -87,7 +90,10 @@ function PageCardDate({
       {" · "}
       {label}{" "}
       <time dateTime={date}>
-        {formatAdminDate(date, field === "page_date" ? "calendar" : "date")}
+        {formatAdminDate(
+          date,
+          field === "page_date" ? "calendar" : showTime ? "timestamp" : "date",
+        )}
       </time>
     </span>
   );
@@ -110,6 +116,9 @@ export function AdminPageCards({
   const [sortKey, setSortKey] = useState<string>(
     paged?.query.sort ?? (order ? "page-date-desc" : "manual"),
   );
+  const [visibility, setVisibility] = useState<PageVisibilityFilter>(
+    paged?.query.visibility ?? "all",
+  );
   const router = useRouter();
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, startTransition] = useTransition();
@@ -124,13 +133,18 @@ export function AdminPageCards({
       setSortKey((current) =>
         current === previous?.sort ? paged.query.sort : current,
       );
+      setVisibility((current) =>
+        current === previous?.visibility ? paged.query.visibility : current,
+      );
       previousQuery.current = paged.query;
     }
-  }, [paged?.query.search, paged?.query.sort]);
+  }, [paged?.query.search, paged?.query.sort, paged?.query.visibility]);
   useEffect(() => {
     if (
       !paged ||
-      (query.trim() === paged.query.search && sortKey === paged.query.sort)
+      (query.trim() === paged.query.search &&
+        sortKey === paged.query.sort &&
+        visibility === paged.query.visibility)
     )
       return;
     const timer = setTimeout(
@@ -141,6 +155,7 @@ export function AdminPageCards({
               page: 1,
               search: query.trim(),
               sort: sortKey as PageListQuery["sort"],
+              visibility,
             }),
             { scroll: false },
           ),
@@ -152,7 +167,15 @@ export function AdminPageCards({
       clearTimeout(timer);
       if (searchTimer.current === timer) searchTimer.current = null;
     };
-  }, [query, sortKey, paged?.query.search, paged?.query.sort, router]);
+  }, [
+    query,
+    sortKey,
+    visibility,
+    paged?.query.search,
+    paged?.query.sort,
+    paged?.query.visibility,
+    router,
+  ]);
   const controlsId = useId();
   const search = query.trim().toLowerCase();
   const option =
@@ -162,9 +185,13 @@ export function AdminPageCards({
   const canReorder =
     Boolean(order) &&
     !search &&
+    visibility === "all" &&
     field === null &&
     !pending &&
-    (!paged || paged.query.sort === sortKey);
+    (!paged ||
+      (paged.query.sort === sortKey &&
+        !paged.query.search &&
+        paged.query.visibility === "all"));
   const sort = useAdminListOrder(
     "pages",
     pages,
@@ -204,15 +231,18 @@ export function AdminPageCards({
     paged &&
     (pending ||
       query.trim() !== paged.query.search ||
-      sortKey !== paged.query.sort),
+      sortKey !== paged.query.sort ||
+      visibility !== paged.query.visibility),
   );
+  const editHref = (id: string) =>
+    pageListHref("/admin/pages/" + id, paged?.query.page ?? 1, paged?.query);
 
   return (
     <>
       {notice && <Toast message={notice} onDismiss={() => setNotice("")} />}
       {order && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,auto)]">
-          <div className="relative min-w-0">
+        <div className="admin-page-list-controls mb-4 grid gap-3">
+          <div className="admin-page-list-search relative min-w-0">
             <Label className="sr-only" htmlFor={controlsId + "-search"}>
               Search pages
             </Label>
@@ -229,6 +259,24 @@ export function AdminPageCards({
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
+          {paged && (
+            <div className="grid min-w-0">
+              <Label className="sr-only" htmlFor={controlsId + "-visibility"}>
+                Page visibility
+              </Label>
+              <NativeSelect
+                id={controlsId + "-visibility"}
+                value={visibility}
+                onChange={(event) =>
+                  setVisibility(event.target.value as PageVisibilityFilter)
+                }
+              >
+                <NativeSelectOption value="all">All pages</NativeSelectOption>
+                <NativeSelectOption value="public">Public</NativeSelectOption>
+                <NativeSelectOption value="private">Private</NativeSelectOption>
+              </NativeSelect>
+            </div>
+          )}
           <div className="grid min-w-0 gap-2">
             <Label className="sr-only" htmlFor={controlsId + "-sort"}>
               Sort by
@@ -262,7 +310,7 @@ export function AdminPageCards({
                 onNavigate={() => {
                   if (searchTimer.current) clearTimeout(searchTimer.current);
                 }}
-                href={"/admin/pages/" + page.id}
+                href={editHref(page.id)}
                 showEdit={false}
                 reorder={
                   canReorder
@@ -273,7 +321,11 @@ export function AdminPageCards({
                   <>
                     {page.is_homepage && "Homepage · "}
                     {page.visibility === "private" ? "Private" : "Public"}
-                    <PageCardDate page={page} field={dateField} />
+                    <PageCardDate
+                      page={page}
+                      field={dateField}
+                      showTime={!paged && !order}
+                    />
                   </>
                 }
                 trailing={
@@ -282,7 +334,7 @@ export function AdminPageCards({
                       list="pages"
                       id={page.id}
                       title={page.title}
-                      href={"/admin/pages/" + page.id}
+                      href={editHref(page.id)}
                       viewHref={publicPageHref(page)}
                       disabled={sort.busy || listPending}
                       onNavigate={() => {
@@ -306,9 +358,11 @@ export function AdminPageCards({
         <div className="empty-state" role="status">
           No more pages. Use Previous to return to the earlier pages.
         </div>
-      ) : search ? (
+      ) : search || visibility !== "all" ? (
         <div className="empty-state" role="status">
-          No pages match your search.
+          {visibility === "all"
+            ? "No pages match your search."
+            : "No pages match these filters."}
         </div>
       ) : (
         <div className="empty-state">

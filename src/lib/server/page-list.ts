@@ -28,6 +28,7 @@ export async function adminPageBatch(query: PageListQuery) {
       exists(select 1 from garden_settings where homepage_id=p.id) as is_homepage
     from pages p left join garden_admin_list_order o on o.list='pages'
     where p.deleted_at is null and (${!query.search} or strpos(lower(p.title),lower(${query.search}))>0 or strpos('/garden/'||lower(p.slug),lower(${query.search}))>0)
+      ${query.visibility === "all" ? sql`` : sql`and p.visibility=${query.visibility}`}
     order by ${sorts[query.sort]}
     limit ${pageListSize + 1} offset ${(query.page - 1) * pageListSize}`;
   return {

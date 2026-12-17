@@ -1,36 +1,76 @@
 import Link from "next/link";
+
 export const metadata = { title: "Settings" };
+
+const groups = [
+  {
+    title: "Website",
+    items: [
+      {
+        title: "Homepage",
+        description: "Choose the page that welcomes visitors.",
+        path: "homepage",
+        action: "Manage homepage",
+      },
+      {
+        title: "Music",
+        description: "Choose the soundtrack and starting volume.",
+        path: "music",
+        action: "Manage music",
+      },
+    ],
+  },
+  {
+    title: "Resources",
+    items: [
+      {
+        title: "Usage & alerts",
+        description: "See estimated photo traffic and set warning levels.",
+        path: "usage",
+        action: "View usage & alerts",
+      },
+      {
+        title: "Storage",
+        description: "See how much space your photos use.",
+        path: "storage",
+        action: "View storage usage",
+      },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      {
+        title: "Sign-in and access",
+        description: "Manage your password and administrator invitations.",
+        path: "account",
+        action: "Manage account",
+      },
+    ],
+  },
+];
 
 export default function SettingsPage() {
   return (
     <>
-      <p className="eyebrow">Your garden</p>
       <h1>Settings</h1>
-      <p className="muted">Care for the little details of your garden.</p>
-      <div className="settings-card">
-        <h2>Homepage</h2>
-        <p>Choose the public page that welcomes visitors.</p>
-        <Link href="/admin/settings/homepage">Manage homepage →</Link>
-      </div>
-      <div className="settings-card">
-        <h2>Music</h2>
-        <p>Choose the soundtrack and starting volume for your garden.</p>
-        <Link href="/admin/settings/music">Manage music →</Link>
-      </div>
-      <div className="settings-card">
-        <h2>Usage & alerts</h2>
-        <p>Follow photo traffic estimates and set your warning levels.</p>
-        <Link href="/admin/settings/usage">View usage & alerts →</Link>
-      </div>
-      <div className="settings-card">
-        <h2>Storage</h2>
-        <p>See measured storage use and when it was last checked.</p>
-        <Link href="/admin/settings/storage">View storage usage →</Link>
-      </div>
-      <div className="settings-card">
-        <h2>Account</h2>
-        <p>Manage your sign-in and password.</p>
-        <Link href="/admin/settings/account">Manage account →</Link>
+      <div className="admin-settings-grid">
+        {groups.map(({ title, items }) => (
+          <section key={title} className="settings-card">
+            <h2>{title}</h2>
+            <div className="admin-settings-links">
+              {items.map(({ title, description, path, action }) => (
+                <div key={path}>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <Link href={"/admin/settings/" + path}>
+                    {action} <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </>
   );

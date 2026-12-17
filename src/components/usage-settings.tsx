@@ -27,10 +27,16 @@ export function UsageWarning() {
     )
       return;
     const controller = new AbortController();
-    loadUsage(controller.signal)
+    fetch("/api/usage?view=warnings", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) =>
+        response.ok ? ((await response.json()) as { count: number }) : null,
+      )
       .then((data) => {
-        if (!controller.signal.aborted) {
-          setWarnings(data.alerts.length);
+        if (data && !controller.signal.aborted) {
+          setWarnings(data.count);
           checked.current = Date.now();
         }
       })

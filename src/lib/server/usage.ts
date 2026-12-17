@@ -65,6 +65,50 @@ const sum = (rows: UsageDay[], day: string) =>
     }),
     zero(day),
   );
+export async function usageWarningCount() {
+  const [totals] = await database()<
+    Array<
+      UsageSettings & {
+        dailyTotal: number;
+        dailySamples: number;
+        monthlyTotal: number;
+        monthlySamples: number;
+        hourlyRequestsTotal: number;
+        hourlyErrors: number;
+        hourlySamples: number;
+      }
+    >
+  >`with boundaries as (
+      select date_trunc('month', now() at time zone 'UTC') at time zone 'UTC' as month_start,
+        date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' as day_start,
+        date_trunc('hour', now() at time zone 'UTC') at time zone 'UTC' as hour_start
+    )
+    select s.hourly_requests::float8 as "hourlyRequests", s.daily_bytes::float8 as "dailyBytes",
+      s.monthly_bytes::float8 as "monthlyBytes", s.error_percent as "errorPercent", s.version, s.started_at as "startedAt", totals.*
+    from garden_usage_settings s cross join boundaries b cross join lateral (
+      select coalesce(sum(estimated_bytes) filter (where bucket >= b.day_start), 0)::float8 as "dailyTotal",
+        coalesce(sum(samples) filter (where bucket >= b.day_start), 0)::float8 as "dailySamples",
+        coalesce(sum(estimated_bytes), 0)::float8 as "monthlyTotal",
+        coalesce(sum(samples), 0)::float8 as "monthlySamples",
+        coalesce(sum(estimated_requests) filter (where bucket >= b.hour_start), 0)::float8 as "hourlyRequestsTotal",
+        coalesce(sum(estimated_errors) filter (where bucket >= b.hour_start), 0)::float8 as "hourlyErrors",
+        coalesce(sum(samples) filter (where bucket >= b.hour_start), 0)::float8 as "hourlySamples"
+      from garden_usage_hourly where bucket >= b.month_start
+    ) totals where s.singleton`;
+  if (!totals) return 0;
+  return usageAlerts(
+    { ...zero(""), bytes: totals.dailyTotal, samples: totals.dailySamples },
+    { ...zero(""), bytes: totals.monthlyTotal, samples: totals.monthlySamples },
+    {
+      ...zero(""),
+      requests: totals.hourlyRequestsTotal,
+      errors: totals.hourlyErrors,
+      samples: totals.hourlySamples,
+    },
+    totals,
+  ).length;
+}
+
 export async function usageOverview(): Promise<UsageOverview> {
   const sql = database();
   const [settingsRows, rows, recentRows, kinds] = await Promise.all([
