@@ -31,6 +31,43 @@ async function openEditor(page: import("@playwright/test").Page) {
   ).toBeEnabled();
   return page.frameLocator("iframe");
 }
+
+test("tablet editor opens with a wide canvas and phone tools need no swipe hint", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 834, height: 1100 });
+  await openEditor(page);
+  const content = page.getByRole("button", {
+    name: "Open content panel",
+    exact: true,
+  });
+  const canvas = page.locator(".garden-canvas-workspace");
+  await expect(content).toHaveAttribute("aria-expanded", "false");
+  const width = (await canvas.boundingBox())!.width;
+  expect(width).toBeGreaterThan(650);
+  await content.click();
+  await expect(content).toHaveAttribute("aria-expanded", "true");
+  expect((await canvas.boundingBox())!.width).toBeLessThan(width);
+  await page.getByRole("button", { name: "Close panel", exact: true }).click();
+  await expect(content).toHaveAttribute("aria-expanded", "false");
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  const rail = page.getByRole("navigation", {
+    name: "Editor panels",
+    exact: true,
+  });
+  await expect(rail.getByRole("button")).toHaveCount(4);
+  expect(
+    await rail.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true);
+  await expect(
+    page.getByText("Swipe tools for more", { exact: false }),
+  ).toHaveCount(0);
+});
+
 test("formatting row keeps the canvas still across text selection, hover and non-text selection", async ({
   page,
   isMobile,

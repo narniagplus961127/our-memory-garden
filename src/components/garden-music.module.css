@@ -16,12 +16,13 @@
 .trigger[data-playing="true"]::after {
   content: "";
   position: absolute;
-  right: 5px;
-  bottom: 5px;
+  inset-inline-end: 8px;
+  inset-block-end: 8px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--garden-surface);
+  background: currentColor;
+  pointer-events: none;
 }
 .details {
   display: grid;
