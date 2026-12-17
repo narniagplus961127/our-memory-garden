@@ -82,9 +82,7 @@ test("settings retain measured storage while garden export is removed", async ({
   test.setTimeout(90000);
   await signIn(page);
   await page.goto("/admin/settings");
-  await page
-    .getByRole("link", { name: "View storage usage →", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Storage", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Storage use", exact: true }),
   ).toBeVisible();
