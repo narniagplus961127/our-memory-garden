@@ -204,11 +204,44 @@ test(
     assert.equal(loginPage.status, 307);
     assert.equal(loginPage.headers.get("location"), "/admin");
     assert.deepEqual(sessions, ["true"]);
+    const dashboard = await fetch(base + "/admin/pages", {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(dashboard.status, 200);
+    const policy = dashboard.headers.get("content-security-policy");
+    const nonce = policy?.match(/'nonce-([^']+)'/)?.[1];
+    assert.ok(nonce, "admin policy includes a per-document script nonce");
+    assert.ok(!policy.includes("'unsafe-eval'"));
+    assert.ok((await dashboard.text()).includes(`nonce="${nonce}"`));
+    const preview = (origin, credentials = {}) =>
+      fetch(base + "/api/embed-preview", {
+        method: "POST",
+        headers: { Origin: origin, ...credentials },
+        body: new URLSearchParams({ code: "<p>Local preview fixture</p>" }),
+      });
+    assert.equal((await preview(base)).status, 401);
+    assert.equal(
+      (await preview("https://outside.test", { Cookie: cookie })).status,
+      403,
+    );
+    const previewDocument = await preview(base, { Cookie: cookie });
+    assert.equal(previewDocument.status, 200);
+    assert.equal(previewDocument.headers.get("x-frame-options"), "SAMEORIGIN");
+    assert.equal(
+      previewDocument.headers.get("cache-control"),
+      "private, no-store",
+    );
+    assert.match(
+      previewDocument.headers.get("content-security-policy"),
+      /sandbox allow-scripts/,
+    );
+    assert.match(await previewDocument.text(), /Local preview fixture/);
     sessions.length = 0;
     const homepage = await fetch(base + "/", {
       headers: { Cookie: cookie },
     });
     assert.equal(homepage.status, 200);
+    assert.equal(homepage.headers.get("content-security-policy"), null);
     await homepage.text();
     assert.deepEqual(
       sessions,

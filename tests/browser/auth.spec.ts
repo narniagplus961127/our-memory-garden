@@ -1,6 +1,50 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+
+test("sign-in opens a protected admin document with a fresh script nonce", async ({
+  page,
+}) => {
+  const env = parseEnv(readFileSync(".env.test", "utf8"));
+  if (!env.TEST_ADMIN_EMAIL || !env.TEST_ADMIN_PASSWORD)
+    throw new Error("Missing local administrator fixtures.");
+  const login = await page.goto("/login");
+  expect(await login?.headerValue("content-security-policy")).toBeNull();
+  await page.getByLabel("Email address").fill(env.TEST_ADMIN_EMAIL);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(env.TEST_ADMIN_PASSWORD);
+  const adminDocument = page.waitForResponse(
+    (response) =>
+      response.request().resourceType() === "document" &&
+      new URL(response.url()).pathname === "/admin/pages",
+  );
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const policy = await (
+    await adminDocument
+  ).headerValue("content-security-policy");
+  const nonce = policy?.match(/'nonce-([^']+)'/)?.[1];
+  expect(nonce).toBeTruthy();
+  expect(policy).toContain("'strict-dynamic'");
+  expect(
+    policy?.split(";").find((rule) => rule.trim().startsWith("script-src ")),
+  ).not.toContain("'unsafe-inline'");
+  await expect(
+    page.getByRole("searchbox", { name: "Search pages" }),
+  ).toBeVisible();
+  expect(
+    await page
+      .locator("script[nonce]")
+      .first()
+      .evaluate((element) => (element as HTMLScriptElement).nonce),
+  ).toBe(nonce);
+  const refreshedPolicy = await (
+    await page.reload()
+  )?.headerValue("content-security-policy");
+  expect(refreshedPolicy).toContain("'nonce-");
+  expect(refreshedPolicy).not.toBe(policy);
+});
+
 test("administrators see sign in and password recovery, with no registration entry", async ({
   page,
 }) => {
@@ -203,12 +247,14 @@ test("website navigation keeps custom links and returns with Back and Escape", a
     await expect(menu).not.toBeVisible();
     await setItems([]);
     await page.reload();
+    await opener.click();
+    const navigation = menu.getByRole("navigation", {
+      name: "Main navigation",
+    });
+    await expect(navigation.getByRole("link")).toHaveCount(1);
     await expect(
-      page.getByRole("button", { name: "Open website menu" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("navigation", { name: "Main navigation" }),
-    ).toHaveCount(0);
+      navigation.getByRole("link", { name: "Admin Sign In" }),
+    ).toHaveAttribute("href", "/login");
   } finally {
     await setItems(original.items);
     await admin.close();
@@ -296,7 +342,6 @@ test("authentication waits for client initialization before accepting credential
 
 test("signed-in gardeners return from the public website to their dashboard", async ({
   page,
-  isMobile,
 }) => {
   const {
     NEXT_PUBLIC_APP_URL: origin,
@@ -311,16 +356,27 @@ test("signed-in gardeners return from the public website to their dashboard", as
   });
   expect(signedIn.status()).toBe(200);
   await page.goto("/admin");
-  if (isMobile) await page.getByLabel("Open administration menu").click();
-  await page.getByRole("link", { name: "View website ↗", exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("button", { name: "Garden tools", exact: true }).click();
-  const [dashboard] = await Promise.all([
-    page.context().waitForEvent("page"),
-    page.getByRole("link", { name: "Garden dashboard", exact: true }).click(),
-  ]);
+  const openedWebsite = page.waitForEvent("popup");
+  await page
+    .getByRole("link", {
+      name: "Our Memory Garden (opens in a new tab)",
+      exact: true,
+    })
+    .click();
+  const website = await openedWebsite;
+  await expect(website).toHaveURL("/");
+  await website
+    .getByRole("button", { name: "Garden tools", exact: true })
+    .click();
+  const openedDashboard = website.waitForEvent("popup");
+  await website
+    .getByRole("link", { name: "Garden dashboard", exact: true })
+    .click();
+  const dashboard = await openedDashboard;
+  await expect(website).toHaveURL("/");
+  await website.close();
   await expect(dashboard).toHaveURL(/\/admin$/);
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(
     dashboard.getByRole("heading", { name: "Hello, gardeners", exact: true }),
   ).toBeVisible();

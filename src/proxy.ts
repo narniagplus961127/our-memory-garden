@@ -21,6 +21,35 @@ import {
 } from "@/lib/server/public-cache";
 const cacheRetryHeader = "x-garden-public-cache-retry";
 
+function protectAdminDocument(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const development = process.env.NODE_ENV === "development";
+  const region = process.env.AWS_REGION || "ap-southeast-1";
+  const storageOrigin = process.env.AWS_ENDPOINT_URL_S3
+    ? new URL(process.env.AWS_ENDPOINT_URL_S3).origin
+    : `https://s3.${region}.amazonaws.com${region.startsWith("cn-") ? ".cn" : ""}`;
+  const policy = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src 'self' ${storageOrigin}`,
+    `media-src 'self' blob: ${storageOrigin}`,
+    "frame-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+  const headers = new Headers(request.headers);
+  // Next.js reads the request policy to add the nonce to its rendered scripts.
+  headers.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+
 // This must remain in front of the CDN even when new cache writes are disabled.
 // Revoked public copies may still be cached, but must never bypass this check.
 export async function proxy(request: NextRequest) {
@@ -29,6 +58,12 @@ export async function proxy(request: NextRequest) {
     decodedPath = decodeURIComponent(decodedPath);
   } catch {
     /* Invalid URLs cannot reach the internal cache route. */
+  }
+  if (
+    (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) &&
+    request.headers.get("rsc") !== "1"
+  ) {
+    return protectAdminDocument(request);
   }
   if (
     decodedPath === "/public-cache" ||

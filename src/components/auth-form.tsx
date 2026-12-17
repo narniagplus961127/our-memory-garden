@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 type AuthMode = "login" | "forgot" | "reset";
 export function AuthForm({
   mode,
@@ -18,7 +17,6 @@ export function AuthForm({
   useEffect(() => setReady(true), []);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
-  const router = useRouter();
   const endpoint =
     "/api/auth/" +
     (mode === "login"
@@ -53,8 +51,8 @@ export function AuthForm({
         return;
       }
       if (mode === "login") {
-        router.push("/admin/pages");
-        router.refresh();
+        // The admin document enforces its own browser security policy.
+        window.location.replace("/admin/pages");
       } else if (mode === "reset") {
         setMessage("Your password has been updated. You can sign in now.");
       } else {
