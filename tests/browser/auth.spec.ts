@@ -247,12 +247,14 @@ test("website navigation keeps custom links and returns with Back and Escape", a
     await expect(menu).not.toBeVisible();
     await setItems([]);
     await page.reload();
+    await opener.click();
+    const navigation = menu.getByRole("navigation", {
+      name: "Main navigation",
+    });
+    await expect(navigation.getByRole("link")).toHaveCount(1);
     await expect(
-      page.getByRole("button", { name: "Open website menu" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("navigation", { name: "Main navigation" }),
-    ).toHaveCount(0);
+      navigation.getByRole("link", { name: "Admin Sign In" }),
+    ).toHaveAttribute("href", "/login");
   } finally {
     await setItems(original.items);
     await admin.close();
