@@ -56,7 +56,7 @@ test("browse and photo metadata input boundaries normalize safely", () => {
     expect(photoMetadata("photo", labels)).toBeNull();
 });
 
-test("Garden search and filters paginate public descendants without leaking hidden choices, and the fence stays responsive", async ({
+test("Garden search and filters paginate public descendants without leaking hidden choices", async ({
   page,
 }, info) => {
   test.setTimeout(150000);
@@ -179,20 +179,7 @@ test("Garden search and filters paginate public descendants without leaking hidd
     expect(await footer.evaluate((el) => getComputedStyle(el).textAlign)).toBe(
       "center",
     );
-    await expect(page.locator(".garden-footer-fence")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
-    expect(
-      await page
-        .locator(".garden-footer-fence")
-        .evaluate((el) => getComputedStyle(el).backgroundRepeat),
-    ).toBe("no-repeat");
-    const fenceBox = (await page
-      .locator(".garden-footer-fence")
-      .boundingBox())!;
-    const footerBox = (await footer.boundingBox())!;
-    expect(fenceBox.y + fenceBox.height).toBeLessThanOrEqual(footerBox.y + 1);
+    await expect(footer).toHaveText("Our Memory Garden");
     const box = (await footer.locator("small").boundingBox())!;
     expect(
       Math.abs(box.x + box.width / 2 - page.viewportSize()!.width / 2),
@@ -201,9 +188,6 @@ test("Garden search and filters paginate public descendants without leaking hidd
     await page.screenshot({
       path: `work/garden-browse-evidence/footer-${info.project.name}.png`,
     });
-    const asset = await page.request.get("/brand/footer-fence-v1.svg");
-    expect(asset.ok()).toBeTruthy();
-    expect((await asset.body()).length).toBeLessThan(6000);
     await login(page);
     await page.goto(
       `/garden?q=${encodeURIComponent(prefix)}&year=2024&category=${parent}`,

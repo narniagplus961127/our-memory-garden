@@ -555,7 +555,7 @@ h4 {
 .garden-card-copy {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: 8px;
   padding: 22px;
   overflow-wrap: anywhere;
 }
@@ -565,7 +565,6 @@ h4 {
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin: 0;
-  min-height: 2.6em;
   font-size: var(--card-title-size);
   line-height: 1.3;
 }

@@ -7,11 +7,13 @@ export function PageCards({
   showDate = true,
   error,
   centerShort = false,
+  prioritizeFirstCover = false,
 }: {
   cards: PageCard[];
   showDate?: boolean;
   error?: string;
   centerShort?: boolean;
+  prioritizeFirstCover?: boolean;
 }) {
   return (
     <section
@@ -25,61 +27,65 @@ export function PageCards({
       aria-label="Page grid"
     >
       {error && <p role="alert">{error}</p>}
-      {cards.map((p) => (
-        <article className="garden-page-card" key={p.id}>
-          <a
-            href={publicPageHref(p)}
-            aria-label={p.title}
-            className="garden-card-paper"
-          >
-            <div className="garden-card-image">
-              {p.cover_photo_id ? (
-                <img
-                  {...cardPhotoSources(p.cover_photo_id)}
-                  width={640}
-                  height={480}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <div className="garden-card-cover" aria-hidden="true">
+      {cards.map((p, index) => {
+        const eager = prioritizeFirstCover && index === 0;
+        return (
+          <article className="garden-page-card" key={p.id}>
+            <a
+              href={publicPageHref(p)}
+              aria-label={p.title}
+              className="garden-card-paper"
+            >
+              <div className="garden-card-image">
+                {p.cover_photo_id ? (
                   <img
-                    src="/brand/seedlings.svg"
+                    {...cardPhotoSources(p.cover_photo_id, { eager })}
+                    width={640}
+                    height={480}
                     alt=""
-                    width={48}
-                    height={48}
+                    loading={eager ? "eager" : "lazy"}
+                    fetchPriority={eager ? "high" : undefined}
+                    decoding="async"
                   />
-                </div>
-              )}
-            </div>
-            <div className="garden-card-copy">
-              <h3>{p.title}</h3>
-              {showDate && p.page_date && (
-                <time dateTime={p.page_date}>
-                  {new Date(p.page_date + "T12:00:00Z").toLocaleDateString(
-                    "en-GB",
-                    {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      timeZone: "UTC",
-                    },
-                  )}
-                </time>
-              )}
-              {p.visibility === "private" && (
-                <small className="muted">Private · only us</small>
-              )}
-              {p.description?.trim() && (
-                <p className="garden-card-description">
-                  {p.description.trim()}
-                </p>
-              )}
-            </div>
-          </a>
-        </article>
-      ))}
+                ) : (
+                  <div className="garden-card-cover" aria-hidden="true">
+                    <img
+                      src="/brand/seedlings.svg"
+                      alt=""
+                      width={48}
+                      height={48}
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="garden-card-copy">
+                <h3>{p.title}</h3>
+                {showDate && p.page_date && (
+                  <time dateTime={p.page_date}>
+                    {new Date(p.page_date + "T12:00:00Z").toLocaleDateString(
+                      "en-GB",
+                      {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      },
+                    )}
+                  </time>
+                )}
+                {p.visibility === "private" && (
+                  <small className="muted">Private · only us</small>
+                )}
+                {p.description?.trim() && (
+                  <p className="garden-card-description">
+                    {p.description.trim()}
+                  </p>
+                )}
+              </div>
+            </a>
+          </article>
+        );
+      })}
     </section>
   );
 }

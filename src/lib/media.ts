@@ -53,7 +53,10 @@ export const storedPhotoCardKeys = (key: string) =>
     : [];
 export function cardPhotoSources(
   id: string,
-  sizes = "(max-width: 760px) calc(100vw - 64px), (max-width: 1023px) 45vw, 340px",
+  {
+    sizes = "(max-width: 760px) calc(100vw - 64px), (max-width: 1023px) 45vw, 340px",
+    eager = false,
+  }: { sizes?: string; eager?: boolean } = {},
 ) {
   const prefix = "/api/media/" + encodeURIComponent(id) + "/card-";
   return {
@@ -61,7 +64,7 @@ export function cardPhotoSources(
     srcSet: photoCardWidths
       .map((width) => prefix + width + " " + width + "w")
       .join(", "),
-    sizes: "auto, " + sizes,
+    sizes: eager ? sizes : "auto, " + sizes,
   };
 }
 

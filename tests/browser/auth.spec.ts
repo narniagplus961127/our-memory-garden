@@ -225,6 +225,11 @@ test("website navigation keeps custom links and returns with Back and Escape", a
     });
     await expect(current).toHaveAttribute("aria-current", "page");
     await expect(current).toBeInViewport();
+    const hydrationWarnings: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" && /hydrat/i.test(message.text()))
+        hydrationWarnings.push(message.text().split("\n")[0]);
+    });
     await page.reload();
     await expect(menu).toBeVisible();
     await expect(current).toBeInViewport();
@@ -245,6 +250,8 @@ test("website navigation keeps custom links and returns with Back and Escape", a
     await expect(current).toBeInViewport();
     await menu.getByRole("button", { name: "Close menu", exact: true }).click();
     await expect(menu).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Garden" })).toBeVisible();
+    expect(hydrationWarnings).toEqual([]);
     await setItems([]);
     await page.reload();
     await opener.click();

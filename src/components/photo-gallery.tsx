@@ -35,10 +35,10 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             >
               <PhotoImage
                 embedded
-                {...cardPhotoSources(
-                  item.photoId,
-                  "(max-width: 440px) 100vw, (max-width: 760px) 50vw, 340px",
-                )}
+                {...cardPhotoSources(item.photoId, {
+                  sizes:
+                    "(max-width: 440px) 100vw, (max-width: 760px) 50vw, 340px",
+                })}
                 width={640}
                 height={480}
                 alt={item.caption || `Gallery photo ${i + 1}`}
