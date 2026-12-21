@@ -219,10 +219,10 @@ export function GardenFilters({
           </Link>
         )}
       </div>
+      {/* Use the implicit live region so the modal can hide this page as a unit. */}
       <p
         className="garden-filter-feedback"
         role="status"
-        aria-live="polite"
         aria-atomic="true"
         aria-busy={pendingKey !== null}
       >

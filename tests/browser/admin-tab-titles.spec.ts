@@ -46,7 +46,20 @@ test("admin tabs identify their screen without exposing private page names", asy
   const denied = await request.get(editor, { maxRedirects: 0 });
   expect(denied.headers().location).toBe("/login");
   expect(await denied.text()).not.toContain(title);
+});
 
+test("each Settings section returns to Settings using the keyboard", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const signIn = await page.request.post("/api/auth/sign-in/email", {
+    headers,
+    data: {
+      email: env.TEST_ADMIN_EMAIL,
+      password: env.TEST_ADMIN_PASSWORD,
+    },
+  });
+  expect(signIn.ok()).toBeTruthy();
   for (const section of ["homepage", "music", "usage", "storage", "account"]) {
     await page.goto("/admin/settings/" + section);
     const back = page.getByRole("link", {
@@ -54,7 +67,16 @@ test("admin tabs identify their screen without exposing private page names", asy
       exact: true,
     });
     await expect(back).toHaveAttribute("href", "/admin/settings");
-    await back.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("link", { name: "Skip to content" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(back).toBeFocused();
+    await expect(back).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/admin/settings");
     await expect(
       page.getByRole("heading", { name: "Settings", exact: true }),

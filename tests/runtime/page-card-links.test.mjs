@@ -27,3 +27,22 @@ test("page cards open known page addresses directly and retain a safe legacy fal
   assert.ok(!html.includes('href="/p/'));
   assert.ok(html.includes('aria-label="His Birthday 2025"'));
 });
+
+test("only the first cover on a prioritized listing loads eagerly", () => {
+  const cards = ["first", "second"].map((id) => ({
+    id,
+    title: id,
+    cover_photo_id: id + "-photo",
+    visibility: "public",
+  }));
+  const covers = (props) =>
+    renderToStaticMarkup(h(PageCards, { cards, ...props })).match(
+      /<img [^>]+>/g,
+    );
+  const [first, second] = covers({ prioritizeFirstCover: true });
+  assert.match(first, /loading="eager" fetchPriority="high"/i);
+  assert.doesNotMatch(first, /sizes="auto,/);
+  assert.match(second, /loading="lazy"/);
+  assert.match(second, /sizes="auto,/);
+  assert.ok(covers({}).every((cover) => cover.includes('loading="lazy"')));
+});
