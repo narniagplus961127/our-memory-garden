@@ -141,6 +141,16 @@ test("Photo grid stores large collections separately and preserves access, revis
   assert.equal(firstBatch.photos.length, 24);
   assert.equal(firstBatch.next, 24);
   assert.equal(firstBatch.photos[0].height, 100);
+  const continuedBatch = await json(
+    await call(url(page, "&offset=24&knownTotal=1003")),
+  );
+  assert.equal(continuedBatch.total, 1003);
+  assert.equal(continuedBatch.next, 48);
+  const correctedBatch = await json(
+    await call(url(page, "&offset=996&knownTotal=1004")),
+  );
+  assert.equal(correctedBatch.total, 1003);
+  assert.equal(correctedBatch.next, null);
   assert.equal(
     (
       await json(await call("/api/media?view=grid-picker&search=Fern%20grid"))

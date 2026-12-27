@@ -175,6 +175,7 @@ function GridPhotoList({
   const [batch, setBatch] = useState<GridPhotoBatch>();
   const [loading, setLoading] = useState(true);
   const loadedCount = useRef(photoGridBatchSize);
+  const loadedUrl = useRef<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<PendingChange | null>(null);
   const [error, setError] = useState("");
@@ -225,6 +226,7 @@ function GridPhotoList({
     "grid",
   );
   useEffect(() => {
+    if (loadedUrl.current === url) return;
     const controller = new AbortController();
     setLoading(true);
     async function readLoadedPhotos() {
@@ -237,11 +239,16 @@ function GridPhotoList({
           url,
           nextBatch.next,
           controller.signal,
+          nextBatch.total,
         );
         nextBatch.photos.push(...next.photos);
         nextBatch.next = next.next;
+        nextBatch.total = next.total;
       }
-      if (!controller.signal.aborted) setBatch(nextBatch);
+      if (!controller.signal.aborted) {
+        loadedUrl.current = url;
+        setBatch(nextBatch);
+      }
     }
     readLoadedPhotos()
       .catch((error: Error) => {
@@ -279,24 +286,32 @@ function GridPhotoList({
         }
         throw Error(result.error ?? "Could not save the photos. Try again.");
       }
-      saved(result.page);
       if (change.action === "add") {
         setLibrary(false);
         setSelected(new Set());
       }
       if (change.action === "edit") {
         const { entryId, alt, caption } = change;
-        setBatch(
-          (current) =>
-            current && {
-              ...current,
-              photos: current.photos.map((photo) =>
-                photo.entryId === entryId ? { ...photo, alt, caption } : photo,
-              ),
-            },
-        );
+        const ref = result.ref as PhotoGridRef | undefined;
+        // Only carry batches forward when this edit is the sole revision change.
+        // If a retry returns newer work, the normal revision reload reconciles it.
+        if (
+          batch &&
+          loadedUrl.current === url &&
+          ref?.gridId === reference.gridId &&
+          ref.gridRevision === reference.gridRevision + 1
+        ) {
+          loadedUrl.current = gridPhotosUrl(pageId, blockId, ref);
+          setBatch({
+            ...batch,
+            photos: batch.photos.map((photo) =>
+              photo.entryId === entryId ? { ...photo, alt, caption } : photo,
+            ),
+          });
+        }
         setEditing(advance ? (nextPhoto ?? null) : null);
       }
+      saved(result.page);
     } catch (error) {
       setError((error as Error).message);
       setFailed({ change, requestId, advance });
@@ -305,6 +320,10 @@ function GridPhotoList({
       setBusy(false);
     }
   }
+  function reloadPhotos() {
+    loadedUrl.current = undefined;
+    setReload((n) => n + 1);
+  }
   async function loadMore() {
     if (batch?.next == null || pending.current) return;
     pending.current = true;
@@ -312,7 +331,12 @@ function GridPhotoList({
     setError("");
     setFailed(null);
     try {
-      const next = await fetchGridBatch(url, batch.next);
+      const next = await fetchGridBatch(
+        url,
+        batch.next,
+        undefined,
+        batch.total,
+      );
       const photos = [...batch.photos, ...next.photos];
       loadedCount.current = photos.length;
       setBatch({ ...next, photos });
@@ -367,7 +391,7 @@ function GridPhotoList({
         onClick={() =>
           failed
             ? void submit(failed.change, failed.requestId, failed.advance)
-            : setReload((n) => n + 1)
+            : reloadPhotos()
         }
       >
         Retry

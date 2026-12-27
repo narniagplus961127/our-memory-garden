@@ -33,12 +33,31 @@ export function validMediaGate(proof: string | null, id: string, kind: string) {
   );
 }
 
+// Start with the indexed collection entries. Only direct image, gallery and
+// cover references need the walk through current public page documents.
+export function publicPhotoReference(
+  sql: ReturnType<typeof database>,
+  id: string,
+) {
+  return sql`case when exists (
+    select 1 from photo_grid_entries e
+    join photo_grids g on g.id=e.grid_id
+    join pages p on p.id=g.page_id
+    join lateral garden_grid_refs(p.content) ref on ref.grid_id=g.id
+      and e.first_revision<=ref.revision and (e.end_revision is null or e.end_revision>ref.revision)
+    where e.photo_id=${id} and p.visibility='public' and p.deleted_at is null
+  ) then true else exists (
+    select 1 from pages p where p.visibility='public' and p.deleted_at is null
+      and (p.cover_photo_id=${id} or p.sharing_cover_photo_id=${id} or exists (
+        select 1 from garden_photo_ids(p.content) refs(photo_id) where refs.photo_id=${id}
+      ))
+  ) end`;
+}
+
 export async function isPublicPhoto(id: string) {
-  const [row] = await database()<{ allowed: boolean }[]>`
-    select exists(select 1 from media_photos p
-      where p.id=${id} and p.status='ready' and exists(
-        select 1 from garden_media_usages u where u.photo_id=p.id
-          and u.visibility='public' and not u.deleted and not u.history
-      )) as allowed`;
-  return row.allowed;
+  const sql = database();
+  const [row] = await sql<{ allowed: boolean }[]>`
+    select ${publicPhotoReference(sql, id)} as allowed
+    from media_photos p where p.id=${id} and p.status='ready'`;
+  return row?.allowed ?? false;
 }

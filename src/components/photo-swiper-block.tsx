@@ -65,6 +65,7 @@ export function PhotoSwiperBlock({
   const [focused, setFocused] = useState(false);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
+  const [nearViewport, setNearViewport] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [hidden, setHidden] = useState(false);
   const visible = width > 560 ? swiperDesktop : swiperMobile;
@@ -87,6 +88,26 @@ export function PhotoSwiperBlock({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const element = region.current;
+    if (editing || !element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "180px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [editing]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -226,7 +247,10 @@ export function PhotoSwiperBlock({
       aria-label="Photo swiper"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
+      onFocusCapture={() => {
+        setFocused(true);
+        setNearViewport(true);
+      }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
           setFocused(false);
@@ -296,39 +320,49 @@ export function PhotoSwiperBlock({
               const alt =
                 photoDescription(photo?.alt, photo?.caption) ||
                 "Photo " + (index + 1);
+              const source: ComponentProps<typeof PhotoImage> | null =
+                photo && nearby
+                  ? {
+                      ...responsivePhotoSources(
+                        photo.photoId,
+                        slideWidth
+                          ? Math.ceil(Math.max(1, slideWidth - 26)) + "px"
+                          : "100vw",
+                        photo.width,
+                      ),
+                      width: photo.width,
+                      height: photo.height,
+                      alt,
+                      loading: "lazy",
+                      style: {
+                        objectFit:
+                          swiperShape === "original" ? "contain" : "cover",
+                      },
+                    }
+                  : null;
               const image = (
                 <div
                   className="photo-swiper-image"
                   data-shape={swiperShape}
                   style={{ aspectRatio: aspect, borderRadius: radius }}
                 >
-                  {photo && nearby ? (
-                    <PhotoImage
-                      embedded
-                      {...responsivePhotoSources(
-                        photo.photoId,
-                        slideWidth
-                          ? Math.ceil(Math.max(1, slideWidth - 26)) + "px"
-                          : "100vw",
-                        photo.width,
-                      )}
-                      width={photo.width}
-                      height={photo.height}
-                      alt={alt}
-                      loading="lazy"
-                      style={{
-                        objectFit:
-                          swiperShape === "original" ? "contain" : "cover",
-                      }}
-                    />
+                  {source && (editing || nearViewport) ? (
+                    <PhotoImage embedded {...source} />
                   ) : (
-                    <span
-                      className="photo-swiper-loading"
-                      role="img"
-                      aria-label={alt}
-                    >
-                      {shown && !error ? "Loading photo…" : ""}
-                    </span>
+                    <>
+                      <span
+                        className="photo-swiper-loading"
+                        role="img"
+                        aria-label={alt}
+                      >
+                        {shown && !error ? "Loading photo…" : ""}
+                      </span>
+                      {source && (
+                        <noscript>
+                          <img {...source} />
+                        </noscript>
+                      )}
+                    </>
                   )}
                 </div>
               );

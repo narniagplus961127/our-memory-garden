@@ -12,6 +12,7 @@ export function usePhotoCollection(initial?: GridPhotoBatch, url?: string) {
   );
   const [batches, setBatches] = useState(cache.current);
   const [total, setTotal] = useState(initial?.total ?? 0);
+  const latestTotal = useRef(total);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef(
@@ -52,13 +53,19 @@ export function usePhotoCollection(initial?: GridPhotoBatch, url?: string) {
         }
         const request = new AbortController();
         setLoading(true);
-        const promise = fetchGridBatch(url, offset, request.signal)
+        const promise = fetchGridBatch(
+          url,
+          offset,
+          request.signal,
+          offset > 0 ? latestTotal.current : undefined,
+        )
           .then((next) => {
             if (!mounted.current || request.signal.aborted) return;
             cache.current.set(offset, next);
             while (cache.current.size > 6)
               cache.current.delete(cache.current.keys().next().value!);
             setBatches(new Map(cache.current));
+            latestTotal.current = next.total;
             setTotal(next.total);
           })
           .catch((failure: Error) => {

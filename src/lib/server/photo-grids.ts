@@ -104,12 +104,13 @@ export async function readGridBatch(
   ref: PhotoGridRef,
   offset: number,
   admin = false,
+  knownTotal?: number,
 ): Promise<GridPhotoBatch> {
   const sql = database();
   const rows = await sql<
     (GridPhoto & { total: number })[]
   >`select e.entry_id as "entryId",e.photo_id as "photoId",e.alt,e.caption,p.width,p.height,
-    count(*) over()::int as total
+    ${knownTotal === undefined ? sql`count(*) over()::int` : sql`${knownTotal}::int`} as total
     ${admin ? sql`,p.name` : sql``}
     from photo_grid_entries e join media_photos p on p.id=e.photo_id and p.status='ready'
     where e.grid_id=${ref.gridId} and e.first_revision<=${ref.gridRevision} and (e.end_revision is null or e.end_revision>${ref.gridRevision})
@@ -119,7 +120,12 @@ export async function readGridBatch(
       .slice(0, photoGridBatchSize)
       .map(({ total: _total, ...photo }) => photo),
     next: rows.length > photoGridBatchSize ? offset + photoGridBatchSize : null,
-    total: rows[0]?.total ?? 0,
+    total:
+      knownTotal !== undefined && rows.length <= photoGridBatchSize
+        ? rows.length
+          ? offset + rows.length
+          : Math.min(offset, knownTotal)
+        : (rows[0]?.total ?? 0),
   };
 }
 

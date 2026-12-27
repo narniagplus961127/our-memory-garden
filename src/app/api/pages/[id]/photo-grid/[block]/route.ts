@@ -47,7 +47,17 @@ export async function GET(request: Request, { params }: Context) {
         409,
         "This photo grid changed. Refresh to see the latest photos.",
       );
-    const batch = await readGridBatch(ref, offset, Boolean(admin));
+    const proposedTotal = Number(query.get("knownTotal"));
+    // The hint only affects displayed totals on later batches at this revision.
+    // The rows and the next-page sentinel are always calculated from live data.
+    const knownTotal =
+      offset > 0 &&
+      Number.isSafeInteger(proposedTotal) &&
+      proposedTotal > offset &&
+      proposedTotal <= 2147483647
+        ? proposedTotal
+        : undefined;
+    const batch = await readGridBatch(ref, offset, Boolean(admin), knownTotal);
     return Response.json(batch, { headers: noStore });
   } catch (error) {
     return errorResponse(error);

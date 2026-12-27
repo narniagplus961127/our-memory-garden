@@ -6,11 +6,18 @@ import type { PageData } from "@/lib/pages";
 import { gridPages } from "@/lib/server/organization";
 import { currentAdministrator } from "@/lib/server/auth";
 import { slotNames, slotContent, type PageBlock } from "@/lib/blocks";
-import type { GridSelection } from "@/lib/organization";
 import { inlinePageData, renderPageDates } from "@/lib/rich-text";
-import { gridPhotosUrl, photoGridRef } from "@/lib/photo-grid";
+import { gridPhotosUrl, type PhotoGridRef } from "@/lib/photo-grid";
 import { readGridBatch } from "@/lib/server/photo-grids";
 import { preload } from "react-dom";
+import { Suspense, type ComponentProps } from "react";
+import {
+  CardGridSkeleton,
+  MediaGridSkeleton,
+  PhotoSkeleton,
+} from "./loading-skeletons";
+import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
+import { PageGrid } from "./page-grid";
 import {
   leadingPagePhoto,
   leadingPhotoSources,
@@ -39,43 +46,98 @@ export async function GardenContent({
       fetchPriority: "high",
     });
   }
-  const administrator = anonymous ? null : await currentAdministrator();
-  async function resolve(blocks: PageBlock[]): Promise<PageBlock[]> {
-    return Promise.all(
-      blocks.map(async (block) => {
-        const props = { ...block.props };
-        if (block.type === "Text" && typeof props.textRich === "string")
-          props.textRich = renderPageDates(props.textRich, pageDate);
-        for (const slot of slotNames(block.type, block.props.count))
-          props[slot] = await resolve(slotContent(block, slot));
-        if (block.type === "PageGrid") {
-          const selection = props.selection as GridSelection;
-          const cards = await gridPages(selection, administrator);
-          props.cards = cards;
-          if (!administrator)
-            props.selection = { ...selection, pageIds: cards.map((p) => p.id) };
+  function resolveDates(blocks: PageBlock[]): PageBlock[] {
+    return blocks.map((block) => {
+      const props = { ...block.props };
+      if (block.type === "Text" && typeof props.textRich === "string")
+        props.textRich = renderPageDates(props.textRich, pageDate);
+      for (const slot of slotNames(block.type, block.props.count))
+        props[slot] = resolveDates(slotContent(block, slot));
+      return { ...block, props };
+    });
+  }
+
+  async function readPhotos(id: string, ref: PhotoGridRef) {
+    return {
+      initialPhotos: await readGridBatch(ref, 0),
+      photosUrl: gridPhotosUrl(pageId, id, ref, history),
+    };
+  }
+
+  async function ResolvedGrid(props: ComponentProps<typeof PublicGrid>) {
+    const { gridId, gridRevision } = props;
+    const result =
+      gridId && gridRevision
+        ? await readPhotos(props.id, { gridId, gridRevision })
+        : {};
+    return <PublicGrid {...props} {...result} />;
+  }
+
+  async function ResolvedSwiper(
+    props: ComponentProps<typeof PublicPhotoSwiper>,
+  ) {
+    const { gridId, gridRevision } = props;
+    const result =
+      gridId && gridRevision
+        ? await readPhotos(props.id, { gridId, gridRevision })
+        : {};
+    return <PublicPhotoSwiper {...props} {...result} />;
+  }
+
+  async function ResolvedPageGrid({
+    selection,
+    showDate,
+  }: ComponentProps<typeof PageGrid>) {
+    const administrator = anonymous ? null : await currentAdministrator();
+    const cards = await gridPages(selection, administrator);
+    return (
+      <PageGrid
+        selection={
+          administrator
+            ? selection
+            : { ...selection, pageIds: cards.map((page) => page.id) }
         }
-        const photoGrid = photoGridRef(block);
-        if (photoGrid) {
-          props.initialPhotos = await readGridBatch(photoGrid, 0);
-          props.photosUrl = gridPhotosUrl(
-            pageId,
-            block.props.id,
-            photoGrid,
-            history,
-          );
-        }
-        return { ...block, props };
-      }),
+        showDate={showDate}
+        cards={cards}
+      />
     );
   }
+
   return (
     <Render
-      config={gardenPublicConfig(leading?.blockId, leading?.sectionIds)}
+      config={gardenPublicConfig(leading?.blockId, leading?.sectionIds, {
+        GridCanvas: (props) => (
+          <Suspense fallback={<MediaGridSkeleton compact />}>
+            <ResolvedGrid {...props} />
+          </Suspense>
+        ),
+        PhotoSwiperCanvas: (props) => (
+          <Suspense fallback={<PhotoSkeleton />}>
+            <ResolvedSwiper {...props} />
+          </Suspense>
+        ),
+        PageGridCanvas: (props) => (
+          <Suspense
+            fallback={
+              <CardGridSkeleton
+                count={Math.min(
+                  6,
+                  props.selection.limit ?? 6,
+                  props.selection.mode === "manual"
+                    ? props.selection.pageIds.length
+                    : 6,
+                )}
+              />
+            }
+          >
+            <ResolvedPageGrid {...props} />
+          </Suspense>
+        ),
+      })}
       data={
         {
           ...data,
-          content: await resolve(inlinePageData(data).content),
+          content: resolveDates(inlinePageData(data).content),
         } as Data<GardenBlocks, { showTitle?: boolean }>
       }
     />

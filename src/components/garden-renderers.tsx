@@ -29,6 +29,9 @@ type RichContentProps = {
 export type GardenRenderAdapters = {
   RichContent?: ComponentType<RichContentProps>;
   ImageControls?: ComponentType<{ id: string; hasPhoto: boolean }>;
+  PageGridCanvas?: ComponentType<
+    Pick<GardenBlocks["PageGrid"], "selection" | "showDate" | "cards">
+  >;
   GridCanvas: ComponentType<
     GardenBlocks["PhotoGrid"] & { id: string; editing: boolean }
   >;
@@ -107,6 +110,7 @@ export function createGardenRenderers(
     ImageControls = NoImageControls,
     GridCanvas,
     PhotoSwiperCanvas,
+    PageGridCanvas = PageGrid,
   } = adapters;
   return {
     Divider: ({ puck, dividerIcon, dividerEmoji, ...surface }) => (
@@ -175,7 +179,11 @@ export function createGardenRenderers(
         editing={puck.isEditing}
         style={blockStyle(surface)}
       >
-        <PageGrid selection={selection} showDate={showDate} cards={cards} />
+        <PageGridCanvas
+          selection={selection}
+          showDate={showDate}
+          cards={cards}
+        />
       </AnimatedBlock>
     ),
     Text: ({
