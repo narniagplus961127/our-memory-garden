@@ -39,7 +39,7 @@ export function Modal({
   onClose: () => void;
   busy?: boolean;
   className?: string;
-  initialFocus?: RefObject<HTMLButtonElement | null>;
+  initialFocus?: RefObject<HTMLElement | null>;
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   returnFocus?: RefObject<HTMLElement | null>;

@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 
@@ -8,11 +8,13 @@ export function PhotoDescriptionInput({
   onChange,
   label = "Alternative text",
   disabled = false,
+  inputRef,
 }: {
   value?: string;
   onChange: (value: string) => void;
   label?: string;
   disabled?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
 }) {
   const id = useId();
   return (
@@ -21,6 +23,7 @@ export function PhotoDescriptionInput({
         {label}
       </Label>
       <Input
+        ref={inputRef}
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
