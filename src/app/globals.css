@@ -1393,11 +1393,15 @@ button.primary {
 .photo-swiper-image[data-shape="photo"] {
   max-height: 800px;
 }
-.photo-swiper-image > :is(img, .photo-unavailable, .photo-swiper-loading) {
+.photo-swiper-image > :is(img, .photo-unavailable, .photo-swiper-loading),
+.photo-swiper-image > noscript > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.photo-swiper-image:has(noscript img) .photo-swiper-loading {
+  display: none;
 }
 .photo-swiper-loading {
   display: grid;
@@ -1468,6 +1472,15 @@ button.primary {
   display: block;
   width: 100%;
   height: auto;
+}
+.photo-grid-image-placeholder {
+  display: block;
+  width: 100%;
+  border-radius: var(--tile-radius);
+  background: var(--sage);
+}
+.photo-grid-tile:has(noscript img) .photo-grid-image-placeholder {
+  display: none;
 }
 .photo-grid-tile .photo-unavailable {
   height: 100%;

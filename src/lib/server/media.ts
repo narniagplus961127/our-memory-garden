@@ -12,6 +12,7 @@ import sharp, { type OutputInfo } from "sharp";
 import type { Photo, PhotoUsage } from "../media";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { database } from "./db";
+import { publicPhotoReference } from "./media-cdn";
 import { RequestError } from "./http";
 import {
   MAX_PHOTO_BYTES,
@@ -484,7 +485,8 @@ export async function photoResponse(
   const originalAdmin = kind === "original" ? await administrator() : null;
   if (kind === "original" && !originalAdmin)
     throw new RequestError(404, "Photo not found.");
-  const [photo] = await database()<
+  const sql = database();
+  const [photo] = await sql<
     {
       id: string;
       original_key: string;
@@ -497,10 +499,7 @@ export async function photoResponse(
     }[]
   >`
     select p.id, p.original_key, p.display_key, p.original_type, p.original_bytes, p.width, p.thumbnails_ready,
-      case when ${kind !== "original"} then exists (
-        select 1 from garden_media_usages u
-        where u.photo_id=p.id and u.visibility='public' and not u.deleted and not u.history
-      ) else false end as publicly_accessible
+      ${kind === "original" ? sql`false` : publicPhotoReference(sql, id)} as publicly_accessible
     from media_photos p where p.id=${id} and p.status='ready'`;
   if (!photo) throw new RequestError(404, "Photo not found.");
   if (!photo.publicly_accessible && !originalAdmin && !(await administrator()))

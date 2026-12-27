@@ -34,10 +34,14 @@ export function PhotoGridBlock({
   const [retry, setRetry] = useState(0);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
+  const [visiblePhotos, setVisiblePhotos] = useState<Set<string>>(
+    () => new Set(),
+  );
   const list = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const pending = useRef(false);
   const photos = batch?.photos ?? [];
+  const measured = width > 0;
   useEffect(() => {
     const element = list.current;
     if (!element) return;
@@ -47,6 +51,36 @@ export function PhotoGridBlock({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const root = list.current;
+    if (editing || !root || !measured || !batch) return;
+    const deferred = root.querySelectorAll<HTMLElement>(
+      "[data-deferred-photo]",
+    );
+    if (!deferred.length) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisiblePhotos(new Set(batch.photos.map((photo) => photo.entryId)));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const nearby = entries.filter((entry) => entry.isIntersecting);
+        if (!nearby.length) return;
+        setVisiblePhotos((previous) => {
+          const next = new Set(previous);
+          for (const { target } of nearby) {
+            const entryId = (target as HTMLElement).dataset.deferredPhoto;
+            if (entryId) next.add(entryId);
+          }
+          return next;
+        });
+        for (const { target } of nearby) observer.unobserve(target);
+      },
+      { rootMargin: "180px 0px" },
+    );
+    for (const element of deferred) observer.observe(element);
+    return () => observer.disconnect();
+  }, [batch, editing, measured]);
   useEffect(() => {
     if (initial || !url) return;
     const controller = new AbortController();
@@ -68,7 +102,12 @@ export function PhotoGridBlock({
     setLoading(true);
     setError("");
     try {
-      const next = await fetchGridBatch(url, batch.next);
+      const next = await fetchGridBatch(
+        url,
+        batch.next,
+        undefined,
+        batch.total,
+      );
       setBatch({ ...next, photos: [...photos, ...next.photos] });
       if (openNext && next.photos.length)
         setActive((open) =>
@@ -136,22 +175,20 @@ export function PhotoGridBlock({
           const alt =
             photoDescription(photo.alt, photo.caption) ||
             "Photo " + (index + 1);
-          const image = (
-            <PhotoImage
-              embedded
-              {...responsivePhotoSources(
-                photo.photoId,
-                width
-                  ? Math.ceil(scale) + "px"
-                  : "(max-width: 300px) 100vw, (max-width: 640px) 50vw, 320px",
-                photo.width,
-              )}
-              alt={alt}
-              width={photo.width}
-              height={photo.height}
-              loading="lazy"
-            />
-          );
+          const deferred = !editing && !visiblePhotos.has(photo.entryId);
+          const image = {
+            ...responsivePhotoSources(
+              photo.photoId,
+              width
+                ? Math.ceil(scale) + "px"
+                : "(max-width: 300px) 100vw, (max-width: 640px) 50vw, 320px",
+              photo.width,
+            ),
+            alt,
+            width: photo.width,
+            height: photo.height,
+            loading: "lazy" as const,
+          };
           return (
             <AnimatedBlock
               key={photo.entryId}
@@ -163,17 +200,39 @@ export function PhotoGridBlock({
               }}
             >
               {editing ? (
-                image
+                <PhotoImage embedded {...image} />
               ) : (
                 <button
                   type="button"
                   aria-label={"Open " + alt}
+                  data-deferred-photo={deferred ? photo.entryId : undefined}
+                  onFocus={() => {
+                    if (deferred)
+                      setVisiblePhotos((previous) =>
+                        new Set(previous).add(photo.entryId),
+                      );
+                  }}
                   onClick={(event) => {
                     trigger.current = event.currentTarget;
                     setActive(index);
                   }}
                 >
-                  {image}
+                  {deferred ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="photo-grid-image-placeholder"
+                        style={{
+                          aspectRatio: photo.width + " / " + photo.height,
+                        }}
+                      />
+                      <noscript>
+                        <img {...image} />
+                      </noscript>
+                    </>
+                  ) : (
+                    <PhotoImage embedded {...image} />
+                  )}
                 </button>
               )}
             </AnimatedBlock>

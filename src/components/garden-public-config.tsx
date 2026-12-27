@@ -1,6 +1,9 @@
 import type { Config } from "@puckeditor/core";
 import type { GardenBlocks } from "./garden-block-types";
-import { createGardenRenderers } from "./garden-renderers";
+import {
+  createGardenRenderers,
+  type GardenRenderAdapters,
+} from "./garden-renderers";
 import { renderedRichField } from "./garden-rich-options";
 import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
 
@@ -8,9 +11,19 @@ import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
 export function gardenPublicConfig(
   leadingImageId?: string,
   leadingSectionIds: readonly string[] = [],
+  collectionAdapters: Partial<
+    Pick<
+      GardenRenderAdapters,
+      "GridCanvas" | "PhotoSwiperCanvas" | "PageGridCanvas"
+    >
+  > = {},
 ): Config<GardenBlocks, { showTitle?: boolean }> {
   const renderers = createGardenRenderers(
-    { GridCanvas: PublicGrid, PhotoSwiperCanvas: PublicPhotoSwiper },
+    {
+      GridCanvas: PublicGrid,
+      PhotoSwiperCanvas: PublicPhotoSwiper,
+      ...collectionAdapters,
+    },
     leadingImageId,
     leadingSectionIds,
   );

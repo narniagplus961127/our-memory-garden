@@ -4,10 +4,16 @@ export async function fetchGridBatch(
   url: string,
   offset: number,
   signal?: AbortSignal,
+  knownTotal?: number,
 ) {
   const deadline = AbortSignal.timeout(20_000);
   try {
-    const response = await fetch(url + "&offset=" + offset, {
+    const pageUrl =
+      url +
+      "&offset=" +
+      offset +
+      (knownTotal === undefined ? "" : "&knownTotal=" + knownTotal);
+    const response = await fetch(pageUrl, {
       signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
     });
     const data = await response.json().catch(() => null);

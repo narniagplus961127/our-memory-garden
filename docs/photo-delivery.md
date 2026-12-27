@@ -14,6 +14,10 @@ CDN writes are enabled automatically on Vercel when the existing auth cookie sec
 
 CDN hits avoid the photo origin response/storage body but still incur a small permission query and Proxy work. Cache misses perform that check plus the existing route check. Client-delivered bytes still count toward Fast Data Transfer; this is not a spending cap. Application usage sampling measures origin responses, so CDN hits will not appear as photo bytes in that estimate. Private previews remain uncached at the CDN.
 
+The live permission lookup checks indexed collection entries and the page's saved grid revision first. For loose images and older galleries, it checks current public content and the cover fields directly. Both paths exclude historical, private and deleted page references.
+
+On public pages, Photo Grid starts thumbnail requests as tiles approach the viewport. Photo Swiper holds its initial thumbnail requests until the carousel approaches the viewport, then keeps neighboring slides available for swiping. Keyboard focus activates the relevant photo or carousel. With scripting disabled, the initial photo markup remains available with browser-native lazy loading.
+
 ## Image copies and database reads
 
 New uploads produce a stripped WebP display copy fitting within 2048 × 2048 at quality 80. Width candidates remain 320/640/1280px, at quality 74, generated directly from the uploaded bytes with orientation applied. This avoids recompressing an already compressed display copy. Small images are not enlarged. Originals remain byte-for-byte unchanged. Existing ready photos are not rewritten or backfilled.
