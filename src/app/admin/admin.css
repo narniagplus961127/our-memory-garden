@@ -980,6 +980,10 @@
 .photo-grid-grip:disabled {
   cursor: default;
 }
+.photo-grid-grip.photo-grid-describe:not(:disabled) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
 .photo-grid-grip img {
   display: block;
   width: 100%;

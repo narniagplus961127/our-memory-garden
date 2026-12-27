@@ -156,7 +156,11 @@ export function PhotoGridSettings() {
   );
 }
 
-type PendingChange = { change: PhotoGridChange; requestId: string };
+type PendingChange = {
+  change: PhotoGridChange;
+  requestId: string;
+  advance: boolean;
+};
 function GridPhotoList({
   pageId,
   blockId,
@@ -178,15 +182,30 @@ function GridPhotoList({
   const [library, setLibrary] = useState(false);
   const [selected, setSelected] = useState(new Set<string>());
   const [editing, setEditing] = useState<GridPhoto | null>(null);
+  const [needsDescription, setNeedsDescription] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const editOpener = useRef<HTMLElement>(null);
+  const filter = useRef<HTMLButtonElement>(null);
+  const altInput = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
   const field = useId();
   const url = gridPhotosUrl(pageId, blockId, reference);
   const photos = batch?.photos;
   const undescribed =
-    photos?.filter((photo) => !photoDescription(photo.alt, photo.caption))
-      .length ?? 0;
+    photos?.filter((photo) => !photoDescription(photo.alt, photo.caption)) ??
+    [];
+  const editIndex =
+    photos?.findIndex((photo) => photo.entryId === editing?.entryId) ?? -1;
+  const nextPhoto =
+    editing &&
+    (photos
+      ?.slice(editIndex + 1)
+      .find((photo) => !photoDescription(photo.alt, photo.caption)) ??
+      undescribed.find((photo) => photo.entryId !== editing.entryId));
+  const editingId = editing?.entryId;
+  useEffect(() => {
+    if (editingId) altInput.current?.focus({ preventScroll: true });
+  }, [editingId]);
   const items = useMemo(
     () =>
       (photos ?? []).map((photo, index) => ({
@@ -197,7 +216,7 @@ function GridPhotoList({
   );
   const sorter = useListReorder(
     items,
-    busy || loading,
+    busy || loading || needsDescription,
     (next, id) => {
       const index = next.findIndex((item) => item.id === id);
       void move(id, next[index + 1]?.id ?? null);
@@ -237,6 +256,7 @@ function GridPhotoList({
   async function submit(
     change: PhotoGridChange,
     requestId = crypto.randomUUID(),
+    advance = false,
   ) {
     if (pending.current) return;
     pending.current = true;
@@ -264,10 +284,22 @@ function GridPhotoList({
         setLibrary(false);
         setSelected(new Set());
       }
-      if (change.action === "edit") setEditing(null);
+      if (change.action === "edit") {
+        const { entryId, alt, caption } = change;
+        setBatch(
+          (current) =>
+            current && {
+              ...current,
+              photos: current.photos.map((photo) =>
+                photo.entryId === entryId ? { ...photo, alt, caption } : photo,
+              ),
+            },
+        );
+        setEditing(advance ? (nextPhoto ?? null) : null);
+      }
     } catch (error) {
       setError((error as Error).message);
-      setFailed({ change, requestId });
+      setFailed({ change, requestId, advance });
     } finally {
       pending.current = false;
       setBusy(false);
@@ -312,16 +344,29 @@ function GridPhotoList({
     }
     await submit({ action: "move", entryId, before });
   }
+  function editPhoto(photo: GridPhoto, trigger: HTMLElement | null) {
+    editOpener.current = needsDescription ? filter.current : trigger;
+    setError("");
+    setFailed(null);
+    setEditing(photo);
+  }
+
+  function saveDetails(photo: GridPhoto, advance = false) {
+    if (loading) return;
+    const { entryId, alt, caption } = photo;
+    void submit({ action: "edit", entryId, alt, caption }, undefined, advance);
+  }
+
   const failure = error && (
     <div role="alert" className="grid gap-2">
       <p className="m-0">{error}</p>
       <Button
         type="button"
         variant="outline"
-        disabled={busy}
+        disabled={busy || loading}
         onClick={() =>
           failed
-            ? void submit(failed.change, failed.requestId)
+            ? void submit(failed.change, failed.requestId, failed.advance)
             : setReload((n) => n + 1)
         }
       >
@@ -357,10 +402,28 @@ function GridPhotoList({
       )}
       {loading && !batch && <MediaGridSkeleton compact />}
       {!library && !editing && failure}
-      {undescribed > 0 && (
-        <p className="muted text-xs m-0">
-          {undescribed} of the loaded photos still need descriptions. Use a
-          photo’s menu → Edit details to add alt text or a short caption.
+      {batch && batch.total > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            ref={filter}
+            type="button"
+            variant={needsDescription ? "secondary" : "outline"}
+            aria-pressed={needsDescription}
+            onClick={() => setNeedsDescription(!needsDescription)}
+          >
+            Needs description
+          </Button>
+          <small className="muted" role="status">
+            {undescribed.length} of {batch.photos.length} loaded need
+            descriptions
+          </small>
+        </div>
+      )}
+      {needsDescription && !loading && !undescribed.length && (
+        <p className="muted m-0 text-sm">
+          {batch?.next != null
+            ? "All loaded photos have descriptions. Show more photos to continue."
+            : "All photos have descriptions."}
         </p>
       )}
       <span id={sorter.instructionsId} className="sr-only">
@@ -372,20 +435,33 @@ function GridPhotoList({
       </span>
       <ol className="photo-grid-editor-list" aria-label="Grid photos">
         {photos?.map((photo, index) => {
+          if (needsDescription && photoDescription(photo.alt, photo.caption))
+            return null;
           const item = items[index];
           const actionId = field + "-" + photo.entryId;
           return (
             <li
               key={item.id}
-              {...sorter.rowProps(item.id)}
+              {...(!needsDescription && sorter.rowProps(item.id))}
               className="photo-grid-editor-item"
             >
               <button
                 type="button"
-                className="photo-grid-grip admin-list-drag-handle"
+                className={
+                  needsDescription
+                    ? "photo-grid-grip photo-grid-describe"
+                    : "photo-grid-grip admin-list-drag-handle"
+                }
                 disabled={busy || loading}
                 title={item.label}
-                {...sorter.handleProps(item)}
+                {...(needsDescription
+                  ? {
+                      "aria-label": "Describe " + item.label,
+                      "aria-haspopup": "dialog" as const,
+                      onClick: (event: React.MouseEvent<HTMLButtonElement>) =>
+                        editPhoto(photo, event.currentTarget),
+                    }
+                  : sorter.handleProps(item))}
               >
                 <img
                   src={thumbnailPhotoUrl(photo.photoId)}
@@ -412,12 +488,9 @@ function GridPhotoList({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
-                    onSelect={() => {
-                      editOpener.current = document.getElementById(actionId);
-                      setError("");
-                      setFailed(null);
-                      setEditing(photo);
-                    }}
+                    onSelect={() =>
+                      editPhoto(photo, document.getElementById(actionId))
+                    }
                   >
                     <Pencil aria-hidden="true" /> Edit details
                   </DropdownMenuItem>
@@ -525,16 +598,33 @@ function GridPhotoList({
             setFailed(null);
           }}
           busy={busy}
+          initialFocus={altInput}
           returnFocus={editOpener}
           footer={
-            <Button
-              type="submit"
-              variant="primary"
-              form={field}
-              disabled={busy}
-            >
-              {busy ? "Saving…" : "Save photo details"}
-            </Button>
+            <>
+              {nextPhoto && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    busy ||
+                    loading ||
+                    !photoDescription(editing.alt, editing.caption)
+                  }
+                  onClick={() => saveDetails(editing, true)}
+                >
+                  Save and next
+                </Button>
+              )}
+              <Button
+                type="submit"
+                variant="primary"
+                form={field}
+                disabled={busy || loading}
+              >
+                {busy ? "Saving…" : "Save photo details"}
+              </Button>
+            </>
           }
         >
           {failure}
@@ -543,15 +633,26 @@ function GridPhotoList({
             className="grid gap-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void submit({
-                action: "edit",
-                entryId: editing.entryId,
-                alt: editing.alt,
-                caption: editing.caption,
-              });
+              saveDetails(editing);
             }}
           >
+            <figure className="grid gap-2 m-0">
+              <img
+                src={thumbnailPhotoUrl(editing.photoId, 640)}
+                width={editing.width}
+                height={editing.height}
+                alt=""
+                className="h-32 w-full object-contain rounded-md bg-muted"
+              />
+              <figcaption
+                className="muted text-sm break-all"
+                aria-live="polite"
+              >
+                {editing.name ?? "Photo " + (editIndex + 1)}
+              </figcaption>
+            </figure>
             <PhotoDescriptionInput
+              inputRef={altInput}
               label="Alt text"
               value={editing.alt}
               disabled={busy}
