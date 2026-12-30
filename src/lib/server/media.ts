@@ -21,8 +21,8 @@ import {
   photoCardWidths,
   newPhotoDisplayKey,
   hasStoredCardPreviews,
+  legacyCardThumbnailWidth,
   photoCardKey,
-  storedPhotoCardKeys,
   type PhotoLibraryPage,
   type PhotoListItem,
   type PhotoVariantWidth,
@@ -495,10 +495,11 @@ export async function photoResponse(
       original_bytes: number;
       width: number;
       thumbnails_ready: boolean;
+      card_preview_display_key: string | null;
       publicly_accessible: boolean;
     }[]
   >`
-    select p.id, p.original_key, p.display_key, p.original_type, p.original_bytes, p.width, p.thumbnails_ready,
+    select p.id, p.original_key, p.display_key, p.original_type, p.original_bytes, p.width, p.thumbnails_ready, p.card_preview_display_key,
       ${kind === "original" ? sql`false` : publicPhotoReference(sql, id)} as publicly_accessible
     from media_photos p where p.id=${id} and p.status='ready'`;
   if (!photo) throw new RequestError(404, "Photo not found.");
@@ -513,18 +514,18 @@ export async function photoResponse(
         : kind === "card-640"
           ? 640
           : null;
+  const uploadedWithCards = hasStoredCardPreviews(photo.display_key);
   const storedCard =
-    cardWidth && hasStoredCardPreviews(photo.display_key)
+    cardWidth &&
+    (uploadedWithCards || photo.card_preview_display_key === photo.display_key)
       ? photoCardKey(photo.display_key, cardWidth)
       : undefined;
-  const requestedWidth =
-    (cardWidth && !storedCard
-      ? photoVariantWidths.find((width) => width >= cardWidth)
-      : null) ?? (typeof kind === "number" ? kind : null);
   const variantWidth =
-    requestedWidth && photo.thumbnails_ready && photo.width > requestedWidth
-      ? requestedWidth
-      : null;
+    cardWidth && !uploadedWithCards
+      ? legacyCardThumbnailWidth(photo, cardWidth)
+      : typeof kind === "number" && photo.thumbnails_ready && photo.width > kind
+        ? kind
+        : undefined;
   const headers = new Headers({
     "Content-Type": kind === "original" ? photo.original_type : "image/webp",
     "Cache-Control": "private, no-store",
@@ -544,7 +545,8 @@ export async function photoResponse(
             .update(photo.display_key)
             .digest("hex")
             .slice(0, 12);
-    const cardVersion = storedCard ? "-v2" : "-v1";
+    // Legacy backfills use the same source as on-demand crops.
+    const cardVersion = uploadedWithCards ? "-v2" : "-v1";
     const etag = `"garden-display-v1-${photo.id}${revision}${cardWidth ? "-card-" + cardWidth + cardVersion : variantWidth ? "-w" + variantWidth : ""}"`;
     headers.set("ETag", etag);
     headers.set("Cache-Control", "private, no-cache");
@@ -613,7 +615,9 @@ export async function photoResponse(
     }
   }
   const sourceKey = bucket + "/" + key;
-  const cacheKey = sourceKey + (cardWidth ? ".card-" + cardWidth + ".v1" : "");
+  const cacheKey = storedCard
+    ? bucket + "/" + storedCard
+    : sourceKey + (cardWidth ? ".card-" + cardWidth + ".v1" : "");
   const cached =
     kind !== "original" ? optimizedPhotoBytes.get(cacheKey) : undefined;
   if (cached) {
@@ -650,7 +654,7 @@ export async function photoResponse(
           );
           if (object.Body) return object.Body.transformToByteArray();
         } catch (error) {
-          // An older deployment can finish a new staging record during a rollback.
+          // Recover from a missing derivative using its existing source.
           if (
             (error as { $metadata?: { httpStatusCode?: number } })?.$metadata
               ?.httpStatusCode !== 404
@@ -750,9 +754,10 @@ export async function deletePhoto(id: string) {
           displayBucket(),
           photoVariantKey(photo.display_key, width),
         ]),
-      ...storedPhotoCardKeys(photo.display_key).map((key) => [
+      // Include partial legacy backfills after a failed write.
+      ...photoCardWidths.map((width) => [
         displayBucket(),
-        key,
+        photoCardKey(photo.display_key, width),
       ]),
       [originalsBucket(), photo.staging_key],
     ]) {

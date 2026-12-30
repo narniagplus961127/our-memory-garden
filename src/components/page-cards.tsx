@@ -1,6 +1,7 @@
 import type { PageCard } from "@/lib/organization";
 import { cardPhotoSources } from "@/lib/media";
 import { publicPageHref } from "@/lib/page-address";
+import { DeferredCardCover } from "./deferred-card-cover";
 
 export function PageCards({
   cards,
@@ -8,13 +9,18 @@ export function PageCards({
   error,
   centerShort = false,
   prioritizeFirstCover = false,
+  deferCovers = false,
 }: {
   cards: PageCard[];
   showDate?: boolean;
   error?: string;
   centerShort?: boolean;
   prioritizeFirstCover?: boolean;
+  deferCovers?: boolean;
 }) {
+  const firstCover = prioritizeFirstCover
+    ? cards.findIndex((page) => page.cover_photo_id)
+    : -1;
   return (
     <section
       className={
@@ -28,7 +34,8 @@ export function PageCards({
     >
       {error && <p role="alert">{error}</p>}
       {cards.map((p, index) => {
-        const eager = prioritizeFirstCover && index === 0;
+        const eager = index === firstCover;
+        const Cover = deferCovers && !eager ? DeferredCardCover : "img";
         return (
           <article className="garden-page-card" key={p.id}>
             <a
@@ -38,7 +45,8 @@ export function PageCards({
             >
               <div className="garden-card-image">
                 {p.cover_photo_id ? (
-                  <img
+                  <Cover
+                    key={p.cover_photo_id}
                     {...cardPhotoSources(p.cover_photo_id, { eager })}
                     width={640}
                     height={480}

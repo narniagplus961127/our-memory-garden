@@ -17,7 +17,8 @@ import {
   PhotoSkeleton,
 } from "./loading-skeletons";
 import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
-import { PageGrid } from "./page-grid";
+import { PageCards } from "./page-cards";
+import type { GardenRenderAdapters } from "./garden-renderers";
 import {
   leadingPagePhoto,
   leadingPhotoSources,
@@ -87,20 +88,10 @@ export async function GardenContent({
   async function ResolvedPageGrid({
     selection,
     showDate,
-  }: ComponentProps<typeof PageGrid>) {
+  }: ComponentProps<GardenRenderAdapters["PageGridCanvas"]>) {
     const administrator = anonymous ? null : await currentAdministrator();
     const cards = await gridPages(selection, administrator);
-    return (
-      <PageGrid
-        selection={
-          administrator
-            ? selection
-            : { ...selection, pageIds: cards.map((page) => page.id) }
-        }
-        showDate={showDate}
-        cards={cards}
-      />
-    );
+    return <PageCards cards={cards} showDate={showDate} deferCovers />;
   }
 
   return (

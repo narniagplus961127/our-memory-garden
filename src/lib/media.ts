@@ -51,6 +51,16 @@ export const storedPhotoCardKeys = (key: string) =>
   hasStoredCardPreviews(key)
     ? photoCardWidths.map((width) => photoCardKey(key, width))
     : [];
+export function legacyCardThumbnailWidth(
+  photo: { width: number; thumbnails_ready: boolean },
+  cardWidth: (typeof photoCardWidths)[number],
+) {
+  return photo.thumbnails_ready
+    ? photoVariantWidths.find(
+        (width) => width >= cardWidth && width < photo.width,
+      )
+    : undefined;
+}
 export function cardPhotoSources(
   id: string,
   {

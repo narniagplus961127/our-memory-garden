@@ -8,7 +8,7 @@ import {
 import { photoSwiperDefaults } from "@/lib/photo-swiper";
 import { Input } from "./ui/input";
 import { PhotoPicker } from "./media-library";
-import { PageGridSettings } from "./page-grid";
+import { PageGrid, PageGridSettings } from "./page-grid";
 import { DestinationPicker } from "./destination-picker";
 import { ButtonDestination } from "./button-destination";
 import { ButtonRadiusControl } from "./button-radius";
@@ -65,6 +65,7 @@ const blockRenderers = createGardenRenderers({
   RichContent,
   GridCanvas,
   PhotoSwiperCanvas,
+  PageGridCanvas: PageGrid,
   ImageControls: ({ id, hasPhoto }) => (
     <PhotoControls>
       <CanvasPhotoAction id={id} hasPhoto={hasPhoto} />

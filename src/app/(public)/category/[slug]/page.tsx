@@ -83,7 +83,9 @@ async function CategoryContent({
           </p>
         )}
       </div>
-      {cards.length > 0 && <PageCards cards={cards} centerShort />}
+      {cards.length > 0 && (
+        <PageCards cards={cards} centerShort prioritizeFirstCover deferCovers />
+      )}
       <ListPagination
         path={"/category/" + category.slug}
         page={page}

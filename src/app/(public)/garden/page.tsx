@@ -66,7 +66,9 @@ async function GardenIndexContent({
           </p>
         )}
       </div>
-      {cards.length > 0 && <PageCards cards={cards} prioritizeFirstCover />}
+      {cards.length > 0 && (
+        <PageCards cards={cards} prioritizeFirstCover deferCovers />
+      )}
       <ListPagination
         path="/garden"
         page={page}
