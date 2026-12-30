@@ -1,6 +1,5 @@
 import { Button } from "./ui/button";
 import { PhotoGallery } from "./photo-gallery";
-import { PageGrid } from "./page-grid";
 import { responsivePhotoSources } from "@/lib/media";
 import { leadingPhotoSources } from "@/lib/page-image-priority";
 import { AnimatedBlock } from "./animated-block";
@@ -29,7 +28,7 @@ type RichContentProps = {
 export type GardenRenderAdapters = {
   RichContent?: ComponentType<RichContentProps>;
   ImageControls?: ComponentType<{ id: string; hasPhoto: boolean }>;
-  PageGridCanvas?: ComponentType<
+  PageGridCanvas: ComponentType<
     Pick<GardenBlocks["PageGrid"], "selection" | "showDate" | "cards">
   >;
   GridCanvas: ComponentType<
@@ -110,7 +109,7 @@ export function createGardenRenderers(
     ImageControls = NoImageControls,
     GridCanvas,
     PhotoSwiperCanvas,
-    PageGridCanvas = PageGrid,
+    PageGridCanvas,
   } = adapters;
   return {
     Divider: ({ puck, dividerIcon, dividerEmoji, ...surface }) => (

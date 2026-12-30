@@ -6,6 +6,7 @@ import {
 } from "./garden-renderers";
 import { renderedRichField } from "./garden-rich-options";
 import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
+import { PageCards } from "./page-cards";
 
 // Public rendering needs slot and rich-text semantics, never editor field controls.
 export function gardenPublicConfig(
@@ -22,6 +23,9 @@ export function gardenPublicConfig(
     {
       GridCanvas: PublicGrid,
       PhotoSwiperCanvas: PublicPhotoSwiper,
+      PageGridCanvas: ({ cards = [], showDate }) => (
+        <PageCards cards={cards} showDate={showDate} />
+      ),
       ...collectionAdapters,
     },
     leadingImageId,

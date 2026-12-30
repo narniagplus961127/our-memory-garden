@@ -529,7 +529,9 @@ h4 {
   overflow: hidden;
   background: var(--sage);
 }
-.garden-page-card .garden-card-image > :is(img, .garden-card-cover) {
+.garden-card-image-placeholder,
+.garden-page-card .garden-card-image > :is(img, .garden-card-cover),
+.garden-page-card .garden-card-image > noscript > img {
   display: block;
   width: 100%;
   height: 100%;
