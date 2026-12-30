@@ -1,12 +1,22 @@
 export const pageListSize = 24;
 export function formatAdminDate(
   value: string,
-  kind: "date" | "calendar" | "timestamp" = "date",
+  kind: "date" | "calendar" | "timestamp" | "compact-timestamp" = "date",
 ) {
   const date = new Date(value);
   const options = {
     timeZone: kind === "calendar" ? "UTC" : "Asia/Kuala_Lumpur",
   };
+  if (kind === "compact-timestamp")
+    return date.toLocaleString("en-GB", {
+      ...options,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
   return kind === "timestamp"
     ? date.toLocaleString("en-GB", options)
     : date.toLocaleDateString("en-GB", options);

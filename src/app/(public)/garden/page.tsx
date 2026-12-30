@@ -8,12 +8,13 @@ import { readGardenQuery, gardenFilterParams } from "@/lib/garden-browse";
 import { GardenFilters } from "@/components/garden-filters";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 import { PublicPageMain } from "@/components/public-page-main";
+import { gardenIndexHref, gardenIndexTitle } from "@/lib/destinations";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Garden",
-  alternates: { canonical: siteUrl() + "/garden" },
+  title: gardenIndexTitle,
+  alternates: { canonical: siteUrl() + gardenIndexHref },
   robots: { index: false, follow: true },
 };
 
@@ -49,7 +50,7 @@ async function GardenIndexContent({
   return (
     <PublicPageMain className="public-page">
       <div className="page-content public-page-heading">
-        <h1>Garden</h1>
+        <h1>{gardenIndexTitle}</h1>
         <GardenFilters
           query={query}
           {...facets}
@@ -70,7 +71,7 @@ async function GardenIndexContent({
         <PageCards cards={cards} prioritizeFirstCover deferCovers />
       )}
       <ListPagination
-        path="/garden"
+        path={gardenIndexHref}
         page={page}
         more={more}
         extra={gardenFilterParams(query)}

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { selectBlock } from "./editor-controls";
+import { gardenIndexTitle } from "../../src/lib/destinations";
 
 const env = parseEnv(readFileSync(".env.test", "utf8"));
 const headers = {
@@ -145,7 +146,9 @@ test("the garden index uses the category grid and shows only public non-home pag
   try {
     for (const session of [visitor, page]) {
       await session.goto("/garden");
-      await expect(session).toHaveTitle("Garden · Our Memory Garden");
+      await expect(session).toHaveTitle(
+        gardenIndexTitle + " · Our Memory Garden",
+      );
       const grid = session.getByRole("region", {
         name: "Page grid",
         exact: true,
@@ -157,6 +160,13 @@ test("the garden index uses the category grid and shows only public non-home pag
         await expect(
           grid.getByRole("link", { name: entry.title, exact: true }),
         ).toHaveCount(0);
+      await grid
+        .getByRole("link", { name: publicPage.title, exact: true })
+        .click();
+      await session.getByRole("link", { name: "Back to memories" }).click();
+      await expect(
+        session.getByRole("heading", { name: gardenIndexTitle, exact: true }),
+      ).toBeVisible();
     }
   } finally {
     await visitor.close();

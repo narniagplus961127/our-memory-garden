@@ -168,6 +168,68 @@ h4 {
     max-height: var(--image-max-height, 800px);
   }
 }
+.public-homepage {
+  --home-cover-limit: clamp(260px, 58svh, 620px);
+}
+@media (min-width: 1024px) {
+  @container garden-image (min-width: 1000px) {
+    .public-homepage
+      .garden-image-full.garden-image-leading
+      .garden-photo.garden-fit-cover {
+      max-height: min(var(--image-max-height, 800px), var(--home-cover-limit));
+    }
+  }
+  .public-homepage .public-cover-placeholder {
+    max-height: min(var(--cover-max-height, 800px), var(--home-cover-limit));
+  }
+}
+
+.home-browse-action {
+  text-align: center;
+  padding-inline: var(--gutter);
+}
+.public-page-heading > .home-browse-action {
+  margin-top: 12px;
+  padding-inline: 0;
+}
+.memory-route-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 12px;
+  color: var(--garden-forest);
+  font-size: 14px;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+.memory-route-link:hover {
+  text-decoration: underline;
+}
+.public-visual-page > .memory-return {
+  padding-block: 24px 40px;
+  text-align: center;
+}
+
+.admin-page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.admin-page-visibility {
+  border: 1px solid var(--garden-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: var(--garden-page);
+  color: var(--garden-forest);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.admin-page-visibility[data-visibility="public"] {
+  background: var(--garden-sage);
+}
 .garden-divider-block {
   padding-block: 8px;
 }
@@ -990,9 +1052,21 @@ h4 {
     top: max(16px, env(safe-area-inset-top));
     right: max(16px, env(safe-area-inset-right));
   }
+  .website-menu-content {
+    margin-block: 0 auto;
+  }
+  .website-menu .website-menu-header {
+    padding-bottom: 24px;
+  }
+  .website-menu-heading {
+    gap: 12px;
+  }
   .website-menu .public-menu-items > li > .public-menu-action {
     font-size: 22px;
     min-height: 60px;
+  }
+  .photo-lightbox-zoom {
+    bottom: calc(var(--photo-actions-bottom) + var(--photo-toolbar-lift, 0px));
   }
 }
 @media (max-width: 1023px) {

@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
   type RefObject,
 } from "react";
@@ -74,6 +75,10 @@ function ZoomablePhoto({
     width && height
       ? Math.min(viewport.width, (viewport.height * width) / height)
       : viewport.width;
+  const toolbarLift =
+    frame.zoom === 1 && width && height && dimensions
+      ? Math.max(0, (viewport.height - (fittedWidth * height) / width) / 2)
+      : 0;
   const imageSource = responsivePhotoSources(
     photo.photoId,
     Math.ceil(fittedWidth) + "px",
@@ -259,7 +264,12 @@ function ZoomablePhoto({
           />
         )}
       </div>
-      <div className="photo-lightbox-zoom" role="group" aria-label="Photo zoom">
+      <div
+        className="photo-lightbox-zoom"
+        role="group"
+        aria-label="Photo zoom"
+        style={{ "--photo-toolbar-lift": toolbarLift + "px" } as CSSProperties}
+      >
         <Button
           type="button"
           variant="outline"

@@ -281,7 +281,13 @@ export function createGardenRenderers(
           !puck.isEditing && id === leadingImageId ? "none" : surface.animation
         }
         editing={puck.isEditing}
-        className={"garden-image garden-image-" + (width ?? "inset")}
+        className={
+          "garden-image garden-image-" +
+          (width ?? "inset") +
+          (!puck.isEditing && id === leadingImageId
+            ? " garden-image-leading"
+            : "")
+        }
         style={
           {
             ...blockStyle(surface),
