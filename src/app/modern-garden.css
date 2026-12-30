@@ -169,7 +169,7 @@ h4 {
   }
 }
 .public-homepage {
-  --home-cover-limit: clamp(260px, 58svh, 620px);
+  --home-cover-limit: clamp(260px, 65svh, 760px);
 }
 @media (min-width: 1024px) {
   @container garden-image (min-width: 1000px) {
