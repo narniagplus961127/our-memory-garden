@@ -119,7 +119,10 @@ test("add a Garden index link as a system page", async ({
       await link.click();
       await expect(visitor).toHaveURL(baseURL + "/garden");
       await expect(
-        visitor.getByRole("heading", { name: "Garden", exact: true }),
+        visitor.getByRole("heading", {
+          name: "Our Sweet Memories",
+          exact: true,
+        }),
       ).toBeVisible();
     } finally {
       await visitor.close();

@@ -216,3 +216,25 @@ test("only the leading image is eager, high priority and responsively preloaded"
     undefined,
   );
 });
+
+test("the homepage action appears once, immediately after its intro block", async () => {
+  const link = h(
+    "a",
+    { href: "/garden", className: "home-browse-action" },
+    "Browse memories",
+  );
+  const html = await render(
+    gardenPublicConfig(undefined, [], {
+      introAction: {
+        blockId: "text",
+        content: link,
+      },
+    }),
+  );
+  assert.equal((html.match(/home-browse-action/g) ?? []).length, 1);
+  assert.ok(html.indexOf("02 MAY 2022") < html.indexOf("home-browse-action"));
+  assert.ok(
+    html.indexOf("home-browse-action") <
+      html.indexOf("garden-columns-wide-left"),
+  );
+});

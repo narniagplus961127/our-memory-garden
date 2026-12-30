@@ -250,7 +250,9 @@ test("website navigation keeps custom links and returns with Back and Escape", a
     await expect(current).toBeInViewport();
     await menu.getByRole("button", { name: "Close menu", exact: true }).click();
     await expect(menu).not.toBeVisible();
-    await expect(page.getByRole("heading", { name: "Garden" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Our Sweet Memories", exact: true }),
+    ).toBeVisible();
     expect(hydrationWarnings).toEqual([]);
     await setItems([]);
     await page.reload();

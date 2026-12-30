@@ -8,6 +8,7 @@ export const gardenIndexDestination = {
   page: "garden",
 } as const;
 export const gardenIndexHref = "/garden";
+export const gardenIndexTitle = "Our Sweet Memories";
 export const gardenIndexLabel = "Garden index (" + gardenIndexHref + ")";
 
 export type MenuItem = {

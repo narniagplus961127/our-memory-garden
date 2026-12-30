@@ -220,9 +220,11 @@ export function EditorSkeleton() {
 export function PublicPageSkeleton({
   variant = "page",
   shape,
+  homepage = false,
 }: {
   variant?: "page" | "collection" | "category" | "auth";
   shape?: PageLoadingShape;
+  homepage?: boolean;
 }) {
   const listing = variant === "collection" || variant === "category";
   return (
@@ -233,7 +235,9 @@ export function PublicPageSkeleton({
       className={
         variant === "auth"
           ? "auth-main"
-          : "public-page" + (variant === "page" ? " public-visual-page" : "")
+          : "public-page" +
+            (variant === "page" ? " public-visual-page" : "") +
+            (homepage ? " public-homepage" : "")
       }
     >
       <LoadingSkeleton>
@@ -253,7 +257,7 @@ export function PublicPageSkeleton({
         )}
         {variant === "page" && shape?.cover && (
           <div
-            className={`${styles.cover} ${shape.cover.fullWidth ? "" : styles.insetCover}`}
+            className={`${styles.cover} ${shape.cover.fullWidth ? "public-cover-placeholder" : styles.insetCover}`}
             style={
               {
                 "--cover-max-height": `${shape.cover.maxHeight}px`,

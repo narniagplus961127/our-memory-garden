@@ -78,7 +78,7 @@ function PageCardDate({
   showTime: boolean;
 }) {
   const date = page[field];
-  if (!date) return <span> · No page date</span>;
+  if (!date) return <span>No page date</span>;
   const label =
     field === "created_at"
       ? "Created"
@@ -87,12 +87,15 @@ function PageCardDate({
         : "Updated";
   return (
     <span>
-      {" · "}
       {label}{" "}
       <time dateTime={date}>
         {formatAdminDate(
           date,
-          field === "page_date" ? "calendar" : showTime ? "timestamp" : "date",
+          field === "page_date"
+            ? "calendar"
+            : showTime
+              ? "compact-timestamp"
+              : "date",
         )}
       </time>
     </span>
@@ -318,15 +321,20 @@ export function AdminPageCards({
                     : undefined
                 }
                 detail={
-                  <>
-                    {page.is_homepage && "Homepage · "}
-                    {page.visibility === "private" ? "Private" : "Public"}
+                  <span className="admin-page-meta">
+                    {page.is_homepage && <span>Homepage</span>}
+                    <span
+                      className="admin-page-visibility"
+                      data-visibility={page.visibility}
+                    >
+                      {page.visibility === "private" ? "Private" : "Public"}
+                    </span>
                     <PageCardDate
                       page={page}
                       field={dateField}
                       showTime={!paged && !order}
                     />
-                  </>
+                  </span>
                 }
                 trailing={
                   allowTrash && (

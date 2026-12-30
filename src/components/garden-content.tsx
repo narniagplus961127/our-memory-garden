@@ -10,7 +10,7 @@ import { inlinePageData, renderPageDates } from "@/lib/rich-text";
 import { gridPhotosUrl, type PhotoGridRef } from "@/lib/photo-grid";
 import { readGridBatch } from "@/lib/server/photo-grids";
 import { preload } from "react-dom";
-import { Suspense, type ComponentProps } from "react";
+import { Suspense, type ComponentProps, type ReactNode } from "react";
 import {
   CardGridSkeleton,
   MediaGridSkeleton,
@@ -30,12 +30,14 @@ export async function GardenContent({
   history,
   pageDate,
   anonymous = false,
+  introAction,
 }: {
   data: PageData;
   pageId: string;
   history?: number;
   pageDate?: string | null;
   anonymous?: boolean;
+  introAction?: { blockId: string; content: ReactNode };
 }) {
   const leading = leadingPagePhoto(data);
   if (leading) {
@@ -97,6 +99,7 @@ export async function GardenContent({
   return (
     <Render
       config={gardenPublicConfig(leading?.blockId, leading?.sectionIds, {
+        introAction,
         GridCanvas: (props) => (
           <Suspense fallback={<MediaGridSkeleton compact />}>
             <ResolvedGrid {...props} />

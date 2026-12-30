@@ -7,17 +7,21 @@ import {
 import { renderedRichField } from "./garden-rich-options";
 import { PublicGrid, PublicPhotoSwiper } from "./public-photo-blocks";
 import { PageCards } from "./page-cards";
+import type { ReactNode } from "react";
 
 // Public rendering needs slot and rich-text semantics, never editor field controls.
 export function gardenPublicConfig(
   leadingImageId?: string,
   leadingSectionIds: readonly string[] = [],
-  collectionAdapters: Partial<
+  {
+    introAction,
+    ...collectionAdapters
+  }: Partial<
     Pick<
       GardenRenderAdapters,
       "GridCanvas" | "PhotoSwiperCanvas" | "PageGridCanvas"
     >
-  > = {},
+  > & { introAction?: { blockId: string; content: ReactNode } } = {},
 ): Config<GardenBlocks, { showTitle?: boolean }> {
   const renderers = createGardenRenderers(
     {
@@ -31,6 +35,14 @@ export function gardenPublicConfig(
     leadingImageId,
     leadingSectionIds,
   );
+  function withIntroAction(id: string, block: ReactNode) {
+    return (
+      <>
+        {block}
+        {introAction?.blockId === id && introAction.content}
+      </>
+    );
+  }
   return {
     root: {
       render: ({ children }) => (
@@ -45,7 +57,7 @@ export function gardenPublicConfig(
       PhotoSwiper: { render: renderers.PhotoSwiper },
       PageGrid: { render: renderers.PageGrid },
       Text: {
-        render: renderers.Text,
+        render: (props) => withIntroAction(props.id, renderers.Text(props)),
         fields: {
           text: { type: "text" },
           style: { type: "text" },
@@ -53,7 +65,7 @@ export function gardenPublicConfig(
         },
       },
       Banner: {
-        render: renderers.Banner,
+        render: (props) => withIntroAction(props.id, renderers.Banner(props)),
         fields: {
           heading: { type: "text" },
           description: { type: "text" },

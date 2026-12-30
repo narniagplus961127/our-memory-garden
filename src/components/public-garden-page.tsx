@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { PublicLoadingBoundary } from "@/components/public-loading-boundary";
 import { PublicPageMain } from "@/components/public-page-main";
 import { pageLoadingShape } from "@/lib/page-loading";
+import { gardenIndexHref } from "@/lib/destinations";
+import { ArrowLeft } from "lucide-react";
 export async function PublicGardenPage({
   params,
   anonymous = false,
@@ -38,6 +40,12 @@ export async function PublicGardenPage({
           pageDate={page.page_date}
           anonymous={anonymous}
         />
+        <div className="memory-return page-content">
+          <a className="memory-route-link" href={gardenIndexHref}>
+            <ArrowLeft aria-hidden="true" size={16} />
+            Back to memories
+          </a>
+        </div>
       </PublicPageMain>
     </PublicLoadingBoundary>
   );

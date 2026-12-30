@@ -154,7 +154,7 @@ test(
         .getByRole("button", { name: "Try again", exact: true })
         .click();
       await page
-        .getByRole("heading", { name: "Garden", exact: true })
+        .getByRole("heading", { name: "Our Sweet Memories", exact: true })
         .waitFor();
       const login = await context.request.post(
         base.origin + "/api/auth/sign-in/email",

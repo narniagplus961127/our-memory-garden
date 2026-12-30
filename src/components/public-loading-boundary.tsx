@@ -5,6 +5,7 @@ export function PublicLoadingBoundary({
   children,
   variant,
   shape,
+  homepage,
   header,
   footer,
 }: ComponentProps<typeof PublicPageSkeleton> & {
@@ -16,7 +17,13 @@ export function PublicLoadingBoundary({
     <>
       {header}
       <Suspense
-        fallback={<PublicPageSkeleton variant={variant} shape={shape} />}
+        fallback={
+          <PublicPageSkeleton
+            variant={variant}
+            shape={shape}
+            homepage={homepage}
+          />
+        }
       >
         {children}
       </Suspense>
